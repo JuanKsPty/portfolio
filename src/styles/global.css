@@ -1,0 +1,494 @@
+@import 'tailwindcss';
+
+/* ───────────────────────────────────────────────────────────────────────
+   HOJA DE PUNTUACIÓN — copia al carbón impresa en una sola tinta.
+
+   La regla que gobierna la paleta: el RUBRO va impreso en cian de
+   formulario; lo que DE VERDAD PASÓ va rellenado en grafito; lo que NO
+   PUNTUÓ va marcado en rojo de juez. La separación de tintas es la tesis
+   del sitio hecha tinta, así que ningún elemento mezcla los tres papeles.
+
+   Claro es el modo primario porque un formulario se lee bajo luz de
+   pabellón o de oficina a media tarde. Oscuro es la sesión de noche: los
+   torneos se alargan, y la misma hoja bajo poca luz manda el papel a
+   pizarra y deja la tinta cian encendida.
+   ─────────────────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+
+  /* Papel: copia al carbón, fría y con un dejo verde. Nunca crema. */
+  --stock: oklch(0.957 0.008 175);
+  --stock-sunk: oklch(0.928 0.01 175);
+  --stock-raised: oklch(0.982 0.005 175);
+
+  /* Tinta de formulario: lo impreso de fábrica.
+     `--ink-form-soft` estaba en L=0.655, que da 2,76:1 sobre el papel y
+     no llega ni al piso de 3:1 para elementos no textuales — y lleva
+     contenido real: periodos de empleo, fechas de estudios, los números
+     de renglón. A L=0.53 da 4,53:1 y pasa como texto. */
+  --ink-form: oklch(0.505 0.085 218);
+  --ink-form-soft: oklch(0.53 0.078 218);
+  --ink-rule: oklch(0.845 0.032 218);
+  --ink-rule-strong: oklch(0.735 0.05 218);
+
+  /* Grafito: lo rellenado a mano. El texto del sitio. */
+  --graphite: oklch(0.245 0.012 205);
+  --graphite-soft: oklch(0.452 0.018 205);
+
+  /* Rojo de juez: deducciones y lo no logrado. Racionado. */
+  --judge: oklch(0.505 0.185 27);
+  --judge-soft: oklch(0.62 0.15 27);
+
+  /* Sello de goma: sólo lo comprobable ahora mismo. */
+  --stamp: oklch(0.452 0.13 295);
+
+  --focus: oklch(0.505 0.085 218);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --stock: oklch(0.205 0.012 210);
+    --stock-sunk: oklch(0.172 0.012 210);
+    --stock-raised: oklch(0.252 0.013 210);
+
+    --ink-form: oklch(0.735 0.088 210);
+    --ink-form-soft: oklch(0.62 0.07 210);
+    --ink-rule: oklch(0.345 0.032 210);
+    --ink-rule-strong: oklch(0.45 0.045 210);
+
+    --graphite: oklch(0.935 0.008 200);
+    --graphite-soft: oklch(0.735 0.015 200);
+
+    --judge: oklch(0.672 0.17 28);
+    --judge-soft: oklch(0.58 0.15 28);
+
+    --stamp: oklch(0.715 0.125 295);
+
+    --focus: oklch(0.78 0.09 210);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --stock: oklch(0.205 0.012 210);
+  --stock-sunk: oklch(0.172 0.012 210);
+  --stock-raised: oklch(0.252 0.013 210);
+
+  --ink-form: oklch(0.735 0.088 210);
+  --ink-form-soft: oklch(0.62 0.07 210);
+  --ink-rule: oklch(0.345 0.032 210);
+  --ink-rule-strong: oklch(0.45 0.045 210);
+
+  --graphite: oklch(0.935 0.008 200);
+  --graphite-soft: oklch(0.735 0.015 200);
+
+  --judge: oklch(0.672 0.17 28);
+  --judge-soft: oklch(0.58 0.15 28);
+
+  --stamp: oklch(0.715 0.125 295);
+
+  --focus: oklch(0.78 0.09 210);
+}
+
+@theme inline {
+  --color-stock: var(--stock);
+  --color-stock-sunk: var(--stock-sunk);
+  --color-stock-raised: var(--stock-raised);
+
+  --color-form: var(--ink-form);
+  --color-form-soft: var(--ink-form-soft);
+  --color-rule: var(--ink-rule);
+  --color-rule-strong: var(--ink-rule-strong);
+
+  --color-graphite: var(--graphite);
+  --color-graphite-soft: var(--graphite-soft);
+
+  --color-judge: var(--judge);
+  --color-judge-soft: var(--judge-soft);
+  --color-stamp: var(--stamp);
+
+  /* Astro inyecta --ff-* con las @font-face ya auto-hospedadas. */
+  --font-form: var(--ff-form);
+  --font-label: var(--ff-label);
+  --font-code: var(--ff-code);
+
+  /* Un formulario no tiene esquinas redondeadas. */
+  --radius-none: 0;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+
+html {
+  background: var(--stock);
+  /* Ancla de scroll para los enlaces a checkpoint. */
+  scroll-padding-block-start: 5rem;
+}
+
+body {
+  background: var(--stock);
+  color: var(--graphite);
+  font-family: var(--font-form);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Las cifras de una hoja de puntuación se leen en columna: si no se
+   alinean, la hoja está mal impresa. */
+:where(table, .tnum, time, .figure, .score) {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+::selection {
+  background: var(--ink-form);
+  color: var(--stock);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* El foco del salto de contenido no debe quedar invisible. */
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Primitivas del formulario ────────────────────────────────────── */
+
+@layer components {
+  /* La etiqueta impresa de un campo. Es el NOMBRE de un campo dentro de
+     un par etiqueta/valor, nunca un rótulo decorativo encima de un
+     titular: el par siempre lleva su valor al lado o justo debajo. */
+  .field-label {
+    font-family: var(--font-label);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-form);
+    line-height: 1.2;
+  }
+
+  .field-value {
+    color: var(--graphite);
+  }
+
+  /* La regla impresa. Una hoja se estructura con reglas, no con cajas. */
+  .rule {
+    border-block-start: 1px solid var(--ink-rule);
+  }
+
+  .rule-strong {
+    border-block-start: 1.5px solid var(--ink-rule-strong);
+  }
+
+  /* La doble regla sobre un total: la convención contable de «esto
+     cierra». Se usa una sola vez por página.
+
+     Antes intentaba la segunda línea con `box-shadow: 0 3px 0 -2px`, que
+     se dibuja FUERA de la caja de borde: en pantalla salía una regla
+     arriba y una astilla suelta pegada abajo, a unos 52px, o sea un
+     renglón enmarcado en vez de un renglón cerrado. `border-style:
+     double` dibuja las dos líneas nativamente, que es exactamente lo que
+     hace falta. */
+  .rule-double {
+    border-block-start: 3px double var(--ink-rule-strong);
+  }
+
+  /* Cifra de puntuación: la tipografía del formulario, no mono. */
+  .score {
+    font-family: var(--font-form);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Mono está reservada a código, rutas e identificadores. */
+  .ident {
+    font-family: var(--font-code);
+    font-size: 0.9em;
+    color: var(--graphite-soft);
+  }
+
+  /* Marca del juez: lo que no puntuó. */
+  .judge-mark {
+    color: var(--judge);
+  }
+
+  /* Estado de campo impreso, no un sello de goma imitado.
+     Antes iba rotado -1.6deg para insinuar una impresión de tinta que la
+     página no dibuja: una caja plana inclinada es material imitado, y el
+     comentario anterior hablaba de un «borde doble» que la regla nunca
+     tuvo. Un formulario impreso en una sola tinta marca este estado con
+     un recuadro recto, y eso es lo que se dibuja. Nunca más de dos por
+     página. */
+  .stamp {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stamp);
+    border: 1.5px solid var(--stamp);
+    padding: 0.25rem 0.5rem;
+    box-decoration-break: clone;
+  }
+}
+
+/* ── Cuerpo de texto largo ────────────────────────────────────────── */
+
+/* La medida de 65–75ch va sobre los ELEMENTOS DE TEXTO, no sobre el
+   contenedor. Puesta en el contenedor, clampaba también las figuras y los
+   diagramas a 68ch —una captura de interfaz a 620px es ilegible— porque un
+   hijo no puede ser más ancho que su padre.
+
+   `--measure` es una variable para que un bloque pueda estrecharla (las
+   celdas de una decisión usan 62ch) sin duplicar reglas. */
+.prose-sheet {
+  --measure: 68ch;
+  line-height: 1.65;
+}
+
+.prose-sheet :is(p, ul, ol, h2, h3, h4, dl) {
+  max-width: var(--measure);
+}
+
+/* Las figuras, los diagramas y las tablas usan todo el ancho disponible:
+   son el material visual del sitio, no una nota al margen. */
+.prose-sheet :is(figure, .table-scroll, table) {
+  max-width: none;
+}
+
+/* El epígrafe sí lleva medida —un poco más ancha que el cuerpo—, porque a
+   todo el ancho de una figura llegaba a 130 caracteres. */
+figcaption {
+  max-width: 76ch;
+}
+
+.prose-sheet > * + * {
+  margin-block-start: 1em;
+}
+
+.prose-sheet :is(h2, h3) {
+  /* Más espacio arriba de un encabezado que debajo. */
+  margin-block-start: 2.25em;
+  margin-block-end: 0.5em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.prose-sheet h2 {
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.75rem);
+  font-weight: 600;
+}
+
+.prose-sheet h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.prose-sheet p {
+  text-wrap: pretty;
+}
+
+.prose-sheet a {
+  color: var(--ink-form);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.prose-sheet a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.prose-sheet :not(pre) > code {
+  font-family: var(--font-code);
+  font-size: 0.875em;
+  background: var(--stock-sunk);
+  border: 1px solid var(--ink-rule);
+  padding: 0.05em 0.3em;
+}
+
+.prose-sheet strong {
+  font-weight: 600;
+}
+
+.prose-sheet ul,
+.prose-sheet ol {
+  padding-inline-start: 1.25rem;
+}
+
+.prose-sheet li + li {
+  margin-block-start: 0.35em;
+}
+
+.prose-sheet ul {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.prose-sheet ul > li {
+  position: relative;
+  padding-inline-start: 1.1rem;
+}
+
+/* La viñeta es una marca de casilla, no un punto. */
+.prose-sheet ul > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.58em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid var(--ink-form-soft);
+}
+
+/* ── Tablas ───────────────────────────────────────────────────────── */
+
+/* Una tabla es el elemento más nativo de este mundo, así que se compone
+   como un renglón de la hoja: reglas horizontales, cero bordes
+   verticales, cifras alineadas por columna. */
+.prose-sheet .table-scroll {
+  overflow-x: auto;
+  margin-block-start: 1.25em;
+}
+
+.prose-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-sheet thead th {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-form);
+  text-align: start;
+  white-space: nowrap;
+  padding: 0 0.9rem 0.35rem 0;
+  border-block-end: 1.5px solid var(--ink-rule-strong);
+}
+
+/* Las celdas de cuerpo NO llevan nowrap: si una tabla futura trae texto
+   largo, preferimos que envuelva antes que desbordar el ancho del body.
+   El nowrap se queda sólo en los encabezados y en las columnas numéricas,
+   que son cortas por definición. */
+.prose-sheet tbody td {
+  padding: 0.4rem 0.9rem 0.4rem 0;
+  border-block-end: 1px solid var(--ink-rule);
+}
+
+.prose-sheet tbody td:first-child {
+  color: var(--graphite);
+}
+
+/* Las columnas numéricas se alinean a la derecha para que las cifras
+   formen columna: es lo que hace comparable una tabla de métricas. */
+.prose-sheet :is(th, td):not(:first-child) {
+  text-align: end;
+  padding-inline-end: 0;
+  padding-inline-start: 1.25rem;
+  white-space: nowrap;
+}
+
+/* ── Código ───────────────────────────────────────────────────────── */
+
+/* Shiki emite los dos temas; el CSS elige. Ninguna clase .dark, así que
+   funciona sin JavaScript. */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+pre.astro-code {
+  background: var(--stock-sunk);
+  border: 1px solid var(--ink-rule);
+  padding: 0.9rem 1rem;
+  /* El bloque hace scroll dentro de su contenedor; el body nunca
+     scrollea en horizontal. */
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+pre.astro-code code {
+  font-family: var(--font-code);
+}
+
+/* ── Movimiento ───────────────────────────────────────────────────── */
+
+/* Un solo momento orquestado, y son exactamente dos bloques: primero se
+   asienta el bloque de identificación —los campos rellenados— y después,
+   con retardo, la descripción de la tarea. Es lo que el DOM puede
+   producir de verdad.
+
+   Un comentario anterior prometía que la columna de puntuación se
+   asentaba después de los valores: imposible, porque la columna es
+   descendiente del mismo <dl> que se anima. Se corrige aquí en vez de
+   dejar una promesa que el render no cumple.
+
+   También iba envuelto en `@supports (animation-timeline: view())` y las
+   keyframes nunca usan `animation-timeline`: la condición era falsa y
+   dejaba sin movimiento a todo navegador sin animaciones ligadas al
+   scroll. El contenido parte visible, así que sin JS y con
+   reduced-motion la página se ve igual de completa. */
+@media (prefers-reduced-motion: no-preference) {
+  .settle {
+    animation: settle 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .settle-late {
+    animation: settle 620ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.45;
+    transform: translateY(0.3rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  :root {
+    --stock: white;
+  }
+  .no-print {
+    display: none;
+  }
+}

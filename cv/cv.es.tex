@@ -1,0 +1,94 @@
+\documentclass[10pt,a4paper]{article}
+
+\input{shared/preamble}
+\input{shared/macros}
+
+\begin{document}
+
+\cvheader
+  {Juan Castillo}
+  {Desarrollador de Software}
+  {Ciudad de Panamá, Panamá \;\textbullet\; (+507) 6828-1651 \;\textbullet\;
+  \href{mailto:juandcp.dev@gmail.com}{juandcp.dev@gmail.com} \;\textbullet\;
+  \href{https://www.linkedin.com/in/juancastillopinto/}{/in/juancastillopinto} \;\textbullet\;
+  \href{https://juank.tech}{juank.tech}}
+
+\section*{Perfil}
+Desarrollador de software con experiencia en frontend y backend para entornos productivos. Asigna tareas, revisa y aprueba pull requests, supervisa despliegues a producción y participa en reuniones con clientes para definir alcance, viabilidad técnica y plazos. Trabaja a diario con TypeScript, React y .NET, y en microservicios con Go y Quarkus.
+
+\section*{Experiencia profesional}
+\cventry
+  {EduPan S.A.}
+  {Mar 2025 -- Actualidad}
+  {Desarrollador de Software}
+  {
+    \begin{itemize}
+      \item Asigna tareas a un equipo de desarrolladores, revisa y aprueba pull requests, y supervisa despliegues a producción.
+      \item Participa en reuniones con clientes para levantamiento de requerimientos, homologaciones técnicas, evaluación de viabilidad a nivel de código y definición de plazos de entrega.
+      \item Lideró la refactorización de una aplicación Next.js en producción, migrándola a una estructura monorepo con Turborepo y contribuyendo a optimizaciones que redujeron el costo de infraestructura en la nube.
+      \item Desarrollo backend en microservicios con Go (gRPC), Java (Quarkus) y C\#/.NET, incluyendo integración y consumo de APIs REST.
+      \item Contribuye a una plataforma de microfrontends con Nx y Module Federation (14 remotos sobre dos shells) contra una API .NET 8 en arquitectura limpia con EF Core y SQL Server.
+    \end{itemize}
+  }
+
+\vspace{3pt}
+
+\cventry
+  {EduPan S.A.}
+  {Ene 2025 -- Mar 2025}
+  {Desarrollador Web Junior (Pasante)}
+  {
+    \begin{itemize}
+      \item Apoyo en la construcción de scripts ETL en Python para tareas de transformación y preparación de datos.
+      \item Desarrollo de dashboards internos utilizando Apache Superset para visualización de datos.
+      \item Contribución al desarrollo de una API interna con FastAPI.
+      \item Participación en actividades de QA y validación de servicios, así como en documentación técnica y funcional.
+    \end{itemize}
+  }
+
+\section*{Proyectos}
+\textbf{corebank} \;\textbullet\; \href{https://corebank.juank.tech}{corebank.juank.tech} \;\textbullet\; {\small Go, TigerBeetle, PostgreSQL, React}\\
+Banca en línea sobre un ledger de doble entrada. El sobregiro lo rechaza la base de datos financiera, no el código: no existe columna de saldo en el esquema.
+
+\textbf{loklflow} \;\textbullet\; {\small NestJS, TypeORM, PostgreSQL, Next.js, Socket.io}\\
+Operación de restaurantes con el servidor dentro del local. Idempotencia en órdenes y pagos afirmada por pruebas de integración contra un PostgreSQL real.
+
+\textbf{mundial-2026-ml} \;\textbullet\; {\small Python, scikit-learn, Dixon-Coles, Monte Carlo}\\
+49.500 partidos, variables construidas walk-forward y backtest expansivo de ocho años: 59,96\,\% de accuracy y RPS 0,172 sobre 7.797 partidos no vistos en entrenamiento.
+
+\section*{Certificaciones y credenciales}
+\textbf{AWS Academy Graduate -- Cloud Developing (Training Badge)} \hfill \textit{2025}\\
+Amazon Web Services Training and Certification \;\textbullet\; \href{https://www.credly.com/badges/b2776f49-df99-413b-8372-004acd418ced/linked_in_profile}{Verificación en Credly}
+
+\vspace{2pt}
+
+\textbf{AWS Academy Graduate -- Cloud Foundations (Training Badge)} \hfill \textit{30 dic 2024}\\
+Amazon Web Services Training and Certification \;\textbullet\; \href{https://www.credly.com/badges/a9198c7f-7076-41f2-8524-1dde97a7f75c/linked_in_profile}{Verificación en Credly}
+
+\vspace{2pt}
+
+\textbf{Samsung Innovation Campus -- Python e Inteligencia Artificial} \hfill \textit{2025}\\
+Samsung \& FUNDESTEAM \;\textbullet\; Programa de formación técnica de 200 horas en Python e Inteligencia Artificial.
+
+\section*{Educación}
+\cvline{Licenciatura en Ingeniería de Sistemas de Información Gerencial}{Mar 2024 -- Jun 2028}{Universidad Tecnológica de Panamá}
+\vspace{3pt}
+\cvline{Técnico en Desarrollo Web (Front End \& Back End)}{Sep 2024 -- Mar 2025}{Universidad Católica Santa María La Antigua}
+
+\section*{Habilidades}
+\cvskills{Lenguajes:}{Python, JavaScript, TypeScript, Java, C\#, Go}
+\cvskills{Frontend:}{React, Next.js, HTML, CSS}
+\cvskills{Backend:}{Node.js, .NET, Quarkus, FastAPI, gRPC, REST}
+\cvskills{Bases de datos:}{PostgreSQL, SQL Server, MySQL}
+\cvskills{Cloud \& DevOps:}{AWS (Cloud Foundations \& Cloud Developing), GCP, Docker, Git, GitHub}
+\cvskills{Herramientas:}{Nx, Turborepo, Module Federation, Apache Superset}
+\cvskills{Otras competencias:}{revisión y aprobación de pull requests, coordinación con clientes, documentación técnica}
+\cvskills{Idiomas:}{Español nativo \;\textbullet\; Inglés intermedio (lectura técnica y comunicación profesional)}
+
+\section*{Logros}
+\begin{itemize}
+  \item 2do lugar mundial -- RoboCupJunior 2023, modalidad RescueLine SuperTeam, junto al equipo de Japón (Francia), tras ganar el nacional de Panamá.
+  \item 1er lugar -- Olimpiadas de Robótica STEAM 2019 (WRO Regular B, Hungría) y 2017, representando a Panamá.
+\end{itemize}
+
+\end{document}

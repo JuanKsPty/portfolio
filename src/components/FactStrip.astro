@@ -1,0 +1,26 @@
+---
+interface Props {
+  facts: string[];
+}
+
+const { facts } = Astro.props;
+---
+
+{/* Seis hechos en una línea tipográfica: sin tarjetas, sin iconos, sin
+    bordes. Escaneable en cuatro segundos.
+
+    Deliberadamente NO es la plantilla de héroe-métrica (cifra grande,
+    etiqueta chica, stats de apoyo): es un renglón de datos de la hoja,
+    con las cifras al mismo tamaño que el texto y separadas por puntos
+    medios. Al menos dos de los seis se eligen para que sean argumentos y
+    no conteos. */}
+<p class="tnum mt-5 max-w-[72ch] text-[0.8125rem] leading-[1.7] text-graphite-soft">
+  {
+    facts.map((fact, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true" class="mx-1.5 text-rule-strong">·</span>}
+        <span>{fact}</span>
+      </>
+    ))
+  }
+</p>

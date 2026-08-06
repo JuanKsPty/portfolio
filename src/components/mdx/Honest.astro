@@ -1,0 +1,24 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+{/* Una casilla sin puntuar de la hoja. Va marcada en rojo de juez y con
+    exactamente la misma estructura que un renglón logrado, porque eso es
+    la tesis del sitio: lo no logrado se anota con la misma mano.
+
+    La marca es un borde superior, no un borde-izquierdo grueso de tarjeta
+    de alerta: una hoja se estructura con reglas. */}
+<section class="mt-10 border-t-[1.5px] border-judge pt-3">
+  <h3 class="!mt-0 flex items-baseline gap-2.5 text-[1.0625rem] font-semibold leading-snug">
+    <span aria-hidden="true" class="mt-[0.35em] inline-block size-2 shrink-0 border border-judge">
+    </span>
+    <span class="judge-mark">{title}</span>
+  </h3>
+  <div class="prose-sheet mt-2">
+    <slot />
+  </div>
+</section>

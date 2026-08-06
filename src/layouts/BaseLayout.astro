@@ -1,0 +1,115 @@
+---
+import { Font } from 'astro:assets';
+
+import { HREFLANG, LOCALES, type Locale } from '../i18n/config';
+import { useT } from '../i18n/ui';
+import SheetHeader from '../components/SheetHeader.astro';
+import SheetFooter from '../components/SheetFooter.astro';
+
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Las URL equivalentes en cada idioma.
+   *
+   *  El tipo es un Record TOTAL a propósito: una página que olvide el
+   *  inglés no compila, así que `astro check` atrapa páginas monolingües
+   *  antes de que el build las emita. Este mismo objeto alimenta los
+   *  hreflang y el conmutador de idioma, así que no pueden discrepar. */
+  alternates: Record<Locale, string>;
+}
+
+const { locale, title, description, alternates } = Astro.props;
+const t = useT(locale);
+
+const canonical = new URL(alternates[locale], Astro.site).href;
+
+// La tarjeta social es la misma hoja de puntuación, capturada a 1200×630
+// desde los tokens y las fuentes reales. Vive en public/ y no en
+// src/assets/ porque una URL de Open Graph tiene que ser estable: los
+// rastreadores la cachean, y un nombre con hash la rompería en cada
+// build. Hay una por idioma: la cifra y sus etiquetas están traducidas.
+const ogImage = new URL(`/og/og-${locale}.png`, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={HREFLANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <link rel="canonical" href={canonical} />
+    {
+      LOCALES.map((l) => (
+        <link
+          rel="alternate"
+          hreflang={HREFLANG[l]}
+          href={new URL(alternates[l], Astro.site).href}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates.es, Astro.site).href} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Juan Castillo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_PA' : 'en_US'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('og.alt')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+
+    {/* Ambas son fuentes variables: un archivo por subset y estilo cubre
+        todos los pesos. Filtrando a latin + normal quedan exactamente dos
+        precargas, las dos que pintan en el primer viewport (cuerpo y
+        versalitas de etiqueta). La itálica no aparece arriba y la mono es
+        para código: las dos cargan normal. */}
+    <Font cssVariable="--ff-form" preload={[{ subset: 'latin', style: 'normal' }]} />
+    <Font cssVariable="--ff-label" preload={[{ subset: 'latin', style: 'normal' }]} />
+    <Font cssVariable="--ff-code" />
+  </head>
+
+  <body>
+    <!--
+    THESIS: Un portfolio puntuado como una hoja de competencia: lo que no puntuó
+    se anota en la misma tinta que lo que sí. Refuta la retícula oscura de
+    tarjetas de proyecto y su opuesto editorial en crema.
+    OWN-WORLD: Copia al carbón fría verde-gris. El rubro IMPRESO en cian de
+    formulario, lo ocurrido RELLENADO en grafito, lo no logrado en rojo de juez,
+    un sello violeta para lo comprobable. Archivo y Archivo Narrow en versalitas;
+    mono sólo para código. Filas regladas, sin tarjetas, sin esquinas redondas.
+    El tipo más grande de la página es una cifra tabular.
+    STORY: El lector ve un documento itemizado y cuantificado, lee un argumento
+    de decisiones, y encuentra las deducciones que el autor declaró solo antes de
+    poder cazarlas él.
+    FIRST VIEWPORT: Bloque de identificación impreso arriba, versalitas cian;
+    "Juan Castillo" rellenado en grafito; la tesis como campo de descripción de
+    tarea; la columna de puntuación con los tres casos y sus cifras reales; y el
+    encabezado de deducciones en rojo ya visible.
+    FORM: Hoja de puntuación de competencia de robótica; candidato 5 de mi lista
+    ordenada; seed 4ec8ea6a.
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+    -->
+    <a class="skip-link" href="#contenido">{t('nav.skip')}</a>
+
+    <SheetHeader locale={locale} alternates={alternates} />
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <SheetFooter locale={locale} />
+  </body>
+</html>

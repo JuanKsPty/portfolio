@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption: string;
+  /** Sólo para tomas de móvil, que no deben estirarse a todo el ancho. */
+  narrow?: boolean;
+}
+
+const { src, alt, caption, narrow = false } = Astro.props;
+---
+
+{/* astro:assets hornea las dimensiones intrínsecas en el <img>, que es lo
+    que de verdad fija CLS en cero, y genera las variantes responsive. */}
+<figure class:list={['mt-8', narrow && 'max-w-[22rem]']}>
+  <div class="border border-rule-strong bg-stock-sunk p-1.5">
+    <Image
+      src={src}
+      alt={alt}
+      widths={narrow ? [320, 390, 780] : [640, 960, 1280, 1600]}
+      sizes={narrow ? '(max-width: 40rem) 90vw, 22rem' : '(max-width: 48rem) 92vw, 68rem'}
+      loading="lazy"
+      decoding="async"
+      class="block h-auto w-full"
+    />
+  </div>
+  <figcaption class="mt-2 text-[0.8125rem] leading-relaxed text-graphite-soft">
+    {caption}
+  </figcaption>
+</figure>

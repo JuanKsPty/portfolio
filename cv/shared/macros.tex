@@ -1,0 +1,40 @@
+% Macros compartidas. Cambiar la forma de una entrada aquí la cambia en
+% los dos idiomas a la vez.
+%
+% Nota sobre \par frente a \\: terminar estas macros con \\ deja una
+% línea vacía al final del bloque y TeX la estira hasta badness 10000.
+% \par cierra el párrafo sin pedir un salto de línea que no existe.
+
+\newcommand{\cvheader}[3]{%
+  {\LARGE\bfseries #1}\par
+  {\normalsize\bfseries #2}\par
+  \vspace{4pt}
+  {\small #3}\par
+  \vspace{3pt}
+}
+
+% Puesto con lista de viñetas debajo.
+\newcommand{\cventry}[4]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} & \textit{#2}\\
+    \textbf{#3} & \\
+  \end{tabularx}
+  \vspace{2pt}
+  #4
+}
+
+% Título / fecha / institución como una sola unidad de tres filas.
+% La institución va DENTRO de la tabla: si se deja como texto suelto
+% después de \end{tabularx}, se une al mismo párrafo que la siguiente
+% tabla y el renglón se desborda (157pt en la versión anterior).
+% El \par final cierra el párrafo: dos de estas seguidas, separadas sólo
+% por \vspace, se unían en un mismo párrafo horizontal y TeX estiraba el
+% renglón hasta badness 10000.
+\newcommand{\cvline}[3]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} & \textit{#2}\\
+    #3 & \\
+  \end{tabularx}\par
+}
+
+\newcommand{\cvskills}[2]{\textbf{#1} #2\par}

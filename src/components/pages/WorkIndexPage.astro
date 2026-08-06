@@ -1,0 +1,134 @@
+---
+import type { Locale } from '../../i18n/config';
+import { caseStudyPath } from '../../i18n/routes';
+import { localizedEntries } from '../../i18n/content';
+import { useT } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useT(locale);
+
+const cases = await localizedEntries('caseStudies', locale);
+const projects = await localizedEntries('projects', locale);
+
+const totalLimits = cases.reduce((n, c) => n + c.data.limits.length, 0);
+
+const INTRO: Record<Locale, string> = {
+  es: 'Los tres están explicados por sus decisiones y por lo que costó cada una, no por su lista de tecnologías. Cada uno declara también lo que no está construido.',
+  en: 'All three are explained by their decisions and what each one cost, not by a list of technologies. Each also declares what is not built.',
+};
+---
+
+<div class="mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 sm:pt-14">
+  <h1
+    class="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-graphite sm:text-[2.25rem]"
+  >
+    {t('nav.work')}
+  </h1>
+  <p class="mt-3 max-w-[58ch] text-pretty text-[1.0625rem] leading-relaxed text-graphite-soft">
+    {INTRO[locale]}
+  </p>
+
+  <ol class="mt-10 border-t-[1.5px] border-rule-strong">
+    {
+      cases.map((c) => (
+        <li class="border-b border-rule">
+          <a
+            href={caseStudyPath(locale, c.data.translationKey)}
+            class="group grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 gap-y-3 py-6 sm:grid-cols-[2.25rem_1fr_13rem] sm:gap-x-6"
+          >
+            <span class="score text-[0.9375rem] text-form-soft" aria-hidden="true">
+              {String(c.data.order).padStart(2, '0')}
+            </span>
+
+            <div class="min-w-0">
+              <h2 class="text-[1.25rem] font-semibold leading-snug tracking-[-0.02em] text-graphite underline decoration-form-soft decoration-1 underline-offset-4 group-hover:decoration-form group-hover:decoration-2 sm:text-[1.375rem]">
+                {c.data.title}
+              </h2>
+              <p class="mt-1.5 max-w-[58ch] text-pretty text-[0.9375rem] leading-relaxed text-graphite-soft">
+                {c.data.thesis}
+              </p>
+
+              <p class="tnum mt-2.5 max-w-[62ch] text-[0.8125rem] leading-relaxed text-graphite-soft">
+                {c.data.facts.slice(0, 4).map((f, i) => (
+                  <>
+                    {i > 0 && <span aria-hidden="true" class="mx-1.5 text-rule-strong">·</span>}
+                    <span>{f}</span>
+                  </>
+                ))}
+              </p>
+
+              {/* Las deducciones también en el índice: no hay una versión
+                  del sitio donde lo no logrado esté sólo en la letra
+                  chica. */}
+              <p class="judge-mark mt-2 max-w-[62ch] text-[0.8125rem] leading-relaxed">
+                {c.data.limits.length}{' '}
+                {locale === 'es' ? 'declarados sin lograr' : 'declared not achieved'}
+              </p>
+            </div>
+
+            <div class="col-start-2 text-end sm:col-start-3">
+              <span class="score block whitespace-nowrap text-[2.5rem] leading-[0.95] text-graphite sm:text-[3rem]">
+                {c.data.keyFigure.value}
+              </span>
+              <span class="ms-auto mt-1 block max-w-[18ch] text-[0.75rem] leading-snug text-graphite-soft">
+                {c.data.keyFigure.label}
+              </span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  {/* La columna cierra, igual que en la portada: sin total, tres cifras de
+      unidades distintas se leen como tres métricas sueltas. */}
+  <div
+    class="rule-double grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 pt-2.5 sm:grid-cols-[2.25rem_1fr_13rem] sm:gap-x-6"
+  >
+    <span aria-hidden="true"></span>
+    <span class="field-label">{t('score.total')}</span>
+    <span class="col-start-2 text-end text-[0.9375rem] sm:col-start-3">
+      <span class="score text-graphite">{cases.length}</span>
+      <span class="text-graphite-soft"> {t('score.itemsWord')}</span>
+      <span aria-hidden="true" class="mx-1.5 text-rule-strong">·</span>
+      <span class="score judge-mark">{totalLimits}</span>
+      <span class="judge-mark"> {t('score.notAchievedWord')}</span>
+    </span>
+  </div>
+
+  {
+    projects.length > 0 && (
+      <section class="mt-14" aria-labelledby="otros">
+        <h2 id="otros" class="field-label">
+          {t('section.otherWork')}
+        </h2>
+        <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+          {projects.map((pr) => (
+            <div class="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[14rem_1fr]">
+              <dt>
+                {pr.data.repoUrl ? (
+                  <a
+                    href={pr.data.repoUrl}
+                    class="text-[1.0625rem] font-semibold text-graphite underline decoration-rule-strong underline-offset-4 hover:decoration-form"
+                  >
+                    {pr.data.name} ↗
+                  </a>
+                ) : (
+                  <span class="text-[1.0625rem] font-semibold text-graphite">{pr.data.name}</span>
+                )}
+                <p class="ident mt-1 text-[0.75rem]">{pr.data.stack.join(', ')}</p>
+              </dt>
+              <dd class="max-w-[64ch] text-[0.9375rem] leading-relaxed text-graphite">
+                {pr.data.claim}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+</div>

@@ -1,0 +1,298 @@
+---
+import type { Locale } from '../../i18n/config';
+import { caseStudyPath, routePath } from '../../i18n/routes';
+import { localizedEntries } from '../../i18n/content';
+import { useT } from '../../i18n/ui';
+import { PROFILE } from '../../data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useT(locale);
+const p = PROFILE[locale];
+
+const cases = await localizedEntries('caseStudies', locale);
+const projects = await localizedEntries('projects', locale);
+
+const declaredLimits = cases.reduce((n, c) => n + c.data.limits.length, 0);
+---
+
+<div class="mx-auto max-w-[76rem] px-4 sm:px-6">
+  {/* ── Bloque de identificación ────────────────────────────────────
+      Pares etiqueta/valor de un encabezado de hoja. La etiqueta es el
+      nombre del campo, con su valor al lado: nunca un rótulo decorativo
+      encima de un titular. */}
+  <section class="settle pt-10 sm:pt-14" aria-labelledby="ident">
+    <h1 id="ident" class="sr-only">{p.name} — {p.role}, {p.place}</h1>
+
+    <dl class="grid gap-x-10 gap-y-5 border-b border-rule pb-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+      {/* La canaleta de etiquetas se mantiene en TODOS los anchos.
+          Antes colapsaba a una columna bajo 640px, y eso dejaba las
+          versalitas cian justo encima del tipo más grande del bloque
+          —«NOMBRE» sobre «Juan Castillo»—, que es exactamente el rótulo
+          decorativo que el piso de calidad prohíbe, en el viewport que
+          más usa esta audiencia. El par comparte línea base siempre. */}
+      <div class="grid grid-cols-[4.75rem_1fr] items-baseline gap-x-4 gap-y-3.5 sm:grid-cols-[7.5rem_1fr]">
+        <dt class="field-label">{t('field.name')}</dt>
+        <dd
+          class="text-[1.5rem] font-semibold leading-[1.05] tracking-[-0.035em] text-graphite sm:text-[2.5rem]"
+        >
+          {p.name}
+        </dd>
+
+        <dt class="field-label border-t border-rule pt-2">{t('field.role')}</dt>
+        <dd class="border-t border-rule pt-2 text-[1.0625rem] sm:text-[1.0625rem]">{p.role}</dd>
+
+        <dt class="field-label border-t border-rule pt-2">{t('field.place')}</dt>
+        <dd class="border-t border-rule pt-2 text-[1.0625rem] sm:text-[1.0625rem]">{p.place}</dd>
+      </div>
+
+      {/* El recuento que hace visible el rojo de juez en las primeras
+          diez líneas del documento: esta hoja cuenta las dos cosas. */}
+      <div class="flex gap-8 sm:flex-col sm:gap-3 sm:border-s sm:border-rule sm:ps-8">
+        <div>
+          <dt class="field-label">{t('section.items')}</dt>
+          <dd class="score mt-0.5 text-[1.75rem] leading-none text-graphite">{cases.length}</dd>
+        </div>
+        <div>
+          <dt class="field-label !text-judge">{t('section.deductions')}</dt>
+          <dd class="score judge-mark mt-0.5 text-[1.75rem] leading-none">{declaredLimits}</dd>
+        </div>
+      </div>
+    </dl>
+  </section>
+
+  {/* ── Descripción de la tarea: la tesis ─────────────────────────
+      Misma canaleta de etiquetas en todos los anchos, por la misma razón
+      que el bloque de identificación. */}
+  <section
+    class="settle-late mt-8 grid grid-cols-[4.75rem_1fr] gap-x-4 gap-y-2 sm:grid-cols-[7.5rem_1fr] sm:gap-4"
+    aria-labelledby="tarea"
+  >
+    <h2 id="tarea" class="field-label">{t('field.description')}</h2>
+    <p
+      class="max-w-[60ch] text-pretty text-[1.1875rem] leading-[1.55] text-graphite sm:text-[1.25rem]"
+    >
+      {p.thesisBefore}<code
+        class="border border-rule bg-stock-sunk px-1 font-[family-name:var(--font-code)] text-[0.85em]"
+        >{p.thesisCode}</code
+      >{p.thesisAfter}
+    </p>
+  </section>
+
+  {/* ── Renglones evaluados ─────────────────────────────────────────
+      Una tabla reglada con la columna de cifras alineada, no tres
+      tarjetas de estadística: las cifras comparten columna y la
+      alineación tabular hace trabajo real. */}
+  <section class="mt-12" aria-labelledby="renglones">
+    <h2 id="renglones" class="field-label">{t('section.items')}</h2>
+
+    <ol class="mt-3 border-t-[1.5px] border-rule-strong">
+      {
+        cases.map((c) => (
+          <li class="border-b border-rule">
+            <a
+              href={caseStudyPath(locale, c.data.translationKey)}
+              class="group grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 gap-y-2 py-4 sm:grid-cols-[2.25rem_1fr_13rem] sm:gap-x-6"
+            >
+              <span class="score text-[0.9375rem] text-form-soft" aria-hidden="true">
+                {String(c.data.order).padStart(2, '0')}
+              </span>
+
+              <div class="min-w-0">
+                <h3
+                  class="text-[1.1875rem] font-semibold leading-snug tracking-[-0.02em] text-graphite underline decoration-form-soft decoration-1 underline-offset-4 group-hover:decoration-form group-hover:decoration-2 sm:text-[1.3125rem]"
+                >
+                  {c.data.title}
+                </h3>
+                <p class="mt-1.5 max-w-[58ch] text-pretty text-[0.9375rem] leading-relaxed text-graphite-soft">
+                  {c.data.thesis}
+                </p>
+                <p class="ident mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[0.75rem]">
+                  <span>{c.data.translationKey}</span>
+                  <span aria-hidden="true" class="text-rule-strong">·</span>
+                  <span>{c.data.stack[0].items.join(', ')}</span>
+                  {c.data.stamp === 'live' && <span class="stamp ms-1">{t('state.live')}</span>}
+                </p>
+              </div>
+
+              {/* La cifra del renglón. Es el tipo más grande de la página
+                  porque la tinta más grande de un formulario son sus
+                  números. Alineada a la derecha en TODOS los anchos: si en
+                  móvil se va a la izquierda deja de formar columna, y sin
+                  columna son tres métricas sueltas en vez de una tabla. */}
+              <div class="col-start-2 text-end sm:col-start-3">
+                <span
+                  class="score block whitespace-nowrap text-[2.5rem] leading-[0.95] text-graphite sm:text-[3rem]"
+                >
+                  {c.data.keyFigure.value}
+                </span>
+                <span
+                  class="ms-auto mt-1 block max-w-[18ch] text-[0.75rem] leading-snug text-graphite-soft"
+                >
+                  {c.data.keyFigure.label}
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    {/* La columna cierra. Una hoja de puntuación no deja una columna de
+        cifras abierta: la totaliza bajo doble regla, que es la convención
+        contable de «esto cierra». Sin este renglón las tres cifras son
+        tres métricas de héroe y no una tabla itemizada. */}
+    <div
+      class="rule-double grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 pt-2.5 sm:grid-cols-[2.25rem_1fr_13rem] sm:gap-x-6"
+    >
+      <span aria-hidden="true"></span>
+      <span class="field-label">{t('score.total')}</span>
+      <span class="col-start-2 text-end text-[0.9375rem] sm:col-start-3">
+        <span class="score text-graphite">{cases.length}</span>
+        <span class="text-graphite-soft"> {t('score.itemsWord')}</span>
+        <span aria-hidden="true" class="mx-1.5 text-rule-strong">·</span>
+        <span class="score judge-mark">{declaredLimits}</span>
+        <span class="judge-mark"> {t('score.notAchievedWord')}</span>
+      </span>
+    </div>
+  </section>
+
+  {/* ── Declarado por el propio autor ───────────────────────────────
+      Las deducciones, en la misma estructura reglada que los renglones
+      logrados. Eso es la tesis del sitio: lo no logrado se anota con la
+      misma mano. */}
+  <section class="mt-12" aria-labelledby="deducciones">
+    <h2 id="deducciones" class="field-label !text-judge">{t('section.deductions')}</h2>
+
+    <dl class="mt-3 border-t-[1.5px] border-judge">
+      {
+        cases.map((c) => (
+          <div class="grid gap-x-6 gap-y-1 border-b border-rule py-3 sm:grid-cols-[11rem_1fr]">
+            <dt class="ident !text-[0.8125rem]">{c.data.translationKey}</dt>
+            <dd>
+              <ul class="space-y-1.5">
+                {c.data.limits.map((limit) => (
+                  <li class="flex gap-2.5 text-[0.9375rem] leading-relaxed">
+                    <span
+                      aria-hidden="true"
+                      class="mt-[0.42em] inline-block size-2 shrink-0 border border-judge"
+                    />
+                    <span class="max-w-[62ch] text-graphite">{limit}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <p class="mt-3 max-w-[64ch] text-[0.8125rem] leading-relaxed text-graphite-soft">
+      {p.clientNote}
+    </p>
+  </section>
+
+  {/* ── Antecedente: la línea de robótica, en pasado y fechada ──── */}
+  <section class="mt-12 grid grid-cols-[4.75rem_1fr] gap-x-4 gap-y-2 sm:grid-cols-[7.5rem_1fr] sm:gap-4" aria-labelledby="antecedente">
+    <h2 id="antecedente" class="field-label">{t('section.robotics')}</h2>
+    <p class="max-w-[64ch] text-pretty text-[1.0625rem] leading-relaxed text-graphite">
+      {p.roboticsLine}
+    </p>
+  </section>
+
+  {/* ── Herramienta y nivel de uso ─────────────────────────────── */}
+  <section class="mt-12" aria-labelledby="stack">
+    <h2 id="stack" class="field-label">{t('section.stack')}</h2>
+
+    <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+      {
+        p.stack.map((level) => (
+          <div class="grid gap-x-6 gap-y-1.5 border-b border-rule py-4 sm:grid-cols-[14rem_1fr]">
+            <dt class="field-label sm:pt-1">{level.level}</dt>
+            <dd>
+              <p class="text-[0.9375rem] leading-relaxed text-graphite">{level.items.join(' · ')}</p>
+              <p class="mt-1.5 max-w-[62ch] text-[0.8125rem] leading-relaxed text-graphite-soft">
+                {level.evidence}
+              </p>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {/* ── Experiencia ────────────────────────────────────────────── */}
+  <section class="mt-12" aria-labelledby="experiencia">
+    <h2 id="experiencia" class="field-label">{t('section.experience')}</h2>
+
+    <div class="mt-3 border-t-[1.5px] border-rule-strong">
+      {
+        p.jobs.map((job) => (
+          <div class="grid gap-x-6 gap-y-2 border-b border-rule py-5 sm:grid-cols-[14rem_1fr]">
+            <div>
+              <h3 class="text-[1.0625rem] font-semibold text-graphite">{job.org}</h3>
+              <p class="mt-0.5 text-[0.9375rem] text-graphite-soft">{job.role}</p>
+              <p class="tnum mt-0.5 text-[0.8125rem] text-form-soft">{job.period}</p>
+            </div>
+            <ul class="space-y-2">
+              {job.bullets.map((b) => (
+                <li class="flex gap-2.5 text-[0.9375rem] leading-relaxed">
+                  <span
+                    aria-hidden="true"
+                    class="mt-[0.42em] inline-block size-2 shrink-0 border border-form-soft"
+                  />
+                  <span class="max-w-[64ch] text-graphite">{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {/* ── Otros trabajos ─────────────────────────────────────────── */}
+  {
+    projects.length > 0 && (
+      <section class="mt-12" aria-labelledby="otros">
+        <h2 id="otros" class="field-label">
+          {t('section.otherWork')}
+        </h2>
+        <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+          {projects.map((pr) => (
+            <div class="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[14rem_1fr]">
+              <dt>
+                {pr.data.repoUrl ? (
+                  <a
+                    href={pr.data.repoUrl}
+                    class="text-[1.0625rem] font-semibold text-graphite underline decoration-rule-strong underline-offset-4 hover:decoration-form"
+                  >
+                    {pr.data.name} ↗
+                  </a>
+                ) : (
+                  <span class="text-[1.0625rem] font-semibold text-graphite">{pr.data.name}</span>
+                )}
+                <p class="ident mt-1 text-[0.75rem]">{pr.data.stack.join(', ')}</p>
+              </dt>
+              <dd class="max-w-[64ch] text-[0.9375rem] leading-relaxed text-graphite">
+                {pr.data.claim}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  <p class="mt-12">
+    <a
+      href={routePath(locale, 'about')}
+      class="text-[0.9375rem] text-graphite underline decoration-form decoration-2 underline-offset-4"
+    >
+      {t('nav.about')} →
+    </a>
+  </p>
+</div>

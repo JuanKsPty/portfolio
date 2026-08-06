@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AboutPage from '../../components/pages/AboutPage.astro';
+import { routeAlternates } from '../../i18n/routes';
+import { useT } from '../../i18n/ui';
+
+const locale = 'en' as const;
+const t = useT(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t('nav.about')} — Juan Castillo`}
+  description={t('meta.description')}
+  alternates={routeAlternates('about')}
+>
+  <AboutPage locale={locale} />
+</BaseLayout>

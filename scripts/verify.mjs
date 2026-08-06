@@ -1,0 +1,136 @@
+// Puertas sobre el build ya emitido. Corre con `npm run verify` después
+// de `npm run build`. Cada comprobación existe porque su fallo es
+// silencioso: un enlace roto, un PDF que nunca se compiló, un contrato de
+// dirección que el build borró.
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, extname } from 'node:path';
+
+const DIST = 'dist';
+const SEED_KEY = '4ec8ea6a';
+const problems = [];
+const notes = [];
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+if (!existsSync(DIST)) {
+  console.error('dist/ no existe — corre `npm run build` primero.');
+  process.exit(1);
+}
+
+const files = walk(DIST);
+const pages = files.filter((f) => f.endsWith('.html'));
+notes.push(`${pages.length} páginas emitidas`);
+
+// ── 1. Los dos PDF del CV existen, son PDF y no están vacíos ────────
+for (const lang of ['es', 'en']) {
+  const p = join(DIST, 'cv', `juan-castillo-cv-${lang}.pdf`);
+  if (!existsSync(p)) {
+    problems.push(`CV ${lang}: falta ${p} — corre cv/build.sh`);
+    continue;
+  }
+  const buf = readFileSync(p);
+  if (!buf.subarray(0, 5).toString().startsWith('%PDF-')) {
+    problems.push(`CV ${lang}: no empieza con %PDF-`);
+  }
+  if (buf.length < 10_000) problems.push(`CV ${lang}: sospechosamente pequeño (${buf.length} B)`);
+}
+
+// ── 2. El contrato de dirección sobrevivió al build ─────────────────
+// Un contrato que el build borró es un contrato que nadie puede auditar.
+const withContract = pages.filter((p) => readFileSync(p, 'utf8').includes(SEED_KEY));
+if (withContract.length !== pages.length) {
+  problems.push(
+    `contrato de dirección: presente en ${withContract.length}/${pages.length} páginas`,
+  );
+}
+
+// ── 3. Cada página declara canonical y los dos hreflang ────────────
+for (const p of pages) {
+  const html = readFileSync(p, 'utf8');
+  if (!/<link rel="canonical"/.test(html)) problems.push(`${p}: sin canonical`);
+  for (const l of ['es', 'en']) {
+    if (!new RegExp(`hreflang="${l}"`).test(html)) problems.push(`${p}: sin hreflang ${l}`);
+  }
+  if (!/hreflang="x-default"/.test(html)) problems.push(`${p}: sin x-default`);
+}
+
+// ── 3b. La tarjeta social existe y es la que la página declara ─────
+// `summary_large_image` sin imagen emitida no falla en ningún sitio: la
+// página se ve bien y el enlace compartido sale desnudo. La única forma
+// de enterarse es pegarlo en algún lado, así que se comprueba aquí.
+const ogRe = /<meta property="og:image" content="([^"]+)"/;
+for (const p of pages) {
+  const html = readFileSync(p, 'utf8');
+  const m = html.match(ogRe);
+  if (!m) {
+    problems.push(`${p}: sin og:image`);
+    continue;
+  }
+  const rel = new URL(m[1]).pathname;
+  if (!existsSync(join(DIST, rel))) problems.push(`${p}: og:image no emitida → ${rel}`);
+  // Un rastreador que no encuentra dimensiones recorta la tarjeta.
+  for (const dim of ['width" content="1200', 'height" content="630']) {
+    if (!html.includes(`og:image:${dim}`)) problems.push(`${p}: og:image sin ${dim.split('"')[0]}`);
+  }
+}
+
+// ── 4. Los enlaces internos resuelven a un archivo emitido ─────────
+const hrefRe = /href="(\/[^"#?]*)/g;
+const missing = new Set();
+for (const p of pages) {
+  const html = readFileSync(p, 'utf8');
+  for (const [, href] of html.matchAll(hrefRe)) {
+    // Un href con extensión es un activo; sin extensión es una ruta.
+    const target = extname(href)
+      ? join(DIST, href)
+      : join(DIST, href, 'index.html');
+    if (!existsSync(target)) missing.add(`${href}  (desde ${p})`);
+  }
+}
+for (const m of missing) problems.push(`enlace roto: ${m}`);
+
+// ── 5. Ninguna imagen sin width/height (CLS) ni sin alt ───────────
+for (const p of pages) {
+  const html = readFileSync(p, 'utf8');
+  for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+    if (!/\bwidth=/.test(tag) || !/\bheight=/.test(tag)) {
+      problems.push(`${p}: <img> sin width/height — ${tag.slice(0, 90)}`);
+    }
+    if (!/\balt=/.test(tag)) problems.push(`${p}: <img> sin alt — ${tag.slice(0, 90)}`);
+  }
+}
+
+// ── 6. La página en inglés no puede llevar comas decimales españolas ─
+// Los números viven como datos y se formatean por locale; una cifra como
+// "59,96" en /en/ significa que alguien la incrustó en una cadena.
+for (const p of pages.filter((f) => f.includes(`${DIST}/en/`))) {
+  const text = readFileSync(p, 'utf8').replace(/<[^>]+>/g, ' ');
+  // Se excluyen las citas verbatim en español, que van sin traducir a
+  // propósito y sí llevan la convención española.
+  const hits = [...text.matchAll(/\b\d{1,3},\d{2}\s?%/g)].map((m) => m[0]);
+  if (hits.length) notes.push(`${p}: revisar cifras con coma decimal → ${hits.join(', ')}`);
+}
+
+// ── 7. El sitemap existe y lista las dos lenguas ──────────────────
+const sitemap = join(DIST, 'sitemap-0.xml');
+if (!existsSync(sitemap)) problems.push('falta sitemap-0.xml');
+else {
+  const xml = readFileSync(sitemap, 'utf8');
+  if (!xml.includes('/en/')) problems.push('el sitemap no lista URLs en inglés');
+}
+
+// ── Informe ──────────────────────────────────────────────────────
+for (const n of notes) console.log('·', n);
+if (problems.length) {
+  console.error(`\n${problems.length} problema(s):`);
+  for (const p of problems) console.error('  ✗', p);
+  process.exit(1);
+}
+console.log('\n✓ verificación en verde');

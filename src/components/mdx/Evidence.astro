@@ -1,0 +1,33 @@
+---
+interface Props {
+  /** Ruta y línea del archivo real. Es la atribución que hace
+   *  comprobable la cita. */
+  source: string;
+  href?: string;
+}
+
+const { source, href } = Astro.props;
+---
+
+{/* Una cita verbatim de un comentario de código NUNCA se traduce: es
+    evidencia, no prosa. En la página en inglés el español sin traducir es
+    más creíble, no menos — se ve que sale de un archivo real. La glosa en
+    inglés va en la oración siguiente, fuera de este bloque. */}
+<figure class="mt-6">
+  {/* Reglas arriba y abajo, no un borde-izquierdo de color: un formulario
+      encaja un campo entre reglas. */}
+  <blockquote
+    class="border-y border-rule-strong bg-stock-sunk px-4 py-3 text-[0.9375rem] leading-relaxed text-graphite"
+  >
+    <slot />
+  </blockquote>
+  <figcaption class="ident mt-1.5 block text-[0.75rem]">
+    {href ? (
+      <a href={href} class="underline decoration-rule-strong underline-offset-2 hover:decoration-form">
+        {source}
+      </a>
+    ) : (
+      source
+    )}
+  </figcaption>
+</figure>

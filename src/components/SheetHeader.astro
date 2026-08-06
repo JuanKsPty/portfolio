@@ -1,0 +1,85 @@
+---
+import { LOCALES, LOCALE_LABELS, type Locale } from '../i18n/config';
+import { routePath } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternates: Record<Locale, string>;
+}
+
+const { locale, alternates } = Astro.props;
+const t = useT(locale);
+
+const current = Astro.url.pathname;
+const nav = (['home', 'work', 'about'] as const).map((key) => ({
+  key,
+  href: routePath(locale, key),
+  label: t(`nav.${key}` as const),
+}));
+
+const isCurrent = (href: string) =>
+  href === current || (href !== routePath(locale, 'home') && current.startsWith(href));
+---
+
+<header class="border-b-[1.5px] border-rule-strong bg-stock">
+  <div class="mx-auto flex max-w-[76rem] flex-wrap items-baseline gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
+    <a
+      href={routePath(locale, 'home')}
+      class="field-label !text-[0.75rem] !tracking-[0.14em] hover:underline"
+    >
+      J. Castillo
+    </a>
+
+    <nav aria-label={t('nav.home')} class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+      {
+        nav.map(({ href, label }) => (
+          <a
+            href={href}
+            aria-current={isCurrent(href) ? 'page' : undefined}
+            class:list={[
+              'text-[0.8125rem] hover:underline',
+              isCurrent(href)
+                ? 'text-graphite underline decoration-form decoration-2 underline-offset-4'
+                : 'text-graphite-soft',
+            ]}
+          >
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Campo de idioma. Las hojas de una federación internacional llevan
+         las dos lenguas impresas, así que la etiqueta es bilingüe. -->
+    <div class="ms-auto flex items-baseline gap-2">
+      <span class="field-label" id="lang-field">{t('lang.field')}</span>
+      <ul class="flex items-baseline gap-1" aria-labelledby="lang-field">
+        {
+          LOCALES.map((l, i) => (
+            <li class="flex items-baseline gap-1">
+              {i > 0 && <span aria-hidden="true" class="text-rule-strong">/</span>}
+              {l === locale ? (
+                <span
+                  class="field-label !text-graphite border-b-2 border-form"
+                  aria-current="true"
+                >
+                  {l}
+                </span>
+              ) : (
+                <a
+                  href={alternates[l]}
+                  hreflang={l}
+                  class="field-label !text-graphite-soft hover:!text-form hover:underline"
+                  title={`${t('lang.switchTo')} ${LOCALE_LABELS[l]}`}
+                >
+                  {l}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</header>

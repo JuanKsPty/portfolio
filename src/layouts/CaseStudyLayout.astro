@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import BaseLayout from './BaseLayout.astro';
+import FactStrip from '../components/FactStrip.astro';
+import SheetTable from '../components/SheetTable.astro';
+import type { Locale } from '../i18n/config';
+import { routePath } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  entry: CollectionEntry<'caseStudies'>;
+  locale: Locale;
+  alternates: Record<Locale, string>;
+}
+
+const { entry, locale, alternates } = Astro.props;
+const d = entry.data;
+const t = useT(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${d.title} — Juan Castillo`}
+  description={d.thesis}
+  alternates={alternates}
+>
+  <article class="mx-auto max-w-[76rem] px-4 pt-8 sm:px-6">
+    {/* Encabezado del renglón: los datos de identificación, como el
+        bloque superior de una hoja. Pares etiqueta/valor, no rótulos
+        decorativos encima de un titular. */}
+    <header>
+      <a
+        href={routePath(locale, 'work')}
+        class="field-label !text-graphite-soft hover:!text-form hover:underline"
+      >
+        ← {t('link.back')}
+      </a>
+
+      <h1
+        class="mt-5 max-w-[34ch] text-balance text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.25rem] lg:text-[2.5rem]"
+      >
+        {d.title}
+      </h1>
+
+      <p class="mt-3 max-w-[56ch] text-pretty text-[1.0625rem] leading-relaxed text-graphite-soft sm:text-[1.1875rem]">
+        {d.thesis}
+      </p>
+
+      <dl
+        class="mt-7 grid gap-x-8 gap-y-3 border-t-[1.5px] border-rule-strong pt-3 sm:grid-cols-3"
+      >
+        <div>
+          <dt class="field-label">{t('field.role.own')}</dt>
+          <dd class="mt-0.5 text-[0.9375rem]">{d.role}</dd>
+        </div>
+        <div>
+          <dt class="field-label">{t('field.period')}</dt>
+          <dd class="tnum mt-0.5 text-[0.9375rem]">{d.timeframe}</dd>
+        </div>
+        <div>
+          <dt class="field-label">{t('field.state')}</dt>
+          {/* El sello sustituye al texto de estado en vez de acompañarlo:
+              «Demo en vivo» junto a «Verificable en vivo» decía lo mismo
+              dos veces. */}
+          <dd class="mt-0.5 flex flex-wrap items-baseline gap-2 text-[0.9375rem]">
+            {
+              d.stamp === 'live' ? (
+                <span class="stamp">{t('state.live')}</span>
+              ) : (
+                <span>{d.status}</span>
+              )
+            }
+          </dd>
+        </div>
+      </dl>
+
+      {
+        (d.repoUrl || d.demoUrl) && (
+          <p class="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            {d.demoUrl && (
+              <a
+                href={d.demoUrl}
+                class="text-[0.9375rem] text-graphite underline decoration-form decoration-2 underline-offset-4"
+              >
+                {t('link.demo')} ↗
+              </a>
+            )}
+            {d.repoUrl && (
+              <a
+                href={d.repoUrl}
+                class="text-[0.9375rem] text-graphite underline decoration-rule-strong underline-offset-4 hover:decoration-form"
+              >
+                {t('link.repo')} ↗
+              </a>
+            )}
+          </p>
+        )
+      }
+
+      <FactStrip facts={d.facts} />
+    </header>
+
+    {/* El cuerpo del caso. `prose-sheet` fija la medida y el ritmo entre
+        párrafos: sin esto los párrafos de apertura corrían a todo el ancho
+        del contenedor, unos 110 caracteres, y quedaban pegados.
+
+        La medida vive en los elementos de texto y no en este contenedor,
+        así que las figuras y los diagramas usan todo el ancho de la
+        retícula — ver `.prose-sheet` en global.css. */}
+    <div class="prose-sheet mt-10">
+      <slot />
+    </div>
+
+    <SheetTable rows={d.sheet} stack={d.stack} heading={t('case.sheet')} />
+  </article>
+</BaseLayout>

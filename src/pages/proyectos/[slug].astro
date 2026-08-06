@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+
+import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
+import Decision from '../../components/mdx/Decision.astro';
+import Evidence from '../../components/mdx/Evidence.astro';
+import Honest from '../../components/mdx/Honest.astro';
+import Diagram from '../../components/mdx/Diagram.astro';
+import IdempotentReplay from '../../components/diagrams/IdempotentReplay.astro';
+import WalkForward from '../../components/diagrams/WalkForward.astro';
+import Figure from '../../components/mdx/Figure.astro';
+import { loadTranslationGroups } from '../../i18n/content';
+import { caseStudyPath } from '../../i18n/routes';
+import { LOCALES } from '../../i18n/config';
+
+const LOCALE = 'es' as const;
+
+export const getStaticPaths = (async () => {
+  // Astro extrae getStaticPaths y lo evalúa en su propio ámbito, así que
+  // no puede cerrar sobre las constantes del frontmatter: el locale se
+  // repite aquí a propósito.
+  const locale = 'es' as const;
+
+  // loadTranslationGroups lanza si falta una traducción, y getStaticPaths
+  // corre durante el build: así una página monolingüe rompe `astro build`
+  // en vez de emitir una URL vacía en el otro idioma.
+  const groups = await loadTranslationGroups('caseStudies');
+
+  return [...groups.entries()].map(([key, group]) => ({
+    params: { slug: key },
+    props: {
+      entry: group[locale],
+      alternates: Object.fromEntries(
+        LOCALES.map((l) => [l, caseStudyPath(l, key)]),
+      ) as Record<(typeof LOCALES)[number], string>,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, alternates } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<CaseStudyLayout entry={entry} locale={LOCALE} alternates={alternates}>
+  {/* Los componentes se inyectan aquí, así que ningún .mdx importa nada. */}
+  <Content components={{ Decision, Evidence, Honest, Diagram, Figure, IdempotentReplay, WalkForward }} />
+</CaseStudyLayout>

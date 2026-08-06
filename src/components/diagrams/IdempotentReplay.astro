@@ -1,0 +1,174 @@
+---
+/* D4 — loklflow: el camino de reenvío idempotente.
+ *
+ * Es el único diagrama del sitio cuyo contenido principal es la
+ * alternativa que NO se tomó, dibujada y tachada. Eso es lo que lo hace
+ * persuasivo: muestra que la trampa se conocía.
+ *
+ * Cifras literales del repositorio: los 5 reenvíos y los 8 números
+ * distintos son los que afirman las dos pruebas de integración. */
+interface Props {
+  locale: 'es' | 'en';
+}
+const { locale } = Astro.props;
+
+const T = {
+  es: {
+    post: 'POST /orders',
+    body: '{ id: uuid del dispositivo }',
+    lookup: 'findOne({ id })',
+    exists: '¿ya existe?',
+    yes: 'sí',
+    no: 'no',
+    ret: 'devuelve la existente',
+    save: 'save()',
+    takenLabel: 'El camino tomado',
+    rejectedLabel: 'Lo que descarté',
+    rejected: 'capturar la violación de clave única',
+    rejectedWhy: 'save() con PK existente NO falla: hace UPDATE',
+    rejectedCost: 'sobrescribe la orden y, en cascada, sus ítems',
+    proof: 'Lo que afirman las pruebas',
+    replays: '5 reenvíos del mismo uuid',
+    oneRow: 'count(*) = 1',
+    creations: '8 creaciones simultáneas',
+    eight: '8 números distintos',
+    seq: 'nextval',
+  },
+  en: {
+    post: 'POST /orders',
+    body: '{ id: device uuid }',
+    lookup: 'findOne({ id })',
+    exists: 'already exists?',
+    yes: 'yes',
+    no: 'no',
+    ret: 'return the existing one',
+    save: 'save()',
+    takenLabel: 'The path taken',
+    rejectedLabel: 'What I rejected',
+    rejected: 'catching the unique-key violation',
+    rejectedWhy: 'save() with an existing PK does NOT fail: it does an UPDATE',
+    rejectedCost: 'overwrites the order and, by cascade, its line items',
+    proof: 'What the tests assert',
+    replays: '5 replays of the same uuid',
+    oneRow: 'count(*) = 1',
+    creations: '8 simultaneous creations',
+    eight: '8 distinct numbers',
+    seq: 'nextval',
+  },
+}[locale];
+---
+
+<svg
+  viewBox="0 0 760 330"
+  class="block h-auto w-full min-w-[600px]"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <defs>
+    <marker id="d4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="var(--ink-form)" stroke-width="1.4" />
+    </marker>
+    <marker id="d4-arrow-judge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="var(--judge)" stroke-width="1.4" />
+    </marker>
+  </defs>
+
+  <style>
+    .d4-lbl {
+      font-family: var(--font-label);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      fill: var(--ink-form);
+    }
+    .d4-mono { font-family: var(--font-code); font-size: 11.5px; fill: var(--graphite); }
+    .d4-txt { font-family: var(--font-form); font-size: 11.5px; fill: var(--graphite); }
+    .d4-dim { font-family: var(--font-form); font-size: 10.5px; fill: var(--graphite-soft); }
+    .d4-box { fill: none; stroke: var(--ink-rule-strong); stroke-width: 1.2; }
+    .d4-line { stroke: var(--ink-form); stroke-width: 1.3; fill: none; }
+    .d4-judge { stroke: var(--judge); stroke-width: 1.3; fill: none; }
+    .d4-jtxt { font-family: var(--font-form); font-size: 11.5px; fill: var(--judge); }
+    .d4-jmono { font-family: var(--font-code); font-size: 11px; fill: var(--judge); }
+    .d4-rule { stroke: var(--ink-rule); stroke-width: 1; }
+  </style>
+
+  <!-- ── Camino tomado ───────────────────────────────────────── -->
+  <text x="0" y="12" class="d4-lbl">{T.takenLabel}</text>
+
+  <rect x="0" y="24" width="168" height="42" class="d4-box" />
+  <text x="10" y="42" class="d4-mono">{T.post}</text>
+  <text x="10" y="57" class="d4-dim">{T.body}</text>
+
+  <line x1="168" y1="45" x2="212" y2="45" class="d4-line" marker-end="url(#d4-arrow)" />
+
+  <rect x="212" y="24" width="132" height="42" class="d4-box" />
+  <text x="222" y="42" class="d4-mono">{T.lookup}</text>
+  <text x="222" y="57" class="d4-dim">{T.exists}</text>
+
+  <!-- rama sí -->
+  <path d="M344 38 L392 38 L392 22 L436 22" class="d4-line" marker-end="url(#d4-arrow)" />
+  <text x="356" y="33" class="d4-dim">{T.yes}</text>
+  <rect x="436" y="4" width="180" height="34" class="d4-box" />
+  <text x="446" y="25" class="d4-txt">{T.ret}</text>
+
+  <!-- rama no -->
+  <path d="M344 54 L392 54 L392 76 L436 76" class="d4-line" marker-end="url(#d4-arrow)" />
+  <text x="356" y="70" class="d4-dim">{T.no}</text>
+  <rect x="436" y="58" width="180" height="34" class="d4-box" />
+  <text x="446" y="79" class="d4-mono">{T.save}</text>
+
+  <line x1="0" y1="118" x2="760" y2="118" class="d4-rule" />
+
+  <!-- ── Camino descartado, tachado ──────────────────────────── -->
+  <text x="0" y="140" class="d4-lbl" style="fill: var(--judge)">{T.rejectedLabel}</text>
+
+  <g>
+    <rect x="0" y="152" width="330" height="30" class="d4-judge" />
+    <text x="10" y="172" class="d4-jtxt">{T.rejected}</text>
+    <!-- el tachado: la alternativa se dibuja y se anula -->
+    <line x1="6" y1="167" x2="324" y2="167" class="d4-judge" stroke-width="1.6" />
+  </g>
+
+  <line x1="330" y1="167" x2="372" y2="167" class="d4-judge" marker-end="url(#d4-arrow-judge)" />
+
+  <text x="380" y="164" class="d4-jmono">{T.rejectedWhy}</text>
+  <text x="380" y="180" class="d4-dim">{T.rejectedCost}</text>
+
+  <line x1="0" y1="212" x2="760" y2="212" class="d4-rule" />
+
+  <!-- ── Lo que afirman las pruebas ──────────────────────────── -->
+  <text x="0" y="234" class="d4-lbl">{T.proof}</text>
+
+  <!-- 5 → 1 -->
+  <text x="0" y="256" class="d4-dim">{T.replays}</text>
+  <g class="d4-line">
+    <path d="M0 268 L92 296" marker-end="url(#d4-arrow)" />
+    <path d="M0 276 L92 298" marker-end="url(#d4-arrow)" />
+    <path d="M0 284 L92 300" marker-end="url(#d4-arrow)" />
+    <path d="M0 292 L92 302" marker-end="url(#d4-arrow)" />
+    <path d="M0 300 L92 304" marker-end="url(#d4-arrow)" />
+  </g>
+  <rect x="104" y="286" width="112" height="30" class="d4-box" />
+  <text x="114" y="306" class="d4-mono">{T.oneRow}</text>
+
+  <!-- 8 → 8 -->
+  <text x="290" y="256" class="d4-dim">{T.creations}</text>
+  <g class="d4-line">
+    {
+      Array.from({ length: 8 }, (_, i) => (
+        <path d={`M290 ${266 + i * 6} L364 ${266 + i * 6}`} marker-end="url(#d4-arrow)" />
+      ))
+    }
+  </g>
+  <rect x="372" y="258" width="86" height="30" class="d4-box" />
+  <text x="382" y="278" class="d4-mono">{T.seq}</text>
+  <g class="d4-line">
+    {
+      Array.from({ length: 8 }, (_, i) => (
+        <path d={`M458 ${266 + i * 6} L520 ${266 + i * 6}`} marker-end="url(#d4-arrow)" />
+      ))
+    }
+  </g>
+  <text x="530" y="290" class="d4-mono">{T.eight}</text>
+</svg>

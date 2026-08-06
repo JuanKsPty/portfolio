@@ -1,0 +1,29 @@
+---
+interface Props {
+  /** Lo que el diagrama PRUEBA, no lo que muestra. Si el epígrafe se
+   *  puede redibujar desde el título de la sección, el diagrama es
+   *  decoración y hay que cortarlo. */
+  caption: string;
+  /** Alternativa textual: estos diagramas cargan argumento, no adorno,
+   *  así que la descripción es obligatoria. */
+  alt: string;
+  /** Referencia del renglón, como una figura numerada de una lámina. */
+  id: string;
+}
+
+const { caption, alt, id } = Astro.props;
+---
+
+<figure class="mt-8" role="group" aria-labelledby={`${id}-cap`}>
+  <div
+    class="overflow-x-auto border-y border-rule-strong bg-stock-raised px-3 py-4 sm:px-5"
+  >
+    <div role="img" aria-label={alt}>
+      <slot />
+    </div>
+  </div>
+  <figcaption id={`${id}-cap`} class="mt-2 flex items-baseline gap-2.5">
+    <span class="field-label shrink-0">{id}</span>
+    <span class="text-[0.8125rem] leading-relaxed text-graphite-soft">{caption}</span>
+  </figcaption>
+</figure>

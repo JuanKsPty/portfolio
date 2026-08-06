@@ -1,0 +1,127 @@
+---
+import type { Locale } from '../../i18n/config';
+import { useT } from '../../i18n/ui';
+
+interface Props {
+  n: number;
+  title: string;
+  locale: Locale;
+  /** El costo de la decisión, en pocas palabras.
+   *
+   *  Va en la columna de la derecha, que es donde una hoja de puntuación
+   *  lleva los puntos. Sin él ese 40 % del ancho quedaba sin reglar, y un
+   *  formulario no deja una columna vacía. No inventa nada: resume el
+   *  costo que el movimiento «la consecuencia» ya desarrolla en prosa, y
+   *  deja el precio de cada decisión escaneable en una sola pasada. */
+  cost?: string;
+}
+
+const { n, title, locale, cost } = Astro.props;
+const t = useT(locale);
+
+/* Los cinco movimientos, siempre en el mismo orden. Eso es lo que hace
+   que esto se lea como escritura de ingeniería y no como una lista de
+   características, y es también lo que vuelve mecánica la traducción.
+
+   El cuarto movimiento es el que casi todo portfolio se salta y el que un
+   lector técnico más pesa: tiene que nombrar una alternativa real que una
+   persona competente habría elegido, no un espantapájaros. El quinto tiene
+   que incluir un costo — una decisión con puro beneficio no era una
+   decisión.
+
+   `broke` es opcional porque no toda decisión nace de un bug; algunas son
+   una elección de diseño sin fallo previo que contar. */
+const rows = [
+  { label: t('decision.situation'), slot: 'situation', show: true },
+  { label: t('decision.broke'), slot: 'broke', show: Astro.slots.has('broke') },
+  { label: t('decision.choice'), slot: 'choice', show: true },
+  { label: t('decision.rejected'), slot: 'rejected', show: true },
+  { label: t('decision.consequence'), slot: 'consequence', show: true },
+] as const;
+
+const shown = rows.filter((r) => r.show).map((r) => r.slot);
+---
+
+<section class="mt-14" aria-labelledby={`d-${n}`}>
+  {/* El número es un renglón puntuado de la hoja: en un argumento largo
+      el lector necesita saber en qué renglón va. */}
+  {/* Encabezado del renglón, con la columna de puntos a la derecha: número,
+      título y costo comparten la misma retícula que el cuerpo, así que el
+      costo cae justo encima de su columna. */}
+  <div
+    class="grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 border-t-[1.5px] border-rule-strong pt-3 lg:grid-cols-[2.25rem_1fr_14rem] lg:gap-x-6"
+  >
+    <span class="score text-[0.9375rem] text-form-soft" aria-hidden="true">
+      {String(n).padStart(2, '0')}
+    </span>
+    <h2
+      id={`d-${n}`}
+      class="!mt-0 text-[1.25rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[1.375rem]"
+    >
+      {title}
+    </h2>
+    {
+      cost && (
+        <p class="col-start-2 mt-1 lg:col-start-3 lg:mt-0 lg:text-end">
+          <span class="field-label">{t('decision.cost')}</span>
+          <span class="mt-0.5 block text-[0.8125rem] leading-snug text-graphite-soft">{cost}</span>
+        </p>
+      )
+    }
+  </div>
+
+  <dl class="mt-5 grid gap-x-6 sm:grid-cols-[9.5rem_1fr]">
+    {
+      shown.includes('situation') && (
+        <>
+          <dt class="field-label border-t border-rule pt-2">{t('decision.situation')}</dt>
+          <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
+            <slot name="situation" />
+          </dd>
+        </>
+      )
+    }
+    {
+      shown.includes('broke') && (
+        <>
+          <dt class="field-label border-t border-rule pt-2">{t('decision.broke')}</dt>
+          <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
+            <slot name="broke" />
+          </dd>
+        </>
+      )
+    }
+    {
+      shown.includes('choice') && (
+        <>
+          <dt class="field-label border-t border-rule pt-2">{t('decision.choice')}</dt>
+          <dd
+            class="prose-sheet [--measure:62ch] pb-4 pt-1 font-medium sm:border-t sm:border-rule sm:pt-2"
+          >
+            <slot name="choice" />
+          </dd>
+        </>
+      )
+    }
+    {
+      shown.includes('rejected') && (
+        <>
+          <dt class="field-label border-t border-rule pt-2">{t('decision.rejected')}</dt>
+          <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
+            <slot name="rejected" />
+          </dd>
+        </>
+      )
+    }
+    {
+      shown.includes('consequence') && (
+        <>
+          <dt class="field-label border-t border-rule pt-2">{t('decision.consequence')}</dt>
+          <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
+            <slot name="consequence" />
+          </dd>
+        </>
+      )
+    }
+  </dl>
+</section>

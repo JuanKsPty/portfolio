@@ -1,0 +1,130 @@
+---
+import type { Locale } from '../../i18n/config';
+import { CV_PATH, HREFLANG } from '../../i18n/config';
+import { useT } from '../../i18n/ui';
+import { PROFILE } from '../../data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useT(locale);
+const p = PROFILE[locale];
+
+const EDUCATION: Record<Locale, Array<{ title: string; org: string; period: string }>> = {
+  es: [
+    {
+      title: 'Licenciatura en Ingeniería de Sistemas de Información Gerencial',
+      org: 'Universidad Tecnológica de Panamá',
+      period: 'Mar 2024 — Jun 2028',
+    },
+    {
+      title: 'Técnico en Desarrollo Web (Front End & Back End)',
+      org: 'Universidad Católica Santa María La Antigua',
+      period: 'Sep 2024 — Mar 2025',
+    },
+  ],
+  en: [
+    {
+      title: "Bachelor's in Management Information Systems Engineering",
+      org: 'Universidad Tecnológica de Panamá',
+      period: 'Mar 2024 — Jun 2028',
+    },
+    {
+      title: 'Technical Certificate in Web Development (Front End & Back End)',
+      org: 'Universidad Católica Santa María La Antigua',
+      period: 'Sep 2024 — Mar 2025',
+    },
+  ],
+};
+
+const CERTS = [
+  { title: 'AWS Academy Graduate — Cloud Developing', org: 'Amazon Web Services', period: '2025' },
+  { title: 'AWS Academy Graduate — Cloud Foundations', org: 'Amazon Web Services', period: '2024' },
+  {
+    title: 'Samsung Innovation Campus — Python e IA',
+    org: 'Samsung & FUNDESTEAM',
+    period: '2025',
+  },
+];
+
+const EDU_LABEL: Record<Locale, string> = { es: 'Educación', en: 'Education' };
+const CERT_LABEL: Record<Locale, string> = { es: 'Credenciales', en: 'Credentials' };
+---
+
+<div class="mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 sm:pt-14">
+  <h1
+    class="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-graphite sm:text-[2.25rem]"
+  >
+    {t('nav.about')}
+  </h1>
+
+  <p class="mt-4 max-w-[62ch] text-pretty text-[1.1875rem] leading-[1.55] text-graphite">
+    {p.aboutLead}
+  </p>
+
+  <div class="prose-sheet mt-6">
+    {p.aboutBody.map((para) => <p>{para}</p>)}
+  </div>
+
+  {/* La robótica: una sola vez con detalle, en pasado, y convertida en una
+      afirmación sobre cómo trabaja. Sin iconos de trofeo. */}
+  <section class="mt-14 border-t-[1.5px] border-rule-strong pt-4" aria-labelledby="robotica">
+    <h2
+      id="robotica"
+      class="max-w-[46ch] text-balance text-[1.1875rem] font-semibold leading-snug tracking-[-0.02em] sm:text-[1.375rem]"
+    >
+      {p.roboticsTitle}
+    </h2>
+    <div class="prose-sheet mt-3">
+      {p.roboticsBody.map((para) => <p>{para}</p>)}
+    </div>
+  </section>
+
+  <section class="mt-14" aria-labelledby="educacion">
+    <h2 id="educacion" class="field-label">{EDU_LABEL[locale]}</h2>
+    <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+      {
+        EDUCATION[locale].map((e) => (
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3">
+            <dt class="min-w-[18rem] flex-1">
+              <span class="text-[1.0625rem] font-semibold text-graphite">{e.title}</span>
+              <span class="mt-0.5 block text-[0.8125rem] text-graphite-soft">{e.org}</span>
+            </dt>
+            <dd class="tnum text-[0.8125rem] text-form-soft">{e.period}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="mt-12" aria-labelledby="credenciales">
+    <h2 id="credenciales" class="field-label">{CERT_LABEL[locale]}</h2>
+    <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+      {
+        CERTS.map((c) => (
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3">
+            <dt class="min-w-[18rem] flex-1">
+              <span class="text-[1.0625rem] font-semibold text-graphite">{c.title}</span>
+              <span class="mt-0.5 block text-[0.8125rem] text-graphite-soft">{c.org}</span>
+            </dt>
+            <dd class="tnum text-[0.8125rem] text-form-soft">{c.period}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <p class="mt-10">
+    <a
+      href={CV_PATH[locale]}
+      download
+      hreflang={HREFLANG[locale]}
+      type="application/pdf"
+      class="text-[1.0625rem] text-graphite underline decoration-form decoration-2 underline-offset-4"
+    >
+      {t('cv.download')} (PDF)
+    </a>
+  </p>
+</div>
