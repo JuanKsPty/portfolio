@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const DIST = 'dist';
-const SEED_KEY = '4ec8ea6a';
+const SEED_KEY = 'b42e0155';
 const problems = [];
 const notes = [];
 
@@ -103,7 +103,15 @@ for (const p of pages) {
     if (!/\bwidth=/.test(tag) || !/\bheight=/.test(tag)) {
       problems.push(`${p}: <img> sin width/height — ${tag.slice(0, 90)}`);
     }
-    if (!/\balt=/.test(tag)) problems.push(`${p}: <img> sin alt — ${tag.slice(0, 90)}`);
+    // Un alt VACÍO es la forma correcta de marcar una imagen decorativa,
+    // y Astro lo emite como atributo escueto: `<img alt>`, que es HTML
+    // válido y equivale a `alt=""`. El patrón anterior exigía el signo
+    // igual, así que marcaba como error justo la marca de decorativa que
+    // el sitio necesita en las capturas que van dentro de un enlace. Lo
+    // que sí sigue siendo un fallo es que el atributo no esté.
+    if (!/(^|\s)alt(=|\s|$)/.test(tag)) {
+      problems.push(`${p}: <img> sin alt — ${tag.slice(0, 90)}`);
+    }
   }
 }
 

@@ -2,27 +2,31 @@
 lang: es
 translationKey: mundial-2026-ml
 order: 3
+name: mundial-2026-ml
+summary: 'Un predictor del Mundial 2026: estima cómo termina cada partido y simula el torneo completo cinco mil veces para dar la probabilidad de que gane cada selección.'
+cover: ../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp
+coverAlt: 'Interfaz del predictor con Argentina contra Francia: las probabilidades calibradas en barras —victoria de Argentina 47,1 %, empate 22,7 %, victoria de Francia 30,2 %— y el marcador predicho 1-0. Debajo, la matriz de marcadores de Poisson con corrección Dixon-Coles como un mapa de calor de siete por siete, con la celda del marcador predicho recuadrada.'
 title: Cuánta accuracy sobrevive a un corte honesto por fecha
-thesis: 59,96 % sobre 7.797 partidos que el modelo nunca vio, y una de mis catorce variables tiene fuga.
+thesis: 59,96 % sobre 7.797 partidos que el modelo nunca vio, y cinco de mis catorce variables tienen fuga.
 role: Datos, features, modelado, backtest y simulación
 timeframe: Julio de 2026
 status: Proyecto de curso, alcance propio
 repoUrl: https://github.com/JuanKsPty/mundial-2026-ml
 facts:
-  - 49.509 partidos históricos
+  - 49.509 filas, 49.506 con marcador
   - 25.444 filas modeladas
   - 7.797 partidos de prueba
-  - accuracy 59,96 %
+  - accuracy 59,96 %, techo optimista
   - RPS 0,172
-  - una fuga documentada por mí
+  - cinco fugas documentadas por mí
 keyFigure:
-  value: 59,96 %
-  label: accuracy sobre partidos nunca vistos en entrenamiento
+  value: 59,96 % de acierto
+  label: sobre 7.797 partidos que el modelo nunca vio en entrenamiento. Log-loss 0,879 · RPS 0,172. Medido con las cinco fugas dentro, así que léelo como un techo.
 limits:
-  - 'Una de las catorce variables tiene fuga: fifa_diff aplica un snapshot de 2026 a cada fila desde 2000.'
+  - 'Tres de las catorce variables arrastran el mismo snapshot FIFA de 2026 a cada fila desde 2000: fifa_diff y sus dos interacciones con la forma.'
+  - 'Otras dos filtran el futuro por otra vía: la tasa de penales se agrega sobre todas las tandas, hasta las del 7 de julio de 2026, antes del corte.'
   - 'La calibración no mejoró ninguna de las tres métricas, y la dejé puesta.'
-  - 'Cero pruebas y cero integración continua.'
-  - 'El sorteo del cuadro en modo completo es aleatorio y los penales salen de la tasa histórica.'
+  - 'Cero pruebas, cero integración continua y un sorteo del cuadro aleatorio en el modo completo.'
 stack:
   - layer: Datos
     items: [pandas, numpy, SQLite]
@@ -38,9 +42,9 @@ sheet:
   - value: '3.806'
     label: Líneas de Python
     note: 30 archivos versionados
-  - value: '49.509'
-    label: Partidos históricos
-    note: desde 1872
+  - value: '49.506'
+    label: Partidos con marcador
+    note: desde 1872; el archivo trae 49.509 filas y 3 son fixtures de 2026 sin resultado
   - value: '25.444'
     label: Filas modeladas
     note: desde 2000
@@ -49,16 +53,16 @@ sheet:
     note: 2018–2025, ninguno visto en entrenamiento
   - value: '14'
     label: Variables
-    note: trece leen sólo el pasado
+    note: nueve leen sólo el pasado
   - value: '0,879'
     label: Log-loss
-    note: Brier 0,517
+    note: 'Brier 0,517, multiclase: suma de cuadrados sobre tres clases, así que su máximo es 2 y no 1'
   - value: '0,172'
     label: RPS
     note: la métrica que respeta el orden de W/D/L
   - value: '12,99 %'
     label: Marcador exacto
-    note: MAE de goles 0,95
+    note: 'MAE de goles 0,95: el promedio de dos MAE, el de goles del local y el del visitante, no el error por partido'
 ---
 
 import prediccion from '../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp';
@@ -66,7 +70,7 @@ import prediccion from '../../../assets/case-studies/mundial-2026-ml/prediccion-
 
 Esto empezó como una entrega para la materia de Programación en la UTP y creció por una razón concreta: casi todo lo que se publica sobre predicción de fútbol reporta su accuracy sobre una partición aleatoria, y una partición aleatoria en datos con orden temporal deja que el modelo aprenda del futuro. Quise saber cuánto de esa accuracy sobrevive a un corte honesto por fecha.
 
-La respuesta, sobre 7.797 partidos entre 2018 y 2025 que el modelo nunca vio en su entrenamiento: **59,96 %**. Y una segunda respuesta que no buscaba: una de mis catorce variables sí tiene fuga, y la encontré auditando mi propio código después de haber escrito el README que afirmaba lo contrario. Está documentada más abajo, con lo que costaría arreglarla.
+La respuesta, sobre 7.797 partidos entre 2018 y 2025 que el modelo nunca vio en su entrenamiento: **59,96 %**. Y una segunda respuesta que no buscaba: cinco de mis catorce variables sí tienen fuga, de dos tipos distintos, y las encontré auditando mi propio código después de haber escrito el README que afirmaba lo contrario. El segundo tipo lo encontré incluso después de publicar las métricas. Están documentadas más abajo, con lo que costaría arreglarlas.
 
 <Decision n={1} title="El Elo se actualiza después de emitir la fila, no antes" locale="es" cost="Un bucle secuencial en vez de una operación vectorizada">
 <Fragment slot="situation">
@@ -86,7 +90,7 @@ Calcular el Elo sobre toda la tabla y unirlo de vuelta por equipo, que es lo que
 </Fragment>
 <Fragment slot="consequence">
 
-Trece de las catorce variables sólo leen el pasado, y la construcción es un bucle secuencial en vez de una operación vectorizada — más lento y más largo, a cambio de que el número final signifique algo. La catorceava es la excepción, y está declarada más abajo.
+Nueve de las catorce variables sólo leen el pasado, y la construcción es un bucle secuencial en vez de una operación vectorizada — más largo de escribir y, espero, más lento, aunque no lo he cronometrado —, a cambio de que el número final signifique algo. Las otras cinco son la excepción, y están declaradas más abajo.
 
 </Fragment>
 </Decision>
@@ -109,7 +113,7 @@ Un `train_test_split` con mezcla aleatoria, que es la línea por defecto de scik
 </Fragment>
 <Fragment slot="consequence">
 
-El torneo en curso no puede filtrarse al modelo que lo predice, ni siquiera cuando el pipeline se vuelve a correr a mitad del torneo — y se volvió a correr. El costo es que hay menos datos de entrenamiento que con una partición aleatoria, y que la métrica publicada es más baja de lo que sería con la partición fácil.
+Ningún partido con fecha posterior al corte entra al modelo que lo predice, ni siquiera cuando el pipeline se vuelve a correr a mitad del torneo — y se volvió a correr. Con un agujero que descubrí después y que explico abajo: el muro filtra por la fecha de cada fila, y hay dos variables que no se calculan fila a fila. El costo es que hay menos datos de entrenamiento que con una partición aleatoria, y que la métrica publicada es más baja de lo que sería con la partición fácil.
 
 </Fragment>
 </Decision>
@@ -167,8 +171,8 @@ No hay estadísticas avanzadas por equipo, así que el Elo y el ranking cargan t
 
 <Diagram
   id="Fig. 1"
-  caption="Trece variables leen sólo el pasado. La catorceava no: fifa_latest es un archivo con fecha 2026-06-11 y el código lo consulta para cada fila del histórico."
-  alt="Diagrama de la construcción de variables sobre un eje de filas ordenadas por fecha. A la izquierda, una región rayada marca el Elo precalentado con todo lo anterior a 2000. Sobre el eje, cada fila lee el estado tal como estaba en la fila anterior; bajo el eje, la escritura del nuevo estado sale de cada fila y entra en la siguiente, desplazada a la derecha, de modo que el desfase muestra que la fila se emite antes de actualizar el estado, con k igual a 32 en competitivo y 16 en amistoso. Una línea discontinua marca el corte de entrenamiento en 2026-06-10. Abajo a la derecha, en rojo, una caja rotulada fifa_latest con fecha 2026-06-11 lanza una sola flecha que recorre todo el eje hacia atrás hasta la primera fila: es la fuga, un snapshot aplicado a todas las filas."
+  caption="Nueve variables leen sólo el pasado. Cinco no, y el diagrama dibuja la primera: fifa_latest es un archivo con fecha 2026-06-11 y el código lo consulta para cada fila del histórico. Las otras cuatro —las dos interacciones de fifa_diff con la forma y las dos tasas de penales— no están dibujadas."
+  alt="Diagrama de la construcción de variables sobre un eje de filas ordenadas por fecha. A la izquierda, una región rayada marca el Elo precalentado con todo lo anterior a 2000. Sobre el eje, cada fila lee el estado tal como estaba en la fila anterior; bajo el eje, la escritura del nuevo estado sale de cada fila y entra en la siguiente, desplazada a la derecha, de modo que el desfase muestra que la fila se emite antes de actualizar el estado, con k igual a 32 en competitivo y 16 en amistoso. Una línea discontinua marca el corte de entrenamiento en 2026-06-10. Abajo a la derecha, en rojo, una caja rotulada fifa_latest con fecha 2026-06-11 lanza una sola flecha que recorre todo el eje hacia atrás hasta la primera fila: es una de las cinco fugas, un snapshot aplicado a todas las filas."
 >
   <WalkForward locale="es" />
 </Diagram>
@@ -181,15 +185,17 @@ No hay estadísticas avanzadas por equipo, así que el Elo y el ranking cargan t
 
 ## Cómo se comprueba
 
-Los números de arriba no hay que creérselos: están en dos CSV del repositorio. `outputs/backtest_results.csv` tiene una fila por año y la fila `weighted_mean` con el promedio ponderado sobre los 7.797 partidos. `outputs/calibration_report.csv` tiene la tabla que se discute abajo. Los dos se regeneran con `python -m scripts.build_all`, que tarda unos minutos.
+Los números de arriba no hay que creérselos: están en dos CSV del repositorio. `outputs/backtest_results.csv` tiene una fila por año y la fila `weighted_mean` con el promedio ponderado sobre los 7.797 partidos. `outputs/calibration_report.csv` tiene la tabla que se discute abajo. Los dos los regenera `python -m scripts.build_all`, que trae un `--skip-backtest` porque el backtest es el paso más lento; cuánto tarda la pasada completa no lo he cronometrado y no lo voy a estimar aquí.
 
-Que el Elo se actualiza después de emitir la fila se comprueba leyendo el bucle de construcción de features: la fila se agrega a la lista antes de que se toque `elo_state`. Y la fuga también se comprueba leyendo, que es exactamente como la encontré.
+Y hay que mirar las fechas de esos archivos antes de que las mire otro. **Los dos CSV no son de la misma pasada.** `data/processed/match_features.csv`, los dos `.pkl` de `models/` y `calibration_report.csv` llevan fecha del 15 de julio; `backtest_results.csv` y `build_metadata.json` se quedaron en el 5 de julio, porque la última pasada saltó el backtest. El código de features y de modelado no cambió entre esas dos fechas —los archivos de `src/` son todos del 5 de julio—, pero los datos sí: las métricas publicadas arriba son de ese código sobre el histórico de diez días antes, no de los modelos que hoy están en `models/`. Volver a alinearlas es correr el backtest sin `--skip-backtest`. No lo he hecho.
 
-<Honest title="La fuga que encontré en mi propio código">
+Que el Elo se actualiza después de emitir la fila se comprueba leyendo el bucle de construcción de features: la fila se agrega a la lista antes de que se toque `elo_state`. Y las fugas también se comprueban leyendo, que es exactamente como las encontré.
 
-El README de este repositorio decía que las features se construyen «sin fuga de datos». Es cierto para trece de las catorce y falso para una. Lo descubrí auditando el archivo después de haberlo escrito.
+<Honest title="Las cinco fugas que encontré en mi propio código">
 
-`fifa_diff` es la diferencia de puntos del ranking FIFA entre los dos equipos. El código carga **un solo archivo de ranking, con fecha 2026-06-11**, y lo consulta para cada fila del histórico:
+El README de este repositorio decía que las features se construyen «sin fuga de datos». Es cierto para nueve de las catorce y falso para cinco, que se reparten en dos tipos distintos. Lo descubrí auditando el archivo después de haberlo escrito, y el segundo tipo lo encontré en una segunda pasada, cuando las métricas de arriba ya estaban publicadas.
+
+**Tipo uno: el snapshot del ranking FIFA, en tres variables.** `fifa_diff` es la diferencia de puntos del ranking FIFA entre los dos equipos. El código carga **un solo archivo de ranking, con fecha 2026-06-11**, y lo consulta para cada fila del histórico:
 
 ```python
 home_fifa = fifa_latest.get(home, home_elo)
@@ -198,9 +204,23 @@ away_fifa = fifa_latest.get(away, away_elo)
 
 Para un partido de 2004 eso significa que la variable arrastra información de veintidós años después. Es fuga de la difícil de ver: no viene del resultado de la propia fila —el `elo_diff` que va al lado sí está bien construido, se escribe después de emitir la fila— viene de una tabla que parecía estática y no lo es.
 
-Dos cosas que no voy a afirmar. **No voy a afirmar que el efecto sea pequeño**, porque no lo he medido. Y no voy a afirmar que el 59,96 % de arriba esté libre de él, porque no lo está: **ese número está medido con la fuga dentro**. Es el número que tengo, no el que me gustaría tener.
+Y no es una variable, son tres. El mismo `records.append` escribe también `fifa_diff_x_home_form` y `fifa_diff_x_away_form`, que son literalmente `fifa_diff` multiplicado por la forma reciente de cada equipo: el snapshot entra intacto en las dos. Durante un tiempo declaré sólo `fifa_diff` y presenté las otras trece como limpias. Eso era la versión optimista del mismo error, y contarlo así es peor que no haber auditado, porque suena a que audité.
 
-Lo que sí puedo decir es qué costaría arreglarlo y cómo se sabría el tamaño del daño. Hace falta la serie histórica del ranking FIFA por fecha de publicación, unirla a cada partido por su fecha con un `merge_asof`, y volver a correr el backtest de ventana expansiva. Si la accuracy ponderada baja poco, `fifa_diff` era casi redundante con `elo_diff` y el modelo nunca dependió de ella. Si baja mucho, el número publicado era optimista y toca republicarlo. Las dos respuestas son útiles. Ninguna la tengo todavía.
+**Tipo dos: la tasa de penales, en dos variables, y esta no la había declarado en ninguna parte.** `home_penalty_win_rate` y `away_penalty_win_rate` no se calculan fila a fila. Se calculan una sola vez, sobre `data/raw/shootouts.csv` entero, **antes** de que empiece el bucle walk-forward:
+
+```python
+wins = shootouts["winner"].value_counts()
+games = pd.concat([shootouts["home_team"], shootouts["away_team"]]).value_counts()
+penalty_win_rate = (wins / games).fillna(0.5).to_dict()
+```
+
+Un partido de 2001 recibe una tasa calculada con tandas de hasta el 7 de julio de 2026. De las 682 tandas del archivo, 168 —el 24,6 %— son de 2018 en adelante, es decir, en la ventana de prueba o más allá de ella: 150 caen dentro de 2018–2025 y 18 son de 2026, pasado su final. Esto no es un snapshot reutilizado como el anterior: es el resultado agregado de partidos que el modelo no debería haber visto, los mismos que tenía que predecir en la ventana de prueba. Es otra clase de fuga, y la clase importa, porque el arreglo también es otro.
+
+Y por aquí es por donde el muro duro tiene el agujero que anuncié en la decisión 2. El corte filtra por la fecha de cada fila, así que ninguna fila posterior al 10 de junio de 2026 entra al entrenamiento ni a la evaluación; pero la tasa de penales se agrega antes de ese filtro y sobre el archivo completo, que incluye las cuatro tandas del propio Mundial 2026 posteriores al corte: Alemania-Paraguay y Países Bajos-Marruecos el 29 de junio, Australia-Egipto el 3 de julio y Suiza-Colombia el 7 de julio. Presenté ese corte como la garantía de que el torneo en curso no puede filtrarse al modelo que lo predice. Por esta ruta sí puede, y parcialmente lo hace.
+
+Dos cosas que no voy a afirmar. **No voy a afirmar que el efecto sea pequeño**, porque no lo he medido para ninguna de las cinco. Y no voy a afirmar que el 59,96 % de arriba esté libre de ellas, porque no lo está: `backtest.py` relee el mismo `match_features.csv`, así que **ese número, y el 0,879, el 0,517 y el 0,172 que van a su lado, están todos medidos con las cinco fugas dentro**. Son un techo optimista, no una estimación limpia. Son los números que tengo, no los que me gustaría tener.
+
+Lo que sí puedo decir es qué costaría arreglarlo y cómo se sabría el tamaño del daño. Para las tres del ranking hace falta la serie histórica del ranking FIFA por fecha de publicación, unirla a cada partido por su fecha con un `merge_asof`, y las dos interacciones se arreglan solas al arreglar el factor. Para las dos de penales hace falta mover la agregación dentro del bucle, acumulando cada tanda sólo después de emitir su fila, igual que el Elo. Y después volver a correr el backtest de ventana expansiva. Si la accuracy ponderada baja poco, esas cinco eran casi redundantes con `elo_diff` y el modelo nunca dependió de ellas. Si baja mucho, el número publicado era optimista y toca republicarlo. Las dos respuestas son útiles. Ninguna la tengo todavía.
 
 </Honest>
 
@@ -230,18 +250,18 @@ La forma de responderla es descomponer el Brier en confiabilidad y resolución, 
 
 <Honest title="Cero pruebas y cero integración continua">
 
-No hay un solo `test_`, no hay `pytest.ini`, no hay workflow. En un proyecto cuyo argumento central es «mi metodología de evaluación es honesta», la ausencia de pruebas es la crítica más justa que se le puede hacer: la construcción walk-forward de las features es exactamente el tipo de código que una prueba debería fijar, porque un cambio inocente en el orden de dos líneas reintroduce la fuga sin que nada se queje.
+No hay un solo `test_`, no hay `pytest.ini`, no hay workflow. En un proyecto cuyo argumento central es «mi metodología de evaluación es honesta», la ausencia de pruebas es la crítica más justa que se le puede hacer: la construcción walk-forward de las features es exactamente el tipo de código que una prueba debería fijar, porque un cambio inocente en el orden de dos líneas reintroduce una fuga sin que nada se queje. Las cinco fugas de arriba son la prueba: en este repositorio no había nada que las fuera a atrapar salvo yo leyendo el archivo.
 
 </Honest>
 
 <Honest title="El sorteo y los penales">
 
-En el modo que simula el torneo completo, el sorteo del cuadro es aleatorio en vez de seguir las reglas reales de emparejamiento por grupo y confederación. Y las tandas de penales se resuelven con la tasa histórica de cada equipo, no con un modelo. Las dos cosas ensanchan la incertidumbre de las probabilidades de campeón más allá de lo que sugiere el número de simulaciones.
+En el modo que simula el torneo completo, el sorteo del cuadro es aleatorio en vez de seguir las reglas reales de emparejamiento por grupo y confederación. Y las tandas de penales se resuelven con la tasa histórica de cada equipo, no con un modelo — la misma tasa agregada de una vez que arriba declaro como fuga. Las dos cosas ensanchan la incertidumbre de las probabilidades de campeón más allá de lo que sugiere el número de simulaciones.
 
 </Honest>
 
 ## Qué me llevo
 
-Lo que me llevo no es el 59,96 %, es haber aprendido a desconfiar de mis propias afirmaciones metodológicas. Construí todo el pipeline alrededor de la idea de que una partición temporal honesta es la única que produce un número comparable, escribí eso en el README, y luego encontré que una de mis catorce variables lo violaba. La lección es que «sin fuga» no es una propiedad que se declara, es una propiedad que se audita variable por variable — y que la fuga difícil no viene del objetivo, viene de una tabla auxiliar que parecía estática.
+Lo que me llevo no es el 59,96 %, es haber aprendido a desconfiar de mis propias afirmaciones metodológicas. Construí todo el pipeline alrededor de la idea de que una partición temporal honesta es la única que produce un número comparable, escribí eso en el README, y luego encontré que cinco de mis catorce variables lo violaban — y las dos últimas las encontré después de haber publicado las métricas, cuando ya había declarado en público que la fuga era una sola. La lección es que «sin fuga» no es una propiedad que se declara, es una propiedad que se audita variable por variable, incluidas las derivadas — y que la fuga difícil no viene del objetivo: viene de una tabla auxiliar que parecía estática y de un agregado calculado una sola vez, fuera del bucle que sí respeta el tiempo.
 
 La segunda cosa que me llevo es más pequeña: validar la fuente de datos el primer día. Ese script de veinte líneas ahorró tres semanas de construir sobre datos que no existían.

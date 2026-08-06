@@ -28,6 +28,19 @@ const caseStudies = defineCollection({
   loader: glob({ base: './src/content/case-studies', pattern: '**/*.mdx' }),
   schema: ({ image }) =>
     localized.extend({
+      /** El nombre del sistema, tal como se llama el repositorio. Es un
+       *  identificador, así que se compone en mono y no se traduce. */
+      name: z.string().min(1),
+
+      /** Qué ES el sistema, en una frase llana, sin argumento y sin
+       *  metáfora: «un sistema para llevar un restaurante entero».
+       *
+       *  Existe porque `title` es una afirmación —«Un banco sin columna
+       *  de saldo»— que funciona como titular de un caso y no dice
+       *  absolutamente nada sobre qué hace el software. En la portada,
+       *  donde el lector todavía no sabe qué está mirando, va esto. */
+      summary: z.string().min(1),
+
       title: z.string().min(1),
 
       /** Una afirmación que podría ser falsa, no una categoría.
@@ -38,11 +51,17 @@ const caseStudies = defineCollection({
       timeframe: z.string().min(1),
 
       /** Frase honesta de estado, en las palabras del sitio: "demo en
-       *  vivo", "sin desplegar, deliberadamente". No un enum de colores. */
+       *  vivo", "desplegado, acceso restringido". No un enum de colores. */
       status: z.string().min(1),
 
-      /** Sello de goma: sólo lo que se puede comprobar ahora mismo. */
-      stamp: z.enum(['live']).optional(),
+      /** El sello de revisión.
+       *
+       *  `live` es lo que puedes comprobar ahora mismo, y lleva la tinta
+       *  violeta que lo promete. `restricted` es lo que está desplegado
+       *  pero no puedes abrir: va en gris a propósito, porque un enlace
+       *  que rebota en un login no merece el color que dice «compruébalo».
+       *  La diferencia entre los dos tiene que verse sin leer. */
+      stamp: z.enum(['live', 'restricted']).optional(),
 
       repoUrl: z.string().url().optional(),
       demoUrl: z.string().url().optional(),

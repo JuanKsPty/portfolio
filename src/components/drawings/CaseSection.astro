@@ -1,0 +1,169 @@
+---
+import type { Locale } from '../../i18n/config';
+
+interface Props {
+  /** El `translationKey` del caso. Decide qué corte se dibuja. */
+  slug: string;
+  locale: Locale;
+}
+
+const { slug, locale } = Astro.props;
+const isES = locale === 'es';
+
+/* Un corte por caso. Cada dibujo lleva al menos un valor literal del
+   repositorio, nunca una ilustración genérica: el número que aparece
+   dentro del corte es el mismo que puedes abrir en el archivo.
+
+   El color va por clases en un `<style>` dentro del SVG, no por
+   atributos de presentación, que es la convención que ya siguen los
+   diagramas de los casos: `var()` es fiable en una declaración CSS y no
+   lo es en un atributo de presentación.
+
+   Aspecto fijo, sin `preserveAspectRatio="none"`: el dibujo escala
+   entero y ni el texto ni los círculos se deforman. */
+
+const T = {
+  corebank: {
+    debit: isES ? 'debe' : 'debit',
+    credit: isES ? 'haber' : 'credit',
+    derived: isES ? 'saldo = suma(asientos)' : 'balance = sum(entries)',
+    punch: isES ? 'NADA QUE DESINCRONIZAR' : 'NOTHING TO FALL OUT OF SYNC',
+    alt: isES
+      ? 'Corte de corebank: dos asientos contrarios, debe y haber, son lo único que se guarda. El saldo cuelga de ellos con línea de trazos porque se calcula sumándolos, y no se almacena en ninguna columna.'
+      : 'Section through corebank: two opposing entries, debit and credit, are the only things stored. The balance hangs off them on a dashed line because it is computed by summing them, never held in a column.',
+  },
+  loklflow: {
+    replays: isES ? '5 × mismo uuid' : '5 × same uuid',
+    row: isES ? '1 fila' : '1 row',
+    punch: isES ? 'SEGURO HABLARLE DOS VECES' : 'SAFE TO TALK TO IT TWICE',
+    alt: isES
+      ? 'Corte de loklflow: cinco reenvíos del mismo uuid entran por la izquierda, se estrechan contra un bloque sólido de clave primaria, y sale un solo trazo hacia una caja de una fila.'
+      : 'Section through loklflow: five replays of the same uuid come in from the left, narrow against a solid primary-key block, and a single stroke leaves toward a one-row box.',
+  },
+  'mundial-2026-ml': {
+    seen: isES ? '25.444 vistos' : '25,444 seen',
+    never: isES ? '7.797 nunca' : '7,797 never',
+    cut: isES ? 'CORTE POR FECHA' : 'CUT BY DATE',
+    leak: isES ? '5 DE 14 CON FUGA' : '5 OF 14 LEAK',
+    alt: isES
+      ? 'Corte de mundial-2026-ml: un bloque sólido con las 25.444 filas que el modelo vio, una línea roja de corte por fecha, y al otro lado un bloque vacío con los 7.797 partidos que nunca vio. Un círculo rojo marca que cinco de las catorce variables cruzan el corte.'
+      : 'Section through mundial-2026-ml: a solid block holding the 25,444 rows the model saw, a red cut line by date, and beyond it an empty block with the 7,797 matches it never saw. A red circle marks that five of the fourteen features cross the cut.',
+  },
+} as const;
+
+type Key = keyof typeof T;
+const known = (k: string): k is Key => k in T;
+const d = known(slug) ? T[slug] : null;
+---
+
+{
+  d && (
+    <div class="detail-frame">
+      <svg viewBox="0 0 280 170" role="img" aria-label={d.alt} xmlns="http://www.w3.org/2000/svg">
+        {/* El contenido de un <style> es TEXTO CRUDO para el compilador de
+            Astro, no una plantilla: envolverlo en una expresión `{`…`}`
+            escribía la llave y el backtick literales dentro de la hoja, el
+            navegador leía una llave sin cerrar y descartaba el bloque
+            entero, y los seis cortes salían en negro sólido porque cada
+            forma caía al `fill` por defecto del SVG. Va como texto plano,
+            que es la convención que ya siguen los diagramas de los casos. */}
+        <style>
+          .cs-bg    { fill: var(--stock-raised); }
+          .cs-id    { font-family: var(--font-code); font-size: 10.5px; fill: var(--ink-form); }
+          .cs-rule  { stroke: var(--ink-rule-strong); stroke-width: 1; }
+          .cs-mass  { fill: var(--graphite); }
+          .cs-onmass{ font-family: var(--font-code); font-size: 11px; fill: var(--stock-raised); }
+          .cs-mono  { font-family: var(--font-code); font-size: 10.5px; fill: var(--graphite-soft); }
+          .cs-monoi { font-family: var(--font-code); font-size: 10.5px; fill: var(--graphite); }
+          .cs-flow  { stroke: var(--ink-form); stroke-width: 1.5; fill: none; }
+          .cs-drop  { stroke: var(--ink-form); stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
+          .cs-out   { fill: none; stroke: var(--graphite); stroke-width: 1.5; }
+          .cs-outd  { fill: none; stroke: var(--graphite); stroke-width: 1.5; stroke-dasharray: 6 4; }
+          .cs-arrow { fill: var(--graphite); }
+          .cs-stem  { stroke: var(--graphite); stroke-width: 2; }
+          .cs-cut   { stroke: var(--judge); stroke-width: 2.5; }
+          .cs-jline { stroke: var(--judge); stroke-width: 1; fill: none; }
+          .cs-jring { fill: none; stroke: var(--judge); stroke-width: 1.5; }
+          .cs-punch { font-family: var(--font-label); font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; fill: var(--judge); }
+          .cs-note  { font-family: var(--font-label); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; fill: var(--judge); }
+        </style>
+
+        <rect x="0" y="0" width="280" height="170" class="cs-bg" />
+        <text x="12" y="18" class="cs-id">{slug}</text>
+        <line x1="12" y1="26" x2="268" y2="26" class="cs-rule" />
+
+        {slug === 'corebank' && (
+          <>
+            <rect x="20" y="46" width="98" height="32" class="cs-mass" />
+            <text x="69" y="67" text-anchor="middle" class="cs-onmass">
+              {T.corebank.debit}
+            </text>
+            <rect x="162" y="46" width="98" height="32" class="cs-mass" />
+            <text x="211" y="67" text-anchor="middle" class="cs-onmass">
+              {T.corebank.credit}
+            </text>
+            <line x1="118" y1="62" x2="162" y2="62" class="cs-flow" />
+            <line x1="140" y1="78" x2="140" y2="106" class="cs-drop" />
+            <rect x="52" y="106" width="176" height="28" class="cs-outd" />
+            <text x="140" y="124" text-anchor="middle" class="cs-mono">
+              {T.corebank.derived}
+            </text>
+            <text x="140" y="158" text-anchor="middle" class="cs-punch">
+              {T.corebank.punch}
+            </text>
+          </>
+        )}
+
+        {slug === 'loklflow' && (
+          <>
+            <g class="cs-flow">
+              <line x1="16" y1="44" x2="98" y2="66" />
+              <line x1="16" y1="56" x2="98" y2="70" />
+              <line x1="16" y1="68" x2="98" y2="74" />
+              <line x1="16" y1="80" x2="98" y2="78" />
+              <line x1="16" y1="92" x2="98" y2="82" />
+            </g>
+            <text x="14" y="112" class="cs-mono">
+              {T.loklflow.replays}
+            </text>
+            <rect x="100" y="50" width="60" height="48" class="cs-mass" />
+            <text x="130" y="79" text-anchor="middle" class="cs-onmass">
+              pk
+            </text>
+            <line x1="160" y1="74" x2="210" y2="74" class="cs-stem" />
+            <path d="M220 74 L207 68.5 L207 79.5 Z" class="cs-arrow" />
+            <rect x="198" y="94" width="62" height="24" class="cs-out" />
+            <text x="229" y="110" text-anchor="middle" class="cs-monoi">
+              {T.loklflow.row}
+            </text>
+            <text x="140" y="158" text-anchor="middle" class="cs-punch">
+              {T.loklflow.punch}
+            </text>
+          </>
+        )}
+
+        {slug === 'mundial-2026-ml' && (
+          <>
+            <rect x="16" y="46" width="124" height="36" class="cs-mass" />
+            <text x="78" y="69" text-anchor="middle" class="cs-onmass">
+              {T['mundial-2026-ml'].seen}
+            </text>
+            <rect x="152" y="46" width="112" height="36" class="cs-out" />
+            <text x="208" y="69" text-anchor="middle" class="cs-monoi">
+              {T['mundial-2026-ml'].never}
+            </text>
+            <line x1="146" y1="36" x2="146" y2="92" class="cs-cut" />
+            <text x="146" y="106" text-anchor="middle" class="cs-note">
+              {T['mundial-2026-ml'].cut}
+            </text>
+            <circle cx="56" cy="134" r="10" class="cs-jring" />
+            <line x1="66" y1="134" x2="100" y2="134" class="cs-jline" />
+            <text x="106" y="138" class="cs-note">
+              {T['mundial-2026-ml'].leak}
+            </text>
+          </>
+        )}
+      </svg>
+    </div>
+  )
+}

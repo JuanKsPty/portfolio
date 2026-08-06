@@ -20,29 +20,23 @@ const nav = (['home', 'work', 'about'] as const).map((key) => ({
 
 const isCurrent = (href: string) =>
   href === current || (href !== routePath(locale, 'home') && current.startsWith(href));
+
+/* El borde superior de la lámina. Una línea de corte lo separa del
+   dibujo, que es el peso más pesado del plano y la razón por la que la
+   cabecera no necesita ni fondo propio ni sombra para separarse. */
 ---
 
-<header class="border-b-[1.5px] border-rule-strong bg-stock">
-  <div class="mx-auto flex max-w-[76rem] flex-wrap items-baseline gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
-    <a
-      href={routePath(locale, 'home')}
-      class="field-label !text-[0.75rem] !tracking-[0.14em] hover:underline"
-    >
-      J. Castillo
-    </a>
+<header class="rail">
+  <div class="shell rail__inner">
+    <a href={routePath(locale, 'home')} class="rail__mark">J. Castillo</a>
 
-    <nav aria-label={t('nav.home')} class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+    <nav aria-label={t('nav.sections')} class="rail__nav">
       {
         nav.map(({ href, label }) => (
           <a
             href={href}
             aria-current={isCurrent(href) ? 'page' : undefined}
-            class:list={[
-              'text-[0.8125rem] hover:underline',
-              isCurrent(href)
-                ? 'text-graphite underline decoration-form decoration-2 underline-offset-4'
-                : 'text-graphite-soft',
-            ]}
+            class:list={['rail__link', isCurrent(href) && 'is-current']}
           >
             {label}
           </a>
@@ -50,27 +44,22 @@ const isCurrent = (href: string) =>
       }
     </nav>
 
-    <!-- Campo de idioma. Las hojas de una federación internacional llevan
-         las dos lenguas impresas, así que la etiqueta es bilingüe. -->
-    <div class="ms-auto flex items-baseline gap-2">
-      <span class="field-label" id="lang-field">{t('lang.field')}</span>
-      <ul class="flex items-baseline gap-1" aria-labelledby="lang-field">
+    <div class="rail__lang">
+      <span class="plate" id="lang-field">{t('lang.field')}</span>
+      <ul aria-labelledby="lang-field">
         {
           LOCALES.map((l, i) => (
-            <li class="flex items-baseline gap-1">
-              {i > 0 && <span aria-hidden="true" class="text-rule-strong">/</span>}
+            <li>
+              {i > 0 && <span aria-hidden="true" class="rail__slash">/</span>}
               {l === locale ? (
-                <span
-                  class="field-label !text-graphite border-b-2 border-form"
-                  aria-current="true"
-                >
+                <span class="rail__loc is-current" aria-current="true">
                   {l}
                 </span>
               ) : (
                 <a
                   href={alternates[l]}
                   hreflang={l}
-                  class="field-label !text-graphite-soft hover:!text-form hover:underline"
+                  class="rail__loc"
                   title={`${t('lang.switchTo')} ${LOCALE_LABELS[l]}`}
                 >
                   {l}
@@ -83,3 +72,104 @@ const isCurrent = (href: string) =>
     </div>
   </div>
 </header>
+
+<style>
+  .rail {
+    background: var(--stock);
+    border-block-end: var(--w-cut) solid var(--graphite);
+  }
+
+  .rail__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.6rem;
+  }
+
+  .rail__mark {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--fs-note);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--graphite);
+    text-decoration: none;
+  }
+  .rail__mark:hover {
+    color: var(--ink-form);
+  }
+
+  .rail__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .rail__link {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-form);
+    text-decoration: none;
+    padding-block-end: 2px;
+    border-block-end: var(--w-med) solid transparent;
+  }
+  .rail__link:hover {
+    border-block-end-color: var(--ink-form);
+  }
+  .rail__link.is-current {
+    color: var(--graphite);
+    border-block-end-color: var(--graphite);
+  }
+
+  .rail__lang {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .rail__lang ul {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rail__lang li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+
+  .rail__slash {
+    color: var(--ink-rule-strong);
+    font-size: var(--fs-micro);
+  }
+
+  .rail__loc {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: var(--fs-plate);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--graphite-soft);
+    text-decoration: none;
+    padding-block-end: 1px;
+    border-block-end: var(--w-med) solid transparent;
+  }
+  .rail__loc:hover {
+    color: var(--ink-form);
+    border-block-end-color: var(--ink-form);
+  }
+  .rail__loc.is-current {
+    color: var(--graphite);
+    border-block-end-color: var(--graphite);
+  }
+</style>

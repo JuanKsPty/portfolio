@@ -23,7 +23,12 @@ const { source, href } = Astro.props;
   </blockquote>
   <figcaption class="ident mt-1.5 block text-[0.75rem]">
     {href ? (
-      <a href={href} class="underline decoration-rule-strong underline-offset-2 hover:decoration-form">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline decoration-rule-strong underline-offset-2 hover:decoration-form"
+      >
         {source}
       </a>
     ) : (

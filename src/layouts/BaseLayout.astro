@@ -26,7 +26,7 @@ const t = useT(locale);
 
 const canonical = new URL(alternates[locale], Astro.site).href;
 
-// La tarjeta social es la misma hoja de puntuación, capturada a 1200×630
+// La tarjeta social es el mismo poché de la portada, capturado a 1200×630
 // desde los tokens y las fuentes reales. Vive en public/ y no en
 // src/assets/ porque una URL de Open Graph tiene que ser estable: los
 // rastreadores la cachean, y un nombre con hash la rompería en cada
@@ -83,23 +83,29 @@ const ogImage = new URL(`/og/og-${locale}.png`, Astro.site).href;
 
   <body>
     <!--
-    THESIS: Un portfolio puntuado como una hoja de competencia: lo que no puntuó
-    se anota en la misma tinta que lo que sí. Refuta la retícula oscura de
-    tarjetas de proyecto y su opuesto editorial en crema.
-    OWN-WORLD: Copia al carbón fría verde-gris. El rubro IMPRESO en cian de
-    formulario, lo ocurrido RELLENADO en grafito, lo no logrado en rojo de juez,
-    un sello violeta para lo comprobable. Archivo y Archivo Narrow en versalitas;
-    mono sólo para código. Filas regladas, sin tarjetas, sin esquinas redondas.
-    El tipo más grande de la página es una cifra tabular.
-    STORY: El lector ve un documento itemizado y cuantificado, lee un argumento
-    de decisiones, y encuentra las deducciones que el autor declaró solo antes de
-    poder cazarlas él.
-    FIRST VIEWPORT: Bloque de identificación impreso arriba, versalitas cian;
-    "Juan Castillo" rellenado en grafito; la tesis como campo de descripción de
-    tarea; la columna de puntuación con los tres casos y sus cifras reales; y el
-    encabezado de deducciones en rojo ya visible.
-    FORM: Hoja de puntuación de competencia de robótica; candidato 5 de mi lista
-    ordenada; seed 4ec8ea6a.
+    THESIS: La regla que importa la aguanta el sustrato, no un if que alguien
+    olvida. Un juego de planos estructurales es ese argumento dibujado. Refuta
+    la retícula oscura de tarjetas de proyecto, su opuesto editorial en crema, y
+    la hoja de puntuación que este sitio fue antes: aquella puso la metáfora en
+    las etiquetas ("renglones evaluados") en vez de en el dibujo, y era ilegible.
+    OWN-WORLD: Papel de plano frío verde-gris. POCHÉ: el material cortado se
+    rellena sólido, bandas de grafito a sangre que son la masa de la página.
+    CAMPO DE ESFUERZO: un solo degradado saturado rojo-violeta-cian donde la
+    carga aterriza. Cian de anotación para cotas, ejes y lettering de placa;
+    grafito para el contenido; rojo de revisión sólo en la llamada de
+    deficiencia; violeta sólo en el sello de lo comprobable. Tres pesos de
+    plumilla (1 / 1,5 / 2,5px), cero sombras, cero radio, cero tarjetas.
+    Archivo y Archivo Narrow; mono sólo para código e identificadores.
+    STORY: El lector ve el argumento antes de leerlo, reconoce a un ingeniero
+    por cómo dibuja, entiende cada cifra porque viene acotada, y encuentra las
+    brechas marcadas en rojo sobre el mismo plano donde está lo que sí cumple.
+    FIRST VIEWPORT: El poché ocupa la pantalla desde el borde de la cabecera:
+    banda de material sólido a sangre completa, campo de esfuerzo saturando la
+    esquina por donde entra la carga, y "Juan Castillo" calado en el material al
+    mayor tamaño del sitio. Nada lo precede. Debajo, la tesis y la acción
+    primaria a la izquierda, el cuadro de rótulo a la derecha.
+    FORM: Juego de planos estructurales; candidato 6 de mi lista ordenada por
+    resonancia; seed b42e0155.
     FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
     -->
     <a class="skip-link" href="#contenido">{t('nav.skip')}</a>

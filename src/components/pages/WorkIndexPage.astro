@@ -1,8 +1,11 @@
 ---
+import { Image } from 'astro:assets';
+
 import type { Locale } from '../../i18n/config';
 import { caseStudyPath } from '../../i18n/routes';
 import { localizedEntries } from '../../i18n/content';
 import { useT } from '../../i18n/ui';
+import Cota from '../Cota.astro';
 
 interface Props {
   locale: Locale;
@@ -14,117 +17,129 @@ const t = useT(locale);
 const cases = await localizedEntries('caseStudies', locale);
 const projects = await localizedEntries('projects', locale);
 
-const totalLimits = cases.reduce((n, c) => n + c.data.limits.length, 0);
+/* PROYECTOS.
 
-const INTRO: Record<Locale, string> = {
-  es: 'Los tres están explicados por sus decisiones y por lo que costó cada una, no por su lista de tecnologías. Cada uno declara también lo que no está construido.',
-  en: 'All three are explained by their decisions and what each one cost, not by a list of technologies. Each also declares what is not built.',
-};
+   Recibe mi-cartera, que antes estaba también en la portada. Aquí sí
+   caben las brechas completas de cada caso: la portada enseña una y esta
+   página las lista todas, porque quien llegó hasta aquí ya decidió que
+   quiere el detalle.
+
+   Se fue la fila de «total de la columna» que cerraba esta página. Sumar
+   tres cifras de unidades distintas —columnas de saldo, reenvíos y un
+   porcentaje— nunca produjo un número que significara algo. */
 ---
 
-<div class="mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 sm:pt-14">
-  <h1
-    class="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-graphite sm:text-[2.25rem]"
-  >
-    {t('nav.work')}
-  </h1>
-  <p class="mt-3 max-w-[58ch] text-pretty text-[1.0625rem] leading-relaxed text-graphite-soft">
-    {INTRO[locale]}
-  </p>
+<div class="shell pt-9 sm:pt-12">
+  <h1 class="pagetitle">{t('nav.work')}</h1>
+  <p class="lead">{t('work.intro')}</p>
 
-  <ol class="mt-10 border-t-[1.5px] border-rule-strong">
+  <div class="mt-10 sm:mt-12">
     {
       cases.map((c) => (
-        <li class="border-b border-rule">
-          <a
-            href={caseStudyPath(locale, c.data.translationKey)}
-            class="group grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 gap-y-3 py-6 sm:grid-cols-[2.25rem_1fr_13rem] sm:gap-x-6"
-          >
-            <span class="score text-[0.9375rem] text-form-soft" aria-hidden="true">
-              {String(c.data.order).padStart(2, '0')}
-            </span>
+        <article class="case">
+          <div class="case__shot">
+            {c.data.cover && (
+              <Image
+                src={c.data.cover}
+                alt={c.data.coverAlt ?? ''}
+                widths={[320, 640, 960]}
+                sizes="(min-width: 52rem) 22rem, calc(100vw - 2rem)"
+                loading="lazy"
+              />
+            )}
+          </div>
 
-            <div class="min-w-0">
-              <h2 class="text-[1.25rem] font-semibold leading-snug tracking-[-0.02em] text-graphite underline decoration-form-soft decoration-1 underline-offset-4 group-hover:decoration-form group-hover:decoration-2 sm:text-[1.375rem]">
+          <div class="min-w-0">
+            <p class="casename">{c.data.name}</p>
+
+            <h2 class="casetitle">
+              <a class="link" href={caseStudyPath(locale, c.data.translationKey)}>
                 {c.data.title}
-              </h2>
-              <p class="mt-1.5 max-w-[58ch] text-pretty text-[0.9375rem] leading-relaxed text-graphite-soft">
-                {c.data.thesis}
-              </p>
+              </a>
+            </h2>
 
-              <p class="tnum mt-2.5 max-w-[62ch] text-[0.8125rem] leading-relaxed text-graphite-soft">
-                {c.data.facts.slice(0, 4).map((f, i) => (
-                  <>
-                    {i > 0 && <span aria-hidden="true" class="mx-1.5 text-rule-strong">·</span>}
-                    <span>{f}</span>
-                  </>
-                ))}
-              </p>
+            <p class="case__say">{c.data.summary}</p>
 
-              {/* Las deducciones también en el índice: no hay una versión
-                  del sitio donde lo no logrado esté sólo en la letra
-                  chica. */}
-              <p class="judge-mark mt-2 max-w-[62ch] text-[0.8125rem] leading-relaxed">
+            <p class="case__tags">
+              {c.data.stack[0].items.slice(0, 4).map((item) => (
+                <span class="tag">{item}</span>
+              ))}
+              {c.data.stamp === 'live' && <span class="stamp">{t('state.live')}</span>}
+              {c.data.stamp === 'restricted' && (
+                <span class="stamp stamp-muted">{t('state.restricted')}</span>
+              )}
+            </p>
+
+            <Cota value={c.data.keyFigure.value} what={c.data.keyFigure.label} />
+
+            <p class="case__facts tnum">
+              {c.data.facts.slice(0, 4).map((f, i) => (
+                <>
+                  {i > 0 && (
+                    <span aria-hidden="true" class="sep">
+                      ·
+                    </span>
+                  )}
+                  <span>{f}</span>
+                </>
+              ))}
+            </p>
+
+            {/* Aquí van TODAS las brechas, no sólo la primera: no hay una
+                versión de este sitio donde lo que falta esté en la letra
+                chica. */}
+            <div class="gaps">
+              <p class="plate plate-judge">
                 {c.data.limits.length}{' '}
-                {locale === 'es' ? 'declarados sin lograr' : 'declared not achieved'}
+                {c.data.limits.length === 1 ? t('work.gapsOne') : t('work.gapsMany')}
               </p>
+              <ul>
+                {c.data.limits.map((limit) => (
+                  <li>{limit}</li>
+                ))}
+              </ul>
             </div>
 
-            <div class="col-start-2 text-end sm:col-start-3">
-              <span class="score block whitespace-nowrap text-[2.5rem] leading-[0.95] text-graphite sm:text-[3rem]">
-                {c.data.keyFigure.value}
-              </span>
-              <span class="ms-auto mt-1 block max-w-[18ch] text-[0.75rem] leading-snug text-graphite-soft">
-                {c.data.keyFigure.label}
-              </span>
-            </div>
-          </a>
-        </li>
+            <p class="mt-5">
+              <a class="btn btn-ghost" href={caseStudyPath(locale, c.data.translationKey)}>
+                {t('link.readCase')}
+              </a>
+            </p>
+          </div>
+        </article>
       ))
     }
-  </ol>
-
-  {/* La columna cierra, igual que en la portada: sin total, tres cifras de
-      unidades distintas se leen como tres métricas sueltas. */}
-  <div
-    class="rule-double grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 pt-2.5 sm:grid-cols-[2.25rem_1fr_13rem] sm:gap-x-6"
-  >
-    <span aria-hidden="true"></span>
-    <span class="field-label">{t('score.total')}</span>
-    <span class="col-start-2 text-end text-[0.9375rem] sm:col-start-3">
-      <span class="score text-graphite">{cases.length}</span>
-      <span class="text-graphite-soft"> {t('score.itemsWord')}</span>
-      <span aria-hidden="true" class="mx-1.5 text-rule-strong">·</span>
-      <span class="score judge-mark">{totalLimits}</span>
-      <span class="judge-mark"> {t('score.notAchievedWord')}</span>
-    </span>
   </div>
 
   {
     projects.length > 0 && (
-      <section class="mt-14" aria-labelledby="otros">
-        <h2 id="otros" class="field-label">
-          {t('section.otherWork')}
-        </h2>
-        <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+      <section class="sect" aria-labelledby="otros">
+        <div class="rule-cut pt-3">
+          <h2 id="otros" class="sechead">
+            {t('section.otherWork')}
+          </h2>
+        </div>
+        <p class="otherintro">{t('work.otherIntro')}</p>
+
+        <dl class="mt-5">
           {projects.map((pr) => (
-            <div class="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[14rem_1fr]">
+            <div class="other">
               <dt>
                 {pr.data.repoUrl ? (
                   <a
+                    class="link other__name"
                     href={pr.data.repoUrl}
-                    class="text-[1.0625rem] font-semibold text-graphite underline decoration-rule-strong underline-offset-4 hover:decoration-form"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     {pr.data.name} ↗
                   </a>
                 ) : (
-                  <span class="text-[1.0625rem] font-semibold text-graphite">{pr.data.name}</span>
+                  <span class="other__name">{pr.data.name}</span>
                 )}
-                <p class="ident mt-1 text-[0.75rem]">{pr.data.stack.join(', ')}</p>
+                <p class="other__stack ident">{pr.data.stack.join(' · ')}</p>
               </dt>
-              <dd class="max-w-[64ch] text-[0.9375rem] leading-relaxed text-graphite">
-                {pr.data.claim}
-              </dd>
+              <dd class="other__claim">{pr.data.claim}</dd>
             </div>
           ))}
         </dl>
@@ -132,3 +147,213 @@ const INTRO: Record<Locale, string> = {
     )
   }
 </div>
+
+<style>
+  .pagetitle {
+    font-size: var(--fs-h1);
+    font-weight: 700;
+    letter-spacing: -0.038em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .lead {
+    margin-block-start: 1.1rem;
+    max-width: 58ch;
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  .case {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 2rem;
+    border-block-start: var(--w-cut) solid var(--graphite);
+  }
+
+  /* La captura, enmarcada como una hoja anexada: una línea y aire
+     dentro. Nunca una tarjeta con sombra. */
+  .case__shot {
+    max-width: 26rem;
+    border: var(--w-hair) solid var(--ink-rule-strong);
+    background: var(--stock-raised);
+    padding: 0.35rem;
+    align-self: start;
+    /* Sin altura propia: el marco abraza la captura. Ver la nota de la
+       regla de la imagen sobre por qué no se fuerza una proporción. */
+    line-height: 0;
+  }
+
+  /* La captura conserva su proporción nativa y el marco la abraza.
+     Se probaron las dos alternativas y las dos fallan: recortar a una
+     ratio común se come la mitad derecha de las dos capturas anchas
+     —incluido el asistente de corebank, que su propio texto alternativo
+     describe—, y montarlas dentro de un marco 16/9 deja las anchas
+     flotando en un tercio de la caja, que se lee como una imagen rota.
+     Que las tres filas midan distinto es el precio, y es el barato. */
+  .case__shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 52rem) {
+    .case {
+      grid-template-columns: clamp(15rem, 26vw, 22rem) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+      padding-block: 2.5rem;
+    }
+    .case__shot {
+      max-width: none;
+    }
+  }
+
+  /* El nombre del repositorio, que es lo que un lector técnico busca
+     primero para ir a comprobarlo. */
+  .casename {
+    font-family: var(--font-code);
+    font-size: var(--fs-note);
+    color: var(--ink-form);
+    letter-spacing: -0.01em;
+  }
+
+  .casetitle {
+    margin-block-start: 0.4rem;
+    font-size: var(--fs-title);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .case__say {
+    margin-block-start: 0.65rem;
+    max-width: 58ch;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  .case__tags {
+    margin-block-start: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    color: var(--graphite-soft);
+    border: var(--w-hair) solid var(--ink-rule);
+    padding: 0.18rem 0.42rem;
+  }
+
+  .case__facts {
+    margin-block-start: 1.25rem;
+    max-width: 64ch;
+    font-size: var(--fs-note);
+    line-height: 1.7;
+    color: var(--graphite-soft);
+  }
+
+  .sep {
+    margin-inline: 0.4rem;
+    color: var(--ink-rule-strong);
+  }
+
+  /* Las brechas, abiertas con la línea roja del revisor. */
+  .gaps {
+    margin-block-start: 1.4rem;
+    padding-block-start: 0.7rem;
+    border-block-start: var(--w-med) solid var(--judge);
+    max-width: 64ch;
+  }
+
+  .gaps ul {
+    margin-block-start: 0.6rem;
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .gaps li {
+    position: relative;
+    padding-inline-start: 1.3rem;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .gaps li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.44em;
+    width: 0.62rem;
+    height: 0.62rem;
+    border: var(--w-med) solid var(--judge);
+    border-radius: 50%;
+  }
+
+  .sect {
+    margin-block-start: clamp(3rem, 7vw, 4.5rem);
+  }
+
+  .sechead {
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .otherintro {
+    margin-block-start: 0.9rem;
+    max-width: 58ch;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  .other {
+    display: grid;
+    gap: 0.6rem;
+    padding-block: 1.25rem;
+    border-block-end: var(--w-hair) solid var(--ink-rule-strong);
+  }
+
+  @media (min-width: 52rem) {
+    .other {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+
+  .other__name {
+    font-size: var(--fs-base);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .other__stack {
+    margin-block-start: 0.35rem;
+    font-size: var(--fs-micro);
+  }
+
+  .other__claim {
+    max-width: 64ch;
+    font-size: var(--fs-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+</style>

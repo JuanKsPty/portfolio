@@ -34,7 +34,7 @@ Lo que un portfolio vecino no puede copiar honestamente: los casos de estudio es
 
 El lector evalúa en pocos minutos, muchas veces desde el móvil, casi siempre con otras pestañas abiertas. Va a hacer tres cosas: escanear para decidir si vale la pena leer, leer un caso si algo lo engancha, y abrir el repo para comprobar. El sitio tiene que servir a las tres.
 
-Los tres casos de estudio son proyectos reales con código público. La demo de corebank está en vivo en `corebank.juank.tech`. El trabajo profesional (ERP para ISJUP, plataforma ECO-LDC) es código privado de cliente: se puede caracterizar por tecnologías y escala, nunca con enlaces, fragmentos ni capturas con datos reales.
+Los tres casos de estudio son proyectos reales con código público. Dos entornos están en marcha: la demo de corebank en `corebank.juank.tech`, abierta, y loklflow en `loklflow.juank.tech`, desplegado y cerrado por sesión (cualquiera con la URL llega al login; no hay credenciales de demo publicadas). El panel de despliegue y sus webhooks no se publican en ninguna parte. El trabajo profesional (ERP para ISJUP, plataforma ECO-LDC) es código privado de cliente: se puede caracterizar por tecnologías y escala, nunca con enlaces, fragmentos ni capturas con datos reales.
 
 ## Capabilities and Constraints
 
@@ -46,7 +46,7 @@ Los tres casos de estudio son proyectos reales con código público. La demo de 
 
 **No existe ni una captura de pantalla previa** en ninguno de los tres proyectos. Se producen capturando las apps reales. La imaginería del sitio son artefactos de ingeniería: diagramas hechos a mano, cifras verificables, comentarios de código citados como evidencia.
 
-**Restricción editorial dura, no negociable:** el sitio no afirma capacidades que el código no tenga. Dos casos exigen decir explícitamente lo que falta — loklflow tiene el contrato de idempotencia construido y probado pero **no** el runtime sin conexión (ni base de datos local, ni Service Worker, ni cola de sincronización; sus 42 pantallas son Server Components, así que hoy no renderiza sin servidor), y Redis está declarado con cero código que se conecte. mundial-2026-ml tiene una fuga de datos real en una de sus catorce variables, y su calibración no mejoró las métricas publicadas. Ambas cosas se dicen en el sitio, en primera persona, con lo que costaría arreglarlas.
+**Restricción editorial dura, no negociable:** el sitio no afirma capacidades que el código no tenga. Dos casos exigen decir explícitamente lo que falta — loklflow tiene el contrato de idempotencia construido y probado pero **no** el runtime sin conexión (ni base de datos local, ni Service Worker, ni cola de sincronización; sus 42 pantallas son Server Components, así que hoy no renderiza sin servidor), y Redis está declarado con cero código que se conecte. mundial-2026-ml tiene fuga de datos real en **cinco** de sus catorce variables, de dos tipos distintos: tres arrastran el snapshot FIFA de 2026 (`fifa_diff` y sus dos interacciones con la forma) y dos —las tasas de penales— se agregan sobre todo el histórico antes del bucle walk-forward, así que un partido de 2001 recibe una tasa calculada con tandas de hasta 2026. Las métricas publicadas son un techo optimista contaminado por las cinco, y su calibración no mejoró ninguna. Ambas cosas se dicen en el sitio, en primera persona, con lo que costaría arreglarlas.
 
 **Regla de conteo:** una sola regla de conteo de líneas aplicada idéntica a los tres proyectos, declarada en la ficha técnica de cada uno.
 
@@ -64,11 +64,11 @@ Prohibido en todo el sitio: `apasionado por la tecnología`, `soluciones innovad
 
 ## Evidence on Hand
 
-**corebank** (`/Users/juank/dev/corebank`, `github.com/JuanKsPty/corebank`, demo en vivo) — Go 1.26 + TigerBeetle 0.17.9 + Postgres 17 + React 19; ledger de doble entrada, asistente de IA sobre MCP. 14.489 líneas de Go, 9.632 de TypeScript, 87 funciones de prueba, `go test -race` en CI, 4 trabajos de CI, 6 servicios en compose. 35 commits, 3–4 de agosto de 2026. Cero columnas de saldo en el esquema.
+**corebank** (`/Users/juank/dev/corebank`, `github.com/JuanKsPty/corebank`, demo en vivo) — Go 1.26 + TigerBeetle 0.17.9 + Postgres 17 + React 19; ledger de doble entrada, asistente de IA sobre MCP. 14.489 líneas de Go, 9.676 de TypeScript, 87 funciones de prueba, `go test -race` en CI, 4 trabajos de CI, 6 servicios en `docker-compose.yml`. 36 commits, 3–4 de agosto de 2026. Cero columnas de saldo en el esquema, que tiene 9 tablas. **Brecha sin declarar hasta ahora:** las 87 pruebas son todas de Go; la SPA de 9.676 líneas no tiene ninguna, sólo typecheck y build en CI.
 
-**loklflow** (`/Users/juank/dev/loklflow`) — NestJS 11 + TypeORM + Postgres 16 + Next.js 16 + Socket.io; operación de restaurante con el servidor dentro del establecimiento. 29.115 líneas, 26 tablas, 92 operaciones de API, 42 pantallas, 31 permisos, 6 migraciones, 146 pruebas unitarias y 79 de integración contra un Postgres real con migraciones desde cero. Sin desplegar, deliberadamente.
+**loklflow** (`/Users/juank/dev/loklflow`) — NestJS 11 + TypeORM + Postgres 16 + Next.js 16 + Socket.io; operación de restaurante con el servidor dentro del establecimiento. 27.931 líneas en 420 archivos versionados, 26 tablas creadas (el modelo documenta 31), 94 operaciones de API en 19 controladores, 42 pantallas, 30 permisos, 6 migraciones, 164 pruebas unitarias y 79 de integración contra un Postgres real con migraciones desde cero. **Desplegado** en `loklflow.juank.tech` sobre Dokploy autoalojado, cerrado por sesión. La instancia viva es remota, así que es exactamente el modo de fallo que el caso describe: sin runtime sin conexión y con 42 pantallas Server Components, si se cae el enlace deja de renderizar.
 
-**mundial-2026-ml** (`/Users/juank/dev/mundial-2026-ml`) — Python 3.12, scikit-learn, Dixon-Coles, Monte Carlo. ~49.500 partidos históricos, 25.444 filas modeladas, 7.797 de prueba. accuracy 0,5996 · log-loss 0,8793 · Brier 0,5166 · RPS 0,1717 · marcador exacto 0,1299. Tres gráficas existentes. Origen: materia de Programación, FISC, UTP.
+**mundial-2026-ml** (`/Users/juank/dev/mundial-2026-ml`) — Python 3.12, scikit-learn, Dixon-Coles, Monte Carlo. 49.509 filas (49.506 con marcador; 3 son fixtures del Mundial 2026 sin resultado), 25.444 filas modeladas, 7.797 de prueba. accuracy 0,5996 · log-loss 0,8793 · Brier 0,5166 · RPS 0,1717 · marcador exacto 0,1299. Tres gráficas existentes. Origen: materia de Programación, FISC, UTP.
 
 **mi-cartera** — mención de una línea, nunca caso de estudio.
 

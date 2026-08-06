@@ -39,77 +39,136 @@ const EDUCATION: Record<Locale, Array<{ title: string; org: string; period: stri
   ],
 };
 
-const CERTS = [
-  { title: 'AWS Academy Graduate — Cloud Developing', org: 'Amazon Web Services', period: '2025' },
-  { title: 'AWS Academy Graduate — Cloud Foundations', org: 'Amazon Web Services', period: '2024' },
-  {
-    title: 'Samsung Innovation Campus — Python e IA',
-    org: 'Samsung & FUNDESTEAM',
-    period: '2025',
-  },
-];
+const CERTS: Record<Locale, Array<{ title: string; org: string; period: string }>> = {
+  es: [
+    { title: 'AWS Academy Graduate — Cloud Developing', org: 'Amazon Web Services', period: '2025' },
+    { title: 'AWS Academy Graduate — Cloud Foundations', org: 'Amazon Web Services', period: '2024' },
+    { title: 'Samsung Innovation Campus — Python e IA', org: 'Samsung & FUNDESTEAM', period: '2025' },
+  ],
+  en: [
+    { title: 'AWS Academy Graduate — Cloud Developing', org: 'Amazon Web Services', period: '2025' },
+    { title: 'AWS Academy Graduate — Cloud Foundations', org: 'Amazon Web Services', period: '2024' },
+    // El título del programa es español en el certificado, así que la
+    // traducción va entre paréntesis en vez de sustituirlo: el lector
+    // inglés tiene que poder buscar la credencial por su nombre real.
+    {
+      title: 'Samsung Innovation Campus — Python e IA (Python and AI)',
+      org: 'Samsung & FUNDESTEAM',
+      period: '2025',
+    },
+  ],
+};
 
-const EDU_LABEL: Record<Locale, string> = { es: 'Educación', en: 'Education' };
-const CERT_LABEL: Record<Locale, string> = { es: 'Credenciales', en: 'Credentials' };
+/* SOBRE MÍ.
+
+   Recibe la experiencia profesional y el stack completo, que antes vivían
+   en la portada. La portada resume cada uno en una línea y enlaza aquí;
+   éste es el sitio donde se puede entrar en detalle sin que la primera
+   pantalla se convierta en un currículum. */
 ---
 
-<div class="mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 sm:pt-14">
-  <h1
-    class="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-graphite sm:text-[2.25rem]"
-  >
-    {t('nav.about')}
-  </h1>
-
-  <p class="mt-4 max-w-[62ch] text-pretty text-[1.1875rem] leading-[1.55] text-graphite">
-    {p.aboutLead}
-  </p>
+<div class="shell pt-9 sm:pt-12">
+  <h1 class="pagetitle">{t('nav.about')}</h1>
 
   <div class="prose-sheet mt-6">
     {p.aboutBody.map((para) => <p>{para}</p>)}
   </div>
 
-  {/* La robótica: una sola vez con detalle, en pasado, y convertida en una
-      afirmación sobre cómo trabaja. Sin iconos de trofeo. */}
-  <section class="mt-14 border-t-[1.5px] border-rule-strong pt-4" aria-labelledby="robotica">
-    <h2
-      id="robotica"
-      class="max-w-[46ch] text-balance text-[1.1875rem] font-semibold leading-snug tracking-[-0.02em] sm:text-[1.375rem]"
-    >
-      {p.roboticsTitle}
-    </h2>
-    <div class="prose-sheet mt-3">
-      {p.roboticsBody.map((para) => <p>{para}</p>)}
+  {/* ── Experiencia ──────────────────────────────────────────────── */}
+  <section class="sect" aria-labelledby="experiencia">
+    <div class="rule-cut pt-3">
+      <h2 id="experiencia" class="sechead">{t('section.experience')}</h2>
     </div>
+
+    <div class="mt-6">
+      {
+        p.jobs.map((job) => (
+          <article class="job">
+            <div>
+              <h3 class="job__org">{job.org}</h3>
+              <p class="job__role">{job.role}</p>
+              <p class="job__period tnum">{job.period}</p>
+            </div>
+            <ul class="job__bullets">
+              {job.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+
+    <p class="note">{p.clientNote}</p>
   </section>
 
-  <section class="mt-14" aria-labelledby="educacion">
-    <h2 id="educacion" class="field-label">{EDU_LABEL[locale]}</h2>
-    <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+  {/* ── Stack, con la evidencia de cada nivel ────────────────────── */}
+  <section class="sect" aria-labelledby="stack">
+    <div class="rule-cut pt-3">
+      <h2 id="stack" class="sechead">{t('section.stack')}</h2>
+    </div>
+
+    <dl class="mt-6">
       {
-        EDUCATION[locale].map((e) => (
-          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3">
-            <dt class="min-w-[18rem] flex-1">
-              <span class="text-[1.0625rem] font-semibold text-graphite">{e.title}</span>
-              <span class="mt-0.5 block text-[0.8125rem] text-graphite-soft">{e.org}</span>
+        p.stack.map((level, i) => (
+          <div class="level">
+            <dt class="level__key">
+              <span class:list={['hatch', `hatch-${i + 1}`]} aria-hidden="true" />
+              <span class="plate">{level.level}</span>
             </dt>
-            <dd class="tnum text-[0.8125rem] text-form-soft">{e.period}</dd>
+            <dd class="min-w-0">
+              <p class="level__items">{level.items.join(' · ')}</p>
+              <p class="level__evidence">{level.evidence}</p>
+            </dd>
           </div>
         ))
       }
     </dl>
   </section>
 
-  <section class="mt-12" aria-labelledby="credenciales">
-    <h2 id="credenciales" class="field-label">{CERT_LABEL[locale]}</h2>
-    <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+  {/* ── Robótica: una sola vez, con detalle, y en pasado ─────────── */}
+  <section class="sect" aria-labelledby="robotica">
+    <div class="rule-cut pt-3">
+      <h2 id="robotica" class="robotitle">{p.roboticsTitle}</h2>
+    </div>
+    <div class="prose-sheet mt-4">
+      {p.roboticsBody.map((para) => <p>{para}</p>)}
+    </div>
+  </section>
+
+  {/* ── Estudios y credenciales ──────────────────────────────────── */}
+  <section class="sect" aria-labelledby="estudios">
+    <div class="rule-cut pt-3">
+      <h2 id="estudios" class="sechead">{t('section.education')}</h2>
+    </div>
+    <dl class="mt-5">
       {
-        CERTS.map((c) => (
-          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3">
-            <dt class="min-w-[18rem] flex-1">
-              <span class="text-[1.0625rem] font-semibold text-graphite">{c.title}</span>
-              <span class="mt-0.5 block text-[0.8125rem] text-graphite-soft">{c.org}</span>
+        EDUCATION[locale].map((e) => (
+          <div class="entry">
+            <dt>
+              <span class="entry__title">{e.title}</span>
+              <span class="entry__org">{e.org}</span>
             </dt>
-            <dd class="tnum text-[0.8125rem] text-form-soft">{c.period}</dd>
+            <dd class="entry__period tnum">{e.period}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="sect" aria-labelledby="credenciales">
+    <div class="rule-cut pt-3">
+      <h2 id="credenciales" class="sechead">{t('section.credentials')}</h2>
+    </div>
+    <dl class="mt-5">
+      {
+        CERTS[locale].map((c) => (
+          <div class="entry">
+            <dt>
+              <span class="entry__title">{c.title}</span>
+              <span class="entry__org">{c.org}</span>
+            </dt>
+            <dd class="entry__period tnum">{c.period}</dd>
           </div>
         ))
       }
@@ -117,14 +176,202 @@ const CERT_LABEL: Record<Locale, string> = { es: 'Credenciales', en: 'Credential
   </section>
 
   <p class="mt-10">
-    <a
-      href={CV_PATH[locale]}
-      download
-      hreflang={HREFLANG[locale]}
-      type="application/pdf"
-      class="text-[1.0625rem] text-graphite underline decoration-form decoration-2 underline-offset-4"
-    >
+    <a class="btn" href={CV_PATH[locale]} download hreflang={HREFLANG[locale]} type="application/pdf">
       {t('cv.download')} (PDF)
     </a>
   </p>
 </div>
+
+<style>
+  .pagetitle {
+    font-size: var(--fs-h1);
+    font-weight: 700;
+    letter-spacing: -0.038em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .sect {
+    margin-block-start: clamp(3rem, 7vw, 4.5rem);
+  }
+
+  .sechead {
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .robotitle {
+    max-width: 34ch;
+    font-size: var(--fs-title);
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* Un puesto: la identificación a la izquierda, lo que hice a la
+     derecha. Filas separadas por línea fina, sin tarjetas. */
+  .job {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: 1.4rem;
+    border-block-end: var(--w-hair) solid var(--ink-rule-strong);
+  }
+
+  @media (min-width: 52rem) {
+    .job {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+      padding-block: 1.75rem;
+    }
+  }
+
+  .job__org {
+    font-size: var(--fs-base);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .job__role {
+    margin-block-start: 0.15rem;
+    font-size: var(--fs-sm);
+    color: var(--graphite-soft);
+  }
+
+  .job__period {
+    margin-block-start: 0.15rem;
+    font-size: var(--fs-note);
+    color: var(--ink-form-soft);
+  }
+
+  .job__bullets {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .job__bullets li {
+    position: relative;
+    padding-inline-start: 1.15rem;
+    max-width: 66ch;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* La viñeta es una marca de eje, igual que en el cuerpo de un caso. */
+  .job__bullets li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.62em;
+    width: 0.55rem;
+    height: 0;
+    border-block-start: var(--w-med) solid var(--ink-form-soft);
+  }
+
+  .note {
+    margin-block-start: 1.25rem;
+    max-width: 64ch;
+    font-size: var(--fs-note);
+    line-height: 1.65;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  .level {
+    display: grid;
+    gap: 0.6rem;
+    padding-block: 1.25rem;
+    border-block-end: var(--w-hair) solid var(--ink-rule-strong);
+  }
+
+  @media (min-width: 52rem) {
+    .level {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+
+  .level__key {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .level__items {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--graphite);
+  }
+
+  .level__evidence {
+    margin-block-start: 0.5rem;
+    max-width: 62ch;
+    font-size: var(--fs-note);
+    line-height: 1.65;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  .hatch {
+    height: 1.5rem;
+    border: var(--w-hair) solid var(--graphite);
+  }
+  .hatch-1 {
+    background: var(--graphite);
+  }
+  .hatch-2 {
+    background: repeating-linear-gradient(-45deg, var(--graphite) 0 1.5px, transparent 1.5px 5px);
+  }
+  .hatch-3 {
+    background: repeating-linear-gradient(-45deg, var(--ink-form) 0 1px, transparent 1px 6px);
+  }
+  .hatch-4 {
+    background: radial-gradient(var(--ink-form-soft) 0.7px, transparent 0.8px);
+    background-size: 5px 5px;
+  }
+
+  .entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.85rem;
+    border-block-end: var(--w-hair) solid var(--ink-rule);
+  }
+
+  .entry dt {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .entry__title {
+    display: block;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  .entry__org {
+    display: block;
+    margin-block-start: 0.15rem;
+    font-size: var(--fs-note);
+    color: var(--graphite-soft);
+  }
+
+  .entry__period {
+    font-size: var(--fs-note);
+    color: var(--ink-form-soft);
+  }
+</style>

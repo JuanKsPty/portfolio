@@ -1,0 +1,68 @@
+---
+interface Props {
+  /** La cifra. Va tal cual, ya formateada para su idioma. */
+  value: string;
+  /** Qué mide la cifra. Sin esto no se dibuja la cota. */
+  what: string;
+}
+
+const { value, what } = Astro.props;
+
+/* LA COTA.
+
+   El build anterior ponía la cifra de cada caso en una columna a la
+   derecha: un número enorme con un pie de foto diminuto. El usuario lo
+   dijo sin rodeos —«esos KPI no me dicen nada»— y tenía razón. `0` con
+   «columnas de saldo» debajo en 12px no es información, es decoración
+   numérica.
+
+   Una cota no puede fallar así. En un plano es una línea con dos topes
+   que marca una extensión concreta, y el número que lleva encima
+   siempre mide esa extensión. Aquí eso se vuelve una regla dura: el
+   valor y lo que mide viajan juntos, en escalas de lectura vecinas, o
+   no se dibuja la cota. Por eso `what` es obligatorio y no opcional.
+
+   La barra se compone con flexbox y no con un solo SVG estirado: un
+   `preserveAspectRatio="none"` sobre un viewBox fijo deforma los topes
+   en cuanto el contenedor no mide justo lo que mide el viewBox, y un
+   tope de cota deformado es un error de dibujo. Los dos extremos son
+   SVG de tamaño fijo; sólo la línea de en medio se estira. */
+---
+
+<div class="cota">
+  <div class="cota__bar" aria-hidden="true">
+    <svg class="cota__cap" viewBox="0 0 14 22" width="14" height="22" focusable="false">
+      <line x1="1" y1="3" x2="1" y2="19" stroke="currentColor" stroke-width="1"></line>
+      <path d="M1 11 L13 6.5 L13 15.5 Z" fill="currentColor"></path>
+    </svg>
+    <span class="cota__line"></span>
+    <svg class="cota__cap" viewBox="0 0 14 22" width="14" height="22" focusable="false">
+      <line x1="13" y1="3" x2="13" y2="19" stroke="currentColor" stroke-width="1"></line>
+      <path d="M13 11 L1 6.5 L1 15.5 Z" fill="currentColor"></path>
+    </svg>
+  </div>
+  <span class="cota__val">{value}</span>
+  <span class="cota__what">{what}</span>
+</div>
+
+<style>
+  .cota__bar {
+    display: flex;
+    align-items: center;
+    color: var(--ink-form-soft);
+  }
+
+  .cota__cap {
+    flex: 0 0 auto;
+    display: block;
+  }
+
+  .cota__line {
+    flex: 1 1 auto;
+    height: 1px;
+    background: currentColor;
+    /* Los topes ya dibujan su propio tramo de línea; sin este solape
+       queda una costura de un píxel en el empalme. */
+    margin-inline: -1px;
+  }
+</style>

@@ -17,13 +17,14 @@ interface Profile {
   name: string;
   role: string;
   place: string;
-  /** La tesis, como campo de descripción de tarea. `code` marca el
-   *  fragmento que va en tipografía de código: dice en un glifo qué clase
-   *  de escritura sigue. */
+  /** La tesis. `code` marca el fragmento que va en tipografía de código:
+   *  dice en un glifo qué clase de escritura sigue. */
   thesisBefore: string;
   thesisCode: string;
   thesisAfter: string;
-  /** Una línea alta, en pasado y fechada, con el pivote inmediato. */
+  /** El resumen de una línea para la portada. La portada resume; la
+   *  página de Sobre mí es la que entra en detalle. */
+  byDayLine: string;
   roboticsLine: string;
   roboticsTitle: string;
   roboticsBody: string[];
@@ -32,35 +33,43 @@ interface Profile {
   /** El trabajo profesional es código privado de cliente: se caracteriza
    *  por tecnología y escala, nunca con enlaces ni capturas. */
   clientNote: string;
-  aboutLead: string;
   aboutBody: string[];
 }
+
+/* VOZ, heredada de PRODUCT.md y corregida aquí: primera persona siempre.
+   La versión anterior escribía la robótica y el historial laboral en
+   tercera —«Compitió», «Asigna tareas», «Lideró la refactorización»—, en
+   un sitio donde todo lo demás va en primera. Un portfolio donde nadie es
+   el agente se lee como un informe sobre otra persona. */
 
 const es: Profile = {
   name: 'Juan Castillo',
   role: 'Desarrollador fullstack',
   place: 'Ciudad de Panamá',
 
-  thesisBefore: 'Construyo sistemas donde la regla que importa la hace cumplir la base de datos, no un ',
+  thesisBefore: 'La regla que importa la hace cumplir la base de datos, no un ',
   thesisCode: 'if',
   thesisAfter:
-    ' que alguien puede olvidar al añadir la ruta siguiente. Backend y la pantalla que lo usa, en Go, TypeScript, C# y Python.',
+    ' que alguien olvida al añadir la ruta siguiente. Escribo el backend y la pantalla que lo usa.',
+
+  byDayLine:
+    'Microfrontends con Nx y Module Federation —catorce remotos sobre dos shells— contra una API .NET 8 con unos veintidós módulos. Asigno tareas, reviso los PR y superviso los despliegues.',
 
   roboticsLine:
-    'Compitió en robótica representando a Panamá en 2017, 2019 y 2023; en RoboCupJunior 2023 llegó a segundo del mundo en RescueLine SuperTeam. Lo que sigue es lo que construye ahora.',
+    'Competí en robótica por Panamá en 2017, 2019 y 2023. En RoboCupJunior 2023 quedamos segundos del mundo en RescueLine SuperTeam, con un aliado que nos asignaron el mismo día de la carrera.',
 
-  roboticsTitle: 'Siete años antes de esto ya estaba depurando contra un cronómetro',
+  roboticsTitle: 'Siete años antes de esto ya depuraba contra un cronómetro',
   roboticsBody: [
-    'Compitió tres veces representando a Panamá: Olimpiadas de Robótica STEAM 2017, WRO Regular B 2019 en Hungría, y RoboCupJunior 2023 en Francia. En 2023 el equipo fue campeón nacional y, en la modalidad SuperTeam de RescueLine, quedó segundo del mundo junto al equipo de Japón.',
-    'Lo que se queda de eso no es el puesto. SuperTeam funciona así: te asignan un aliado de otro país el mismo día de la competencia, y los dos robots tienen que resolver la pista juntos. No eliges con quién trabajas, no acordaste nada por adelantado, y tienes unas horas para entender el diseño de alguien con quien no compartes idioma y decidir qué parte del tuyo cede. Fue la primera vez que trabajé contra una interfaz que no diseñé yo, con un plazo que no se movía. Es la misma habilidad que uso ahora leyendo el ERP de un cliente.',
+    'Competí tres veces representando a Panamá: Olimpiadas de Robótica STEAM 2017, WRO Regular B 2019 en Hungría, y RoboCupJunior 2023 en Francia. En 2023 fuimos campeones nacionales y, en la modalidad SuperTeam de RescueLine, quedamos segundos del mundo junto al equipo de Japón.',
+    'Lo que me quedó de eso no es el puesto. SuperTeam funciona así: te asignan un aliado de otro país el mismo día de la competencia, y los dos robots tienen que resolver la pista juntos. No eliges con quién trabajas, no acordaste nada por adelantado, y tienes unas horas para entender el diseño de alguien con quien no compartes idioma y decidir qué parte del tuyo cede. Fue la primera vez que trabajé contra una interfaz que no diseñé yo, con un plazo que no se movía. Es la misma habilidad que uso ahora leyendo el ERP de un cliente.',
   ],
 
-  // Ninguna tecnología aparece sin su nivel de uso real. Una lista sin
-  // agrupar es el elemento menos creíble de un portfolio de desarrollador,
-  // porque todo lector sabe que algo es aspiracional y no puede saber qué.
+  // Ninguna tecnología aparece sin decir cuánto la uso de verdad. Una
+  // lista sin agrupar es lo menos creíble de un portfolio: todo lector
+  // sabe que algo de ahí es aspiracional y no puede saber qué.
   stack: [
     {
-      level: 'A diario, en producción',
+      level: 'Todos los días, en producción',
       items: [
         'TypeScript',
         'React',
@@ -73,10 +82,10 @@ const es: Profile = {
         'Docker',
       ],
       evidence:
-        'ERP de cliente: Nx con Module Federation, 14 remotos sobre dos shells, contra una API .NET 8 en arquitectura limpia con unos 22 módulos.',
+        'El ERP de un cliente: Nx con Module Federation, catorce remotos sobre dos shells, contra una API .NET 8 en arquitectura limpia con unos veintidós módulos.',
     },
     {
-      level: 'En producción, con menos frecuencia',
+      level: 'En producción, pero menos seguido',
       items: [
         'Go',
         'gRPC',
@@ -92,10 +101,10 @@ const es: Profile = {
         'GCP',
       ],
       evidence:
-        'Microservicios en Go con gRPC y en Quarkus; un segundo monorepo con Turborepo; los ETL y los dashboards del periodo de pasantía.',
+        'Microservicios en Go con gRPC y en Quarkus; un segundo monorepo con Turborepo; los ETL y los tableros de la pasantía.',
     },
     {
-      level: 'En proyectos propios, con código que se puede leer',
+      level: 'En proyectos míos, con el código abierto',
       items: [
         'TigerBeetle',
         'NestJS',
@@ -111,10 +120,10 @@ const es: Profile = {
         'Jest',
         'Vitest',
       ],
-      evidence: 'Los tres casos de arriba. Cada uno enlaza a su repositorio.',
+      evidence: 'Los tres casos de este sitio. Cada uno enlaza a su repositorio.',
     },
     {
-      level: 'Formación certificada, sin uso en producción',
+      level: 'Estudiado y certificado, sin producción todavía',
       items: ['AWS Cloud Foundations', 'AWS Cloud Developing', 'Samsung Innovation Campus'],
       evidence: 'Credenciales verificables en Credly; 200 horas en el programa de Samsung.',
     },
@@ -126,33 +135,30 @@ const es: Profile = {
       role: 'Desarrollador de Software',
       period: 'Mar 2025 — Actualidad',
       bullets: [
-        'Asigna tareas a un equipo de desarrolladores, revisa y aprueba pull requests, y supervisa despliegues a producción.',
-        'Participa en reuniones con clientes para levantamiento de requerimientos, homologaciones técnicas, evaluación de viabilidad a nivel de código y definición de plazos.',
-        'Lideró la refactorización de una aplicación Next.js en producción, migrándola a un monorepo con Turborepo y contribuyendo a optimizaciones que redujeron el costo de infraestructura en la nube.',
-        'Backend en microservicios con Go y gRPC, Java con Quarkus, y C# con .NET.',
+        'Reparto el trabajo del equipo, reviso y apruebo los pull requests, y superviso lo que sale a producción.',
+        'Me siento con los clientes a levantar requerimientos, hacer homologaciones técnicas, decir si algo es viable a nivel de código y poner los plazos.',
+        'Lideré la refactorización de una aplicación Next.js en producción: la migré a un monorepo con Turborepo y contribuí a optimizaciones que bajaron el costo de infraestructura en la nube.',
+        'Backend en microservicios: Go con gRPC, Java con Quarkus y C# con .NET.',
       ],
     },
     {
       org: 'EduPan S.A.',
-      role: 'Desarrollador Web Junior (Pasante)',
+      role: 'Desarrollador Web Junior (pasante)',
       period: 'Ene 2025 — Mar 2025',
       bullets: [
-        'Scripts ETL en Python para transformación y preparación de datos.',
-        'Dashboards internos con Apache Superset.',
+        'Scripts ETL en Python para transformar y preparar datos.',
+        'Tableros internos con Apache Superset.',
         'Una API interna con FastAPI, más QA de servicios y documentación técnica.',
       ],
     },
   ],
 
   clientNote:
-    'El trabajo profesional es código privado de cliente: aquí se describe por su tecnología y su escala, sin enlaces, sin fragmentos y sin capturas.',
-
-  aboutLead:
-    'De día: microfrontends y APIs .NET en un ERP universitario en producción. Fuera de eso: un banco con ledger de doble entrada, un sistema de restaurante que corre sin nube, y un modelo de predicción con su fuga documentada.',
+    'Todo eso es código privado de cliente. Lo describo por su tecnología y su escala, sin enlaces, sin fragmentos y sin capturas. Lo que sí puedes abrir son los tres casos de este sitio, con su código.',
 
   aboutBody: [
-    'Estudio Ingeniería de Sistemas de Información Gerencial en la Universidad Tecnológica de Panamá, y antes hice el Técnico en Desarrollo Web en la Universidad Católica Santa María La Antigua.',
-    'Escribo casos de estudio en vez de tarjetas de proyecto porque una lista de tecnologías no dice si alguien sabe decidir. Cada caso de este sitio nombra la alternativa que descarté y la razón concreta por la que perdió, y declara lo que no está construido antes de que lo encuentres tú. Las cifras se pueden rastrear a un archivo y una línea.',
+    'Estudio Ingeniería de Sistemas de Información Gerencial en la Universidad Tecnológica de Panamá, y en paralelo cursé el Técnico en Desarrollo Web en la Universidad Católica Santa María La Antigua.',
+    'Escribo casos en vez de tarjetas de proyecto porque una lista de tecnologías no dice si alguien sabe decidir. Cada caso nombra la alternativa que descarté y la razón concreta por la que perdió, y declara lo que todavía no está construido antes de que lo encuentres tú. Cada cifra se rastrea a un archivo y una línea.',
   ],
 };
 
@@ -161,24 +167,26 @@ const en: Profile = {
   role: 'Fullstack developer',
   place: 'Panama City',
 
-  thesisBefore:
-    'I build systems where the rule that matters is enforced by the database, not by an ',
+  thesisBefore: 'The rule that matters is enforced by the database, not by an ',
   thesisCode: 'if',
   thesisAfter:
-    ' that someone can forget when they add the next route. The backend and the screen that uses it, in Go, TypeScript, C# and Python.',
+    ' that someone forgets when they add the next route. I write the backend and the screen that uses it.',
+
+  byDayLine:
+    'Microfrontends on Nx and Module Federation — fourteen remotes across two shells — against a .NET 8 API with around twenty-two modules. I hand out the work, review the PRs and oversee what ships.',
 
   roboticsLine:
-    'Competed in robotics for Panama in 2017, 2019 and 2023; at RoboCupJunior 2023 the team placed second in the world in RescueLine SuperTeam. What follows is what he builds now.',
+    'I competed in robotics for Panama in 2017, 2019 and 2023. At RoboCupJunior 2023 we placed second in the world in RescueLine SuperTeam, with an ally assigned to us on the morning of the run.',
 
   roboticsTitle: 'Seven years before this I was already debugging against a stopwatch',
   roboticsBody: [
-    'Competed three times representing Panama: STEAM Robotics Olympics 2017, WRO Regular B 2019 in Hungary, and RoboCupJunior 2023 in France. In 2023 the team won the national and, in the RescueLine SuperTeam category, placed second in the world alongside the team from Japan.',
-    'What stays with me is not the placing. SuperTeam works like this: you are assigned an ally from another country on the day of the competition, and both robots have to solve the course together. You do not choose who you work with, nothing was agreed in advance, and you have a few hours to understand the design of someone you share no language with and decide which part of yours gives way. It was the first time I worked against an interface I did not design, on a deadline that would not move. It is the same skill I use now reading a client’s ERP.',
+    'I competed three times representing Panama: STEAM Robotics Olympics 2017, WRO Regular B 2019 in Hungary, and RoboCupJunior 2023 in France. In 2023 we won the national and, in the RescueLine SuperTeam category, placed second in the world alongside the team from Japan.',
+    'What stayed with me is not the placing. SuperTeam works like this: you are assigned an ally from another country on the day of the competition, and both robots have to solve the course together. You do not choose who you work with, nothing was agreed in advance, and you have a few hours to understand the design of someone you share no language with and decide which part of yours gives way. It was the first time I worked against an interface I did not design, on a deadline that would not move. It is the same skill I use now reading a client ERP.',
   ],
 
   stack: [
     {
-      level: 'Daily, in production',
+      level: 'Every day, in production',
       items: [
         'TypeScript',
         'React',
@@ -191,10 +199,10 @@ const en: Profile = {
         'Docker',
       ],
       evidence:
-        'Client ERP: Nx with Module Federation, 14 remotes across two shells, against a .NET 8 clean-architecture API with around 22 modules.',
+        'A client ERP: Nx with Module Federation, fourteen remotes across two shells, against a .NET 8 clean-architecture API with around twenty-two modules.',
     },
     {
-      level: 'In production, less often',
+      level: 'In production, but less often',
       items: [
         'Go',
         'gRPC',
@@ -210,10 +218,10 @@ const en: Profile = {
         'GCP',
       ],
       evidence:
-        'Microservices in Go with gRPC and in Quarkus; a second monorepo on Turborepo; the ETL and dashboard work from the internship period.',
+        'Microservices in Go with gRPC and in Quarkus; a second monorepo on Turborepo; the ETL and dashboard work from my internship.',
     },
     {
-      level: 'In my own projects, with code you can read',
+      level: 'In my own projects, with the source open',
       items: [
         'TigerBeetle',
         'NestJS',
@@ -229,10 +237,10 @@ const en: Profile = {
         'Jest',
         'Vitest',
       ],
-      evidence: 'The three cases above. Each one links to its repository.',
+      evidence: 'The three cases on this site. Each one links to its repository.',
     },
     {
-      level: 'Certified training, not used in production',
+      level: 'Studied and certified, not in production yet',
       items: ['AWS Cloud Foundations', 'AWS Cloud Developing', 'Samsung Innovation Campus'],
       evidence: 'Credentials verifiable on Credly; 200 hours in the Samsung program.',
     },
@@ -244,18 +252,18 @@ const en: Profile = {
       role: 'Software Developer',
       period: 'Mar 2025 — Present',
       bullets: [
-        'Assigns tasks to a team of developers, reviews and approves pull requests, and oversees production deployments.',
-        'Takes part in client meetings for requirements gathering, technical alignment, code-level feasibility assessment, and timeline definition.',
-        'Led the refactor of a production Next.js application, migrating it to a Turborepo monorepo and contributing to optimizations that reduced cloud infrastructure cost.',
-        'Backend microservices in Go with gRPC, Java with Quarkus, and C# with .NET.',
+        'I hand out the team’s work, review and approve the pull requests, and oversee what goes to production.',
+        'I sit with clients to gather requirements, run technical alignment, say whether something is feasible at code level, and set the timelines.',
+        'I led the refactor of a production Next.js application: I migrated it to a Turborepo monorepo and contributed to optimizations that brought cloud infrastructure cost down.',
+        'Backend microservices: Go with gRPC, Java with Quarkus and C# with .NET.',
       ],
     },
     {
       org: 'EduPan S.A.',
-      role: 'Junior Web Developer (Intern)',
+      role: 'Junior Web Developer (intern)',
       period: 'Jan 2025 — Mar 2025',
       bullets: [
-        'ETL scripts in Python for data transformation and preparation.',
+        'ETL scripts in Python to transform and prepare data.',
         'Internal dashboards with Apache Superset.',
         'An internal API with FastAPI, plus service QA and technical documentation.',
       ],
@@ -263,14 +271,11 @@ const en: Profile = {
   ],
 
   clientNote:
-    'The professional work is private client code: it is described here by its technology and its scale, with no links, no snippets and no screenshots.',
-
-  aboutLead:
-    'By day: microfrontends and .NET APIs on a university ERP in production. Outside that: a bank with a double-entry ledger, a restaurant system that runs without the cloud, and a prediction model with its data leak documented.',
+    'All of that is private client code. I describe it by its technology and its scale, with no links, no snippets and no screenshots. What you can open are the three cases on this site, with their source.',
 
   aboutBody: [
-    'I study Management Information Systems Engineering at Universidad Tecnológica de Panamá, and before that completed a Technical Certificate in Web Development at Universidad Católica Santa María La Antigua.',
-    'I write case studies instead of project cards because a list of technologies says nothing about whether someone can decide. Every case on this site names the alternative I rejected and the concrete reason it lost, and declares what is not built before you find it yourself. The figures trace back to a file and a line.',
+    'I study Management Information Systems Engineering at Universidad Tecnológica de Panamá, and alongside it I took a Technical Certificate in Web Development at Universidad Católica Santa María La Antigua.',
+    'I write cases instead of project cards because a list of technologies says nothing about whether someone can decide. Every case names the alternative I rejected and the concrete reason it lost, and declares what is not built yet before you find it yourself. Every figure traces back to a file and a line.',
   ],
 };
 

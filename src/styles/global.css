@@ -1,49 +1,97 @@
 @import 'tailwindcss';
 
 /* ───────────────────────────────────────────────────────────────────────
-   HOJA DE PUNTUACIÓN — copia al carbón impresa en una sola tinta.
+   JUEGO DE PLANOS ESTRUCTURALES
 
-   La regla que gobierna la paleta: el RUBRO va impreso en cian de
-   formulario; lo que DE VERDAD PASÓ va rellenado en grafito; lo que NO
-   PUNTUÓ va marcado en rojo de juez. La separación de tintas es la tesis
-   del sitio hecha tinta, así que ningún elemento mezcla los tres papeles.
+   El argumento del sitio es que la regla que importa la aguanta el
+   sustrato y no un comentario. Un plano estructural es exactamente ese
+   argumento dibujado: el recorrido de la carga no es opinable, y donde
+   el detalle no cumple, el revisor lo encierra en rojo sobre el mismo
+   plano en el que dibujó lo que sí cumple.
 
-   Claro es el modo primario porque un formulario se lee bajo luz de
-   pabellón o de oficina a media tarde. Oscuro es la sesión de noche: los
-   torneos se alargan, y la misma hoja bajo poca luz manda el papel a
-   pizarra y deja la tinta cian encendida.
+   Tres movimientos firman el mundo, y ninguno es decorativo:
+
+   · POCHÉ. En un plano, el material que el corte atraviesa se rellena
+     sólido. Aquí eso es masa real en la página —bandas que ocupan
+     regiones enteras— y es lo que impide que el sitio vuelva a leerse
+     como una hoja en blanco.
+   · CAMPO DE ESFUERZO. Donde la carga aterriza, el material trabaja.
+     Es el único lugar donde la paleta se satura, y satura de verdad.
+   · LLAMADA DE DEFICIENCIA. El círculo rojo con guía sobre el detalle
+     que no cumple. Es cómo se declara una brecha sin inventar un
+     vocabulario que el lector tenga que aprender primero.
+
+   Regla dura heredada del build anterior, y la razón por la que ese
+   build falló: LA METÁFORA VIVE EN EL DIBUJO, NUNCA EN LAS PALABRAS.
+   Ninguna etiqueta de este sitio puede exigir que conozcas el mundo
+   para entenderla. «Renglones evaluados» fue exactamente ese error.
+
+   Claro es el modo primario: un plano se lee sobre la mesa, bajo luz de
+   oficina. Oscuro es la sesión de noche y no es un tema por defecto —
+   el poché se hunde por debajo del papel en vez de subir, porque el
+   material cortado siempre es más denso que la hoja que lo rodea.
    ─────────────────────────────────────────────────────────────────────── */
 
 :root {
   color-scheme: light;
 
-  /* Papel: copia al carbón, fría y con un dejo verde. Nunca crema. */
+  /* Papel de plano: frío, con un dejo verde. Nunca crema. */
   --stock: oklch(0.957 0.008 175);
   --stock-sunk: oklch(0.928 0.01 175);
   --stock-raised: oklch(0.982 0.005 175);
 
-  /* Tinta de formulario: lo impreso de fábrica.
-     `--ink-form-soft` estaba en L=0.655, que da 2,76:1 sobre el papel y
-     no llega ni al piso de 3:1 para elementos no textuales — y lleva
-     contenido real: periodos de empleo, fechas de estudios, los números
-     de renglón. A L=0.53 da 4,53:1 y pasa como texto. */
+  /* Capa de anotación: cotas, ejes, guías, lettering de placa.
+     `--ink-form-soft` lleva contenido real (periodos, fechas,
+     identificadores de lámina), así que se queda en 4,5:1 sobre el
+     papel y no baja de ahí. */
   --ink-form: oklch(0.505 0.085 218);
   --ink-form-soft: oklch(0.53 0.078 218);
   --ink-rule: oklch(0.845 0.032 218);
   --ink-rule-strong: oklch(0.735 0.05 218);
 
-  /* Grafito: lo rellenado a mano. El texto del sitio. */
+  /* Grafito: la línea dibujada y todo el texto de contenido. */
   --graphite: oklch(0.245 0.012 205);
   --graphite-soft: oklch(0.452 0.018 205);
 
-  /* Rojo de juez: deducciones y lo no logrado. Racionado. */
+  /* Rojo de revisión: la llamada de deficiencia. Racionado. */
   --judge: oklch(0.505 0.185 27);
   --judge-soft: oklch(0.62 0.15 27);
 
-  /* Sello de goma: sólo lo comprobable ahora mismo. */
+  /* Sello de revisión: sólo el estado comprobable ahora mismo. */
   --stamp: oklch(0.452 0.13 295);
 
+  /* POCHÉ. El material que el corte atraviesa. En claro es el grafito
+     sólido; en oscuro se hunde por debajo del papel, porque el material
+     cortado nunca puede leerse más ligero que la hoja. */
+  --mass: oklch(0.245 0.012 205);
+  --mass-ink: oklch(0.975 0.005 180);
+  --mass-ink-soft: oklch(0.975 0.005 180 / 0.72);
+  --mass-rule: oklch(0.975 0.005 180 / 0.26);
+  --mass-hatch: oklch(0.975 0.005 180 / 0.075);
+
   --focus: oklch(0.505 0.085 218);
+
+  /* Pesos de plumilla. Tres, como en una carpeta de planos real:
+     línea fina, línea de contorno, línea de corte. */
+  --w-hair: 1px;
+  --w-med: 1.5px;
+  --w-cut: 2.5px;
+
+  /* Rampa tipográfica: diez pasos, más `--fs-cota`, que existe sólo
+     para el valor de una cota y no forma parte de la escala de la
+     página. Los que crecen lo hacen con clamp, así que el par
+     móvil/escritorio no duplica el paso. */
+  --fs-plate: 0.6875rem;
+  --fs-micro: 0.75rem;
+  --fs-note: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
+  --fs-title: clamp(1.25rem, 1.1rem + 0.75vw, 1.75rem);
+  --fs-h2: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  --fs-h1: clamp(1.875rem, 1.35rem + 2.6vw, 3rem);
+  --fs-name: clamp(2.75rem, 1.1rem + 8.6vw, 7.5rem);
+  --fs-cota: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -66,6 +114,12 @@
     --judge-soft: oklch(0.58 0.15 28);
 
     --stamp: oklch(0.715 0.125 295);
+
+    --mass: oklch(0.128 0.012 212);
+    --mass-ink: oklch(0.955 0.008 200);
+    --mass-ink-soft: oklch(0.955 0.008 200 / 0.7);
+    --mass-rule: oklch(0.955 0.008 200 / 0.2);
+    --mass-hatch: oklch(0.955 0.008 200 / 0.055);
 
     --focus: oklch(0.78 0.09 210);
   }
@@ -91,6 +145,12 @@
 
   --stamp: oklch(0.715 0.125 295);
 
+  --mass: oklch(0.128 0.012 212);
+  --mass-ink: oklch(0.955 0.008 200);
+  --mass-ink-soft: oklch(0.955 0.008 200 / 0.7);
+  --mass-rule: oklch(0.955 0.008 200 / 0.2);
+  --mass-hatch: oklch(0.955 0.008 200 / 0.055);
+
   --focus: oklch(0.78 0.09 210);
 }
 
@@ -111,12 +171,16 @@
   --color-judge-soft: var(--judge-soft);
   --color-stamp: var(--stamp);
 
+  --color-mass: var(--mass);
+  --color-mass-ink: var(--mass-ink);
+  --color-mass-rule: var(--mass-rule);
+
   /* Astro inyecta --ff-* con las @font-face ya auto-hospedadas. */
   --font-form: var(--ff-form);
   --font-label: var(--ff-label);
   --font-code: var(--ff-code);
 
-  /* Un formulario no tiene esquinas redondeadas. */
+  /* Un plano no tiene esquinas redondeadas. */
   --radius-none: 0;
 }
 
@@ -124,7 +188,6 @@
 
 html {
   background: var(--stock);
-  /* Ancla de scroll para los enlaces a checkpoint. */
   scroll-padding-block-start: 5rem;
 }
 
@@ -135,11 +198,15 @@ body {
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Sin `overflow-x: hidden`. Recortar el desbordamiento no lo arregla:
+     lo esconde, y de paso convierte cualquier medición en un falso verde,
+     porque el scrollWidth que devuelve el navegador es el que produce el
+     propio recorte. Si algo se sale, se ve y se arregla en su origen. */
 }
 
-/* Las cifras de una hoja de puntuación se leen en columna: si no se
-   alinean, la hoja está mal impresa. */
-:where(table, .tnum, time, .figure, .score) {
+/* Toda cifra de un plano se lee en columna. Si no se alinean, el plano
+   está mal dibujado. */
+:where(table, .tnum, time, .num, .cota__val) {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }
@@ -154,7 +221,6 @@ body {
   outline-offset: 2px;
 }
 
-/* El foco del salto de contenido no debe quedar invisible. */
 .skip-link:not(:focus) {
   position: absolute;
   width: 1px;
@@ -164,53 +230,107 @@ body {
   white-space: nowrap;
 }
 
-/* ── Primitivas del formulario ────────────────────────────────────── */
+/* ── Primitivas del plano ─────────────────────────────────────────── */
 
 @layer components {
-  /* La etiqueta impresa de un campo. Es el NOMBRE de un campo dentro de
-     un par etiqueta/valor, nunca un rótulo decorativo encima de un
-     titular: el par siempre lleva su valor al lado o justo debajo. */
-  .field-label {
+  /* El ancho de lámina. Una sola definición: repetir
+     `mx-auto max-w-[84rem] px-4 sm:px-6` en cada sección es cómo un
+     contenedor termina midiendo distinto en dos páginas. */
+  .shell {
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .shell {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* PLACA. El lettering grabado de un plano: nombra una lámina, una
+     capa, un corte o un campo. Va siempre pegado a lo que nombra, y
+     nunca solo encima de un titular — un rótulo decorativo sobre un
+     titular es el error que hundió el build anterior. */
+  .plate {
     font-family: var(--font-label);
-    font-weight: 600;
-    font-size: 0.6875rem;
-    letter-spacing: 0.11em;
+    font-weight: 700;
+    font-size: var(--fs-plate);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-form);
     line-height: 1.2;
   }
 
-  .field-value {
-    color: var(--graphite);
+  .plate-judge {
+    color: var(--judge);
   }
 
-  /* La regla impresa. Una hoja se estructura con reglas, no con cajas. */
+  .plate-mass {
+    color: var(--mass-ink-soft);
+  }
+
+  /* Pesos de línea. La estructura la cargan las líneas, no las cajas. */
   .rule {
-    border-block-start: 1px solid var(--ink-rule);
+    border-block-start: var(--w-hair) solid var(--ink-rule);
   }
 
-  .rule-strong {
-    border-block-start: 1.5px solid var(--ink-rule-strong);
+  .rule-med {
+    border-block-start: var(--w-med) solid var(--ink-rule-strong);
   }
 
-  /* La doble regla sobre un total: la convención contable de «esto
-     cierra». Se usa una sola vez por página.
-
-     Antes intentaba la segunda línea con `box-shadow: 0 3px 0 -2px`, que
-     se dibuja FUERA de la caja de borde: en pantalla salía una regla
-     arriba y una astilla suelta pegada abajo, a unos 52px, o sea un
-     renglón enmarcado en vez de un renglón cerrado. `border-style:
-     double` dibuja las dos líneas nativamente, que es exactamente lo que
-     hace falta. */
-  .rule-double {
-    border-block-start: 3px double var(--ink-rule-strong);
+  /* Línea de corte: la más pesada del plano. Abre una sección. */
+  .rule-cut {
+    border-block-start: var(--w-cut) solid var(--graphite);
   }
 
-  /* Cifra de puntuación: la tipografía del formulario, no mono. */
-  .score {
+  /* POCHÉ. El material que el corte atraviesa, relleno sólido, con la
+     trama a 45° del hormigón seccionado. Es la masa de la página. */
+  .poche {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--mass);
+    color: var(--mass-ink);
+  }
+
+  .poche::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--mass-hatch) 0 1px,
+      transparent 1px 9px
+    );
+  }
+
+  /* CAMPO DE ESFUERZO. Donde la carga aterriza, el material trabaja.
+     El único lugar del sistema donde el color se satura de verdad, y
+     por eso está limitado a una aparición por página. */
+  .stress::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      58% 130% at 22% -10%,
+      oklch(0.505 0.185 27 / 0.92) 0%,
+      oklch(0.48 0.15 45 / 0.6) 26%,
+      oklch(0.452 0.13 295 / 0.36) 48%,
+      oklch(0.505 0.085 218 / 0.28) 68%,
+      transparent 88%
+    );
+  }
+
+  /* Cifra tabular. La tipografía del plano, nunca mono. */
+  .num {
     font-family: var(--font-form);
-    font-weight: 600;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
   }
 
@@ -219,59 +339,193 @@ body {
     font-family: var(--font-code);
     font-size: 0.9em;
     color: var(--graphite-soft);
+    letter-spacing: -0.01em;
   }
 
-  /* Marca del juez: lo que no puntuó. */
-  .judge-mark {
-    color: var(--judge);
-  }
-
-  /* Estado de campo impreso, no un sello de goma imitado.
-     Antes iba rotado -1.6deg para insinuar una impresión de tinta que la
-     página no dibuja: una caja plana inclinada es material imitado, y el
-     comentario anterior hablaba de un «borde doble» que la regla nunca
-     tuvo. Un formulario impreso en una sola tinta marca este estado con
-     un recuadro recto, y eso es lo que se dibuja. Nunca más de dos por
-     página. */
+  /* SELLO DE REVISIÓN. Sólo el estado comprobable ahora mismo.
+     Recuadro recto: un sello inclinado sería material imitado. */
   .stamp {
+    display: inline-block;
     font-family: var(--font-label);
     font-weight: 700;
-    font-size: 0.6875rem;
+    font-size: var(--fs-plate);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--stamp);
-    border: 1.5px solid var(--stamp);
-    padding: 0.25rem 0.5rem;
+    border: var(--w-med) solid var(--stamp);
+    padding: 0.22rem 0.5rem;
     box-decoration-break: clone;
   }
+
+  /* El mismo sello sin la tinta de «verificable»: un despliegue que no
+     puedes abrir no merece el color que promete que sí. */
+  .stamp-muted {
+    color: var(--graphite-soft);
+    border-color: var(--graphite-soft);
+  }
+
+  /* MARCO DE DETALLE. Un dibujo anexado se lee dentro de su marco. */
+  .detail-frame {
+    border: var(--w-hair) solid var(--ink-rule-strong);
+    background: var(--stock-raised);
+    padding: 0.45rem;
+  }
+
+  .detail-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* ── La cota ──────────────────────────────────────────────────────── */
+
+/* Una cifra suelta con un pie diminuto no dice nada — ése fue el fallo
+   del build anterior. Una cota, en cambio, SIEMPRE mide algo nombrado:
+   la línea marca la extensión, el valor la cuantifica y el texto dice
+   de qué. Los tres viajan juntos o no se dibuja. */
+.cota {
+  margin-block-start: 1.1rem;
+  max-width: 34rem;
+}
+
+/* La barra la compone Cota.astro con flexbox, para que los topes no se
+   deformen al estirarse. Aquí sólo vive la altura de la banda. */
+.cota__bar {
+  height: 22px;
+}
+
+.cota__val {
+  display: block;
+  font-family: var(--font-form);
+  font-weight: 700;
+  font-size: var(--fs-cota);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--graphite);
+  margin-block-start: 0.3rem;
+  text-wrap: balance;
+}
+
+.cota__what {
+  display: block;
+  margin-block-start: 0.3rem;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--graphite-soft);
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+/* ── Cuadro de rótulo ─────────────────────────────────────────────── */
+
+/* El bloque que cierra cualquier lámina: quién dibujó, qué lámina,
+   qué revisión. Es el pie de página del mundo. */
+.titleblock {
+  border: var(--w-med) solid var(--graphite);
+  background: var(--stock-raised);
+}
+
+.titleblock__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block-end: var(--w-hair) solid var(--ink-rule-strong);
+}
+
+.titleblock__row:last-child {
+  border-block-end: 0;
+}
+
+.titleblock__cell {
+  padding: 0.6rem 0.8rem;
+  border-inline-end: var(--w-hair) solid var(--ink-rule-strong);
+  min-width: 0;
+}
+
+.titleblock__cell:last-child {
+  border-inline-end: 0;
+}
+
+.titleblock__cell b {
+  display: block;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  margin-block-start: 0.15rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.titleblock__wide {
+  grid-column: 1 / -1;
+}
+
+/* ── Controles ────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--fs-note);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.72rem 1.15rem;
+  border: var(--w-med) solid var(--graphite);
+  background: var(--graphite);
+  color: var(--stock);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.btn:hover {
+  background: transparent;
+  color: var(--graphite);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--graphite);
+}
+
+.btn-ghost:hover {
+  background: var(--graphite);
+  color: var(--stock);
+}
+
+/* Un enlace de contenido lleva su subrayado en reposo: sin él, el
+   destino primario se lee como texto corriente. */
+.link {
+  color: var(--graphite);
+  text-decoration-line: underline;
+  text-decoration-color: var(--ink-form-soft);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  text-decoration-color: var(--ink-form);
+  text-decoration-thickness: 2px;
 }
 
 /* ── Cuerpo de texto largo ────────────────────────────────────────── */
 
-/* La medida de 65–75ch va sobre los ELEMENTOS DE TEXTO, no sobre el
-   contenedor. Puesta en el contenedor, clampaba también las figuras y los
-   diagramas a 68ch —una captura de interfaz a 620px es ilegible— porque un
-   hijo no puede ser más ancho que su padre.
-
-   `--measure` es una variable para que un bloque pueda estrecharla (las
-   celdas de una decisión usan 62ch) sin duplicar reglas. */
+/* La medida va sobre los ELEMENTOS DE TEXTO, no sobre el contenedor:
+   puesta en el contenedor clampaba también las figuras y los diagramas,
+   y una captura de interfaz a 620px es ilegible. */
 .prose-sheet {
   --measure: 68ch;
   line-height: 1.65;
+  font-size: var(--fs-base);
 }
 
 .prose-sheet :is(p, ul, ol, h2, h3, h4, dl) {
   max-width: var(--measure);
 }
 
-/* Las figuras, los diagramas y las tablas usan todo el ancho disponible:
-   son el material visual del sitio, no una nota al margen. */
 .prose-sheet :is(figure, .table-scroll, table) {
   max-width: none;
 }
 
-/* El epígrafe sí lleva medida —un poco más ancha que el cuerpo—, porque a
-   todo el ancho de una figura llegaba a 130 caracteres. */
 figcaption {
   max-width: 76ch;
 }
@@ -284,18 +538,18 @@ figcaption {
   /* Más espacio arriba de un encabezado que debajo. */
   margin-block-start: 2.25em;
   margin-block-end: 0.5em;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .prose-sheet h2 {
-  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.75rem);
+  font-size: var(--fs-title);
   font-weight: 600;
 }
 
 .prose-sheet h3 {
-  font-size: 1.0625rem;
+  font-size: var(--fs-base);
   font-weight: 600;
 }
 
@@ -318,7 +572,7 @@ figcaption {
   font-family: var(--font-code);
   font-size: 0.875em;
   background: var(--stock-sunk);
-  border: 1px solid var(--ink-rule);
+  border: var(--w-hair) solid var(--ink-rule);
   padding: 0.05em 0.3em;
 }
 
@@ -342,25 +596,24 @@ figcaption {
 
 .prose-sheet ul > li {
   position: relative;
-  padding-inline-start: 1.1rem;
+  padding-inline-start: 1.15rem;
 }
 
-/* La viñeta es una marca de casilla, no un punto. */
+/* La viñeta es una marca de eje de plano, no un punto. */
 .prose-sheet ul > li::before {
   content: '';
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: 0.58em;
-  width: 0.45rem;
-  height: 0.45rem;
-  border: 1px solid var(--ink-form-soft);
+  inset-block-start: 0.62em;
+  width: 0.55rem;
+  height: 0;
+  border-block-start: var(--w-med) solid var(--ink-form-soft);
 }
 
 /* ── Tablas ───────────────────────────────────────────────────────── */
 
-/* Una tabla es el elemento más nativo de este mundo, así que se compone
-   como un renglón de la hoja: reglas horizontales, cero bordes
-   verticales, cifras alineadas por columna. */
+/* Una tabla de plano: reglas horizontales, cero bordes verticales,
+   cifras alineadas por columna. */
 .prose-sheet .table-scroll {
   overflow-x: auto;
   margin-block-start: 1.25em;
@@ -369,38 +622,34 @@ figcaption {
 .prose-sheet table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .prose-sheet thead th {
   font-family: var(--font-label);
-  font-weight: 600;
-  font-size: 0.6875rem;
-  letter-spacing: 0.11em;
+  font-weight: 700;
+  font-size: var(--fs-plate);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-form);
   text-align: start;
   white-space: nowrap;
   padding: 0 0.9rem 0.35rem 0;
-  border-block-end: 1.5px solid var(--ink-rule-strong);
+  border-block-end: var(--w-med) solid var(--ink-rule-strong);
 }
 
-/* Las celdas de cuerpo NO llevan nowrap: si una tabla futura trae texto
-   largo, preferimos que envuelva antes que desbordar el ancho del body.
-   El nowrap se queda sólo en los encabezados y en las columnas numéricas,
-   que son cortas por definición. */
+/* Las celdas de cuerpo NO llevan nowrap: preferimos que el texto largo
+   envuelva antes que desbordar el ancho del body. */
 .prose-sheet tbody td {
   padding: 0.4rem 0.9rem 0.4rem 0;
-  border-block-end: 1px solid var(--ink-rule);
+  border-block-end: var(--w-hair) solid var(--ink-rule);
 }
 
 .prose-sheet tbody td:first-child {
   color: var(--graphite);
 }
 
-/* Las columnas numéricas se alinean a la derecha para que las cifras
-   formen columna: es lo que hace comparable una tabla de métricas. */
 .prose-sheet :is(th, td):not(:first-child) {
   text-align: end;
   padding-inline-end: 0;
@@ -432,12 +681,12 @@ figcaption {
 
 pre.astro-code {
   background: var(--stock-sunk);
-  border: 1px solid var(--ink-rule);
+  border: var(--w-hair) solid var(--ink-rule);
   padding: 0.9rem 1rem;
   /* El bloque hace scroll dentro de su contenedor; el body nunca
      scrollea en horizontal. */
   overflow-x: auto;
-  font-size: 0.8125rem;
+  font-size: var(--fs-note);
   line-height: 1.6;
   tab-size: 2;
 }
@@ -448,28 +697,37 @@ pre.astro-code code {
 
 /* ── Movimiento ───────────────────────────────────────────────────── */
 
-/* Un solo momento orquestado, y son exactamente dos bloques: primero se
-   asienta el bloque de identificación —los campos rellenados— y después,
-   con retardo, la descripción de la tarea. Es lo que el DOM puede
-   producir de verdad.
+/* Un solo momento orquestado, y es el movimiento nativo de este mundo:
+   EL MATERIAL ACUSA LA CARGA. El poché se asienta, y el campo de
+   esfuerzo florece un instante después, donde la carga entra. Nada más
+   se mueve en todo el sitio: no hay efectos de hover dispersos ni una
+   entrada idéntica repetida en cada sección.
 
-   Un comentario anterior prometía que la columna de puntuación se
-   asentaba después de los valores: imposible, porque la columna es
-   descendiente del mismo <dl> que se anima. Se corrige aquí en vez de
-   dejar una promesa que el render no cumple.
-
-   También iba envuelto en `@supports (animation-timeline: view())` y las
-   keyframes nunca usan `animation-timeline`: la condición era falsa y
-   dejaba sin movimiento a todo navegador sin animaciones ligadas al
-   scroll. El contenido parte visible, así que sin JS y con
-   reduced-motion la página se ve igual de completa. */
+   El contenido parte visible. Sin JavaScript, con reduced-motion, o si
+   la animación nunca corre, la página se ve exactamente igual de
+   completa — la animación sólo puede quitar cosas que ya están. */
 @media (prefers-reduced-motion: no-preference) {
+  .stress::before {
+    animation: stress-bloom 900ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+  }
+
   .settle {
     animation: settle 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .settle-late {
-    animation: settle 620ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+    animation: settle 620ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+  }
+}
+
+@keyframes stress-bloom {
+  from {
+    opacity: 0.25;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -484,9 +742,18 @@ pre.astro-code code {
   }
 }
 
+/* ── Impresión ────────────────────────────────────────────────────── */
+
 @media print {
   :root {
     --stock: white;
+    --mass: white;
+    --mass-ink: black;
+    --mass-rule: #999;
+  }
+  .stress::before,
+  .poche::after {
+    display: none;
   }
   .no-print {
     display: none;

@@ -2,25 +2,31 @@
 lang: en
 translationKey: loklflow
 order: 2
+name: loklflow
+summary: 'A system for running a whole restaurant: order taking, kitchen display, floor plan, inventory, cash close-out and per-role permissions.'
+cover: ../../../assets/case-studies/loklflow/kds-cocina.webp
+coverAlt: 'loklflow kitchen display: three columns — pending with three orders, preparing with two, ready with one — where each card carries the order number, the table and the elapsed time, grey at two minutes and red at twenty-four.'
 title: The server lives inside the restaurant
 thesis: A point of sale whose server is on the premises, and a server it is safe to talk to twice.
 role: Design, backend, frontend, database and infrastructure
 timeframe: May — August 2026
-status: Not deployed, deliberately
+status: 'Deployed and running, no demo credentials published'
+stamp: restricted
+demoUrl: https://loklflow.juank.tech
 repoUrl: https://github.com/JuanKsPty/loklflow
 facts:
-  - 27,783 lines of TypeScript
+  - 27,931 lines of TypeScript
   - 26 tables
-  - 92 API operations
+  - 94 API operations
   - 42 screens
   - 79 integration tests against a real PostgreSQL
-  - not deployed, on purpose
+  - 'deployed at loklflow.juank.tech, closed behind login'
 keyFigure:
-  value: 5 → 1
-  label: replays of the same uuid, one single row
+  value: 5 replays → 1 row
+  label: the same uuid sent five times leaves one single row. Tested against a real PostgreSQL, with the migrations running from scratch.
 limits:
   - 'The offline runtime does not exist: no local database, no Service Worker, no sync queue.'
-  - 'Redis is declared in the compose file and not one line of code connects to it.'
+  - 'Redis is a production dependency and a service in the compose file, without a single import in the code.'
   - 'It is single-establishment: there is no tenant_id in any of the 26 tables.'
   - 'There are no background jobs and no end-to-end tests.'
 stack:
@@ -35,22 +41,22 @@ stack:
   - layer: Infrastructure
     items: [Docker, 'GitHub Actions']
 sheet:
-  - value: '27,783'
+  - value: '27,931'
     label: Lines of TypeScript
-    note: 419 tracked files, tests included
+    note: 420 tracked files, tests included
   - value: '26'
     label: Tables created by migration
     note: the data model documents 31
-  - value: '92'
+  - value: '94'
     label: Documented API operations
-    note: 19 controllers
+    note: 19 controllers, health and ready included
   - value: '42'
     label: Screens
     note: all Server Components
   - value: '79'
     label: Integration tests
     note: against a real PostgreSQL, migrated from zero
-  - value: '31'
+  - value: '30'
     label: Permissions
     note: 5 roles, deny by default
   - value: '3'
@@ -66,9 +72,9 @@ import kds from '../../../assets/case-studies/loklflow/kds-cocina.webp';
 
 In a restaurant in Panama City the internet goes down. Not always and not for long, but it goes down at 8:40 on a Friday with fourteen tables occupied. A cloud-hosted point of sale stops taking payment at that moment; one hosted on the premises does not.
 
-So this system's server runs inside the establishment, on a UPS, and the clients — till, waiters, kitchen — talk to it over the internal WiFi. The cloud is left with the two things that genuinely need it: the owner's remote dashboard and the backup. That topology decision explains almost every other one, including why this project is not deployed to any public server.
+So this system's server runs inside the establishment, on a UPS, and the clients — till, waiters, kitchen — talk to it over the internal WiFi. The cloud is left with the two things that genuinely need it: the owner's remote dashboard and the backup. That topology decision explains almost every other one, including why the instance I run at loklflow.juank.tech is an exception to it and not the way the system is meant to be installed.
 
-<Decision n={1} title="The server lives inside the restaurant" locale="en" cost="No public server to deploy to, so there is no demo">
+<Decision n={1} title="The server goes on the premises, not in the cloud" locale="en" cost="A real install means a machine in a kitchen; the remote instance is the exception">
 <Fragment slot="situation">
 
 Taking an order and charging for it are the two operations that cannot depend on the internet provider having a good day.
@@ -86,7 +92,7 @@ A cloud API with the venue's network as a thin client, which is the default arch
 </Fragment>
 <Fragment slot="consequence">
 
-The internet stops being a dependency for operating. The cost is large and worth stating: there is no public server to deploy to, so there is no live demo, and a real deployment means putting a machine in a kitchen. That is why this project is not deployed — it is not an outstanding task, it is the consequence of the decision.
+The internet stops being a dependency for operating. The cost is large and worth stating: a real deployment means putting a machine in a kitchen, so what I keep running at loklflow.juank.tech is a remote instance, an exception made to show the system. And that exception is precisely the failure mode this case describes — the 42 screens are Server Components with no offline runtime, so the moment its link drops it stops rendering.
 
 </Fragment>
 </Decision>
@@ -109,7 +115,7 @@ A Postgres sequence queried with `nextval`. Numbering is atomic and there is no 
 </Fragment>
 <Fragment slot="rejected">
 
-A `SELECT … FOR UPDATE` over the last order, which serialises correctly and turns every order creation into a wait behind the previous one — precisely at peak hour, which is when the problem shows up. And a retry with random backoff over the `MAX`, which lowers the probability without removing it.
+A `SELECT … FOR UPDATE` over the last order, which serialises correctly and would turn every order creation into a wait behind the previous one — precisely at peak hour, which is when the problem shows up. I did not measure it: I rejected it for what I expect it to do, not for a number. And a retry with random backoff over the `MAX`, which lowers the probability without removing it.
 
 </Fragment>
 <Fragment slot="consequence">
@@ -158,7 +164,7 @@ Hoy un pago *completo* repetido se rechaza de rebote —la cuenta ya está cerra
 
 </Evidence>
 
-A repeated *full* payment bounces off the closed tab, but a repeated *partial* payment goes straight through and adds up: two clicks leave 60 charged against a tab of 100. And with a retry queue, it becomes systematic.
+A repeated *full* payment bounces off the closed tab, but a repeated *partial* payment goes straight through and adds up: two clicks leave 60 charged against a tab of 100. That last line is the one that matters for the section further down: with an automatic retry queue, the double charge stops being an accident and becomes the normal behaviour.
 
 </Fragment>
 <Fragment slot="choice">
@@ -216,7 +222,7 @@ The race stopped existing, and because the violation is translated it never surf
 
 ## Sessions for a dining room, not for an office
 
-Access control is deny-by-default: `JwtAuthGuard` and `PermissionsGuard` are registered as global guards, so every endpoint needs an explicit `@RequirePermissions('module:action')` or a `@Public()`. That is 31 permissions across 5 roles, with per-role discount ceilings of 100, 50, 10, 0 and 0 %.
+Access control is deny-by-default: `JwtAuthGuard` and `PermissionsGuard` are registered as global guards, so every endpoint needs an explicit `@RequirePermissions('module:action')` or a `@Public()`. That is 30 permissions across 5 roles, with per-role discount ceilings of 100, 50, 10, 0 and 0%.
 
 There are two ways in, because a dining room is not an office: email and password for administration, and a four-digit PIN for floor staff, who are not going to type a long password into a tablet every time. The lifetimes differ on purpose — 15 minutes of access and 7 days of refresh for email, 4 hours and 12 hours for the PIN. And refresh propagates the original login method: pinning it to `'email'` downgraded a PIN session to 15 minutes **and falsified the audit log**, which was the more serious of the two problems. Every refresh issues a unique identifier, because two logins in the same second produced a byte-identical token against a unique column.
 
@@ -228,7 +234,7 @@ A system that survives losing the network has two halves. The first is that the 
 
 **The second half is not there.** There is no Service Worker, no client-side database, no IndexedDB, no sync queue, no conflict resolution. All 42 screens are Server Components fetching without cache, so **today the application does not render without a server**. The only thing that exists on the client side is the distinction between "there is no network" and "the server answered badly", which are two different notices because they are two different problems for whoever is taking payment at that moment.
 
-I say it in this order because the order **is** the decision. A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in three words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a demo that works without WiFi and overcharges.
+I say it in this order because the order **is** the decision. A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a demo that works without WiFi and overcharges.
 
 What is missing is frontend work against a server contract that is already fixed and tested. What is done is the contract.
 
@@ -241,26 +247,26 @@ What is missing is frontend work against a server contract that is already fixed
 <Figure
   src={kds}
   alt="loklflow's kitchen display in three columns: pending with three orders, preparing with two, and ready with one. Each card shows the order number, the table, the elapsed time, and the order lines with their notes. The elapsed time is grey at 2, 4 and 7 minutes, amber at 11 and 18, and red at 24. Each column offers the action that belongs to it: start, mark ready, or mark delivered."
-  caption="The timer colours itself: grey, amber at ten minutes, red at twenty. These orders were created through the real API and advanced through its endpoints, not with SQL."
+  caption="The timer colours itself: grey, amber at ten minutes, red at twenty. Each column only offers the transition that belongs to it, and the server rejects the rest: from pending an order goes to preparing or to cancelled, and nowhere else."
 />
 
 ## How you would check
 
 The concurrency claims are the ones worth running, because they are the only ones you cannot verify by reading. `pnpm --filter=api test:int` boots the real application against a real PostgreSQL and applies the migrations from zero on every run — which also verifies that the schema builds by itself. Inside there is a test that fires eight simultaneous order creations and asserts the numbers are distinct, another that fires five replays of the same uuid and asserts `count(*) = 1`, and another that fires three simultaneous shift openings and asserts exactly one stays open.
 
-The rest is readable: the global guards are in the root module, the 31 permissions in a seed file, and the partial index in its migration.
+The rest is readable: the global guards are in the root module, the 30 permissions in a seed file, and the partial index in its migration.
 
 <Honest title="The offline runtime does not exist">
 
-It is set out above, and it is the project's largest gap: there is a server contract and no client that takes advantage of it. Building it means a Service Worker, a database in the browser, a queue ordered by timestamp, and converting the operational screens from Server Components into something that can render from local data. It is phase 4 of the roadmap and it sits at 15 %.
+It is set out above, and it is the project's largest gap: there is a server contract and no client that takes advantage of it. Building it means a Service Worker, a database in the browser, a queue ordered by timestamp, and converting the operational screens from Server Components into something that can render from local data. It is phase 4 of the roadmap, and the repository's `README.md` puts that phase at 15%: server idempotency done, the rest of it pending.
 
-What would change the order I do it in is a real pilot in a venue: with someone actually taking payment, the value of the screen rendering without a server rises far above anything else outstanding.
+What would change the order I do it in is a real pilot in a venue: with someone actually taking payment, the value of the screen rendering without a server rises far above anything else outstanding. The instance running today makes the point in reverse — it renders only while its link holds, which is the one thing an installation on the premises is not supposed to depend on.
 
 </Honest>
 
 <Honest title="Redis is declared and unused">
 
-It is a dependency in `package.json` and a service in `docker-compose.yml`, and **there is not one line of code that connects to it**. It is reserved for the Socket.io adapter once there is more than one API process, and today there is one.
+It is `ioredis`, in the API's production dependencies, and a service in `docker-compose.yml`, and **there is not one line of code that imports it**. It is reserved for the Socket.io adapter once there is more than one API process, and today there is one.
 
 I say so because a compose file with Redis in it implies an architecture that does not exist yet, and I would rather say it myself than have someone notice it reading the repository.
 
@@ -268,7 +274,7 @@ I say so because a compose file with Redis in it implies an architecture that do
 
 <Honest title="It is single-establishment">
 
-There is no `tenant_id` in any table, and the business configuration is a single-row table. One deployment is one venue, which fits the topology: if the server is inside the restaurant, there are not two restaurants on that server.
+There is no `tenant_id` in any table, and the business configuration is a single-row table. The instance running today serves one venue, which fits the topology: if the server is inside the restaurant, there are not two restaurants on that server.
 
 Adding multi-tenancy later touches all 26 tables and touches every query. It is a decision I have not made, not one I have made in favour of.
 

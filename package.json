@@ -12,7 +12,8 @@
     "astro": "astro",
     "check": "astro check",
     "verify": "node scripts/verify.mjs",
-    "cv:build": "./cv/build.sh"
+    "cv:build": "./cv/build.sh",
+    "og:build": "node scripts/og.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",

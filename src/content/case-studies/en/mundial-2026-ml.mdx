@@ -2,27 +2,31 @@
 lang: en
 translationKey: mundial-2026-ml
 order: 3
+name: mundial-2026-ml
+summary: 'A World Cup 2026 predictor: it estimates how each match ends and simulates the whole tournament five thousand times to give each team its chance of winning.'
+cover: ../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp
+coverAlt: "The predictor's interface. Two team selectors showing Argentina and France, and below them the calibrated probabilities as bars: Argentina win 47.1%, draw 22.7%, France win 30.2%. Underneath, the Poisson score matrix with the Dixon-Coles correction as a seven-by-seven heatmap, with the predicted score's cell outlined."
 title: How much accuracy survives an honest cut by date
-thesis: 59.96% over 7,797 matches the model never saw, and one of my fourteen features leaks.
+thesis: 59.96% over 7,797 matches the model never saw, and five of my fourteen features leak.
 role: Data, features, modelling, backtesting and simulation
 timeframe: July 2026
 status: Course project, scope my own
 repoUrl: https://github.com/JuanKsPty/mundial-2026-ml
 facts:
-  - 49,509 historical matches
+  - 49,509 rows, 49,506 with a score
   - 25,444 modelled rows
   - 7,797 test matches
-  - 59.96% accuracy
+  - 59.96% accuracy, an optimistic ceiling
   - 0.172 RPS
-  - one leak I documented myself
+  - five leaks I documented myself
 keyFigure:
-  value: 59.96%
-  label: accuracy over matches never seen in training
+  value: 59.96% accuracy
+  label: over 7,797 matches the model never saw in training. Log-loss 0.879 · RPS 0.172. Measured with five leaking features inside, so read it as a ceiling.
 limits:
-  - 'One of the fourteen features leaks: fifa_diff applies a 2026 snapshot to every row back to 2000.'
+  - 'Three of the fourteen features carry a FIFA snapshot dated 2026-06-11 into every row back to 2000.'
+  - 'Two more leak the future: the penalty win rates are aggregated over all of shootouts.csv before the split.'
   - 'Calibration improved none of the three metrics, and I left it in.'
-  - 'Zero tests and zero continuous integration.'
-  - 'The bracket draw in full mode is random and penalties come from the historical rate.'
+  - 'Zero tests, zero continuous integration, and a random bracket draw in full-tournament mode.'
 stack:
   - layer: Data
     items: [pandas, numpy, SQLite]
@@ -38,9 +42,9 @@ sheet:
   - value: '3,806'
     label: Lines of Python
     note: 30 tracked files
-  - value: '49,509'
-    label: Historical matches
-    note: from 1872
+  - value: '49,506'
+    label: Matches with a score
+    note: from 1872; the file has 49,509 rows and 3 are 2026 World Cup fixtures with no result yet
   - value: '25,444'
     label: Modelled rows
     note: from 2000
@@ -49,16 +53,16 @@ sheet:
     note: 2018–2025, none seen in training
   - value: '14'
     label: Features
-    note: thirteen read only the past
+    note: nine read only the past
   - value: '0.879'
     label: Log-loss
-    note: Brier 0.517
+    note: multiclass Brier 0.517, on a scale that tops out at 2, not at 1
   - value: '0.172'
     label: RPS
     note: the metric that respects the ordering of W/D/L
   - value: '12.99%'
     label: Exact score
-    note: goals MAE 0.95
+    note: goals MAE 0.95, the mean of two MAEs (home and away), not the error per match
 ---
 
 import prediccion from '../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp';
@@ -66,7 +70,7 @@ import prediccion from '../../../assets/case-studies/mundial-2026-ml/prediccion-
 
 This started as coursework for the Programming subject at UTP and grew for a concrete reason: almost everything published on football prediction reports its accuracy over a random split, and a random split on time-ordered data lets the model learn from the future. I wanted to know how much of that accuracy survives an honest cut by date.
 
-The answer, over 7,797 matches between 2018 and 2025 that the model never saw in training: **59.96%**. And a second answer I was not looking for: one of my fourteen features does leak, and I found it auditing my own code after writing the README that claimed otherwise. It is documented below, along with what fixing it would cost.
+The answer, over 7,797 matches between 2018 and 2025 that the model never saw in training: **59.96%**. And a second answer I was not looking for: **five** of my fourteen features leak, in two different ways, and I found them auditing my own code after writing the README that claimed otherwise. Both ways are documented below, along with what fixing them would cost.
 
 <Decision n={1} title="Elo updates after the row is emitted, not before" locale="en" cost="A sequential loop instead of a vectorised operation">
 <Fragment slot="situation">
@@ -86,7 +90,7 @@ Computing Elo over the whole table and joining it back by team, which is what mo
 </Fragment>
 <Fragment slot="consequence">
 
-Thirteen of the fourteen features read only the past, and the build is a sequential loop instead of a vectorised operation — slower and longer, in exchange for the final number meaning something. The fourteenth is the exception, and it is declared below.
+Nine of the fourteen features read only the past, and the build is a sequential loop instead of a vectorised operation — longer, and slower than a vectorised build would be, though I never timed the two — in exchange for the final number meaning something. The other five are the exception, and they are declared below.
 
 </Fragment>
 </Decision>
@@ -109,7 +113,7 @@ A `train_test_split` with random shuffling, which is scikit-learn's default line
 </Fragment>
 <Fragment slot="consequence">
 
-The ongoing tournament cannot leak into the model that predicts it, not even when the pipeline is re-run mid-tournament — and it was re-run. The cost is that there is less training data than a random split would give, and that the published metric is lower than it would be with the easy split.
+No row of the ongoing tournament can leak into the model that predicts it, not even when the pipeline is re-run mid-tournament — and it was re-run. The wall holds for rows and only for rows: the tournament reaches the model through another door, the penalty rates, and I declare that hole below. The cost is that there is less training data than a random split would give, and that the published metric is lower than it would be with the easy split.
 
 </Fragment>
 </Decision>
@@ -167,8 +171,8 @@ There are no advanced per-team statistics, so Elo and the ranking carry all the 
 
 <Diagram
   id="Fig. 1"
-  caption="Thirteen features read only the past. The fourteenth does not: fifa_latest is a single file dated 2026-06-11, and the code queries it for every row of history."
-  alt="Diagram of the feature build over an axis of rows ordered by date. On the left, a hatched region marks the Elo warm-started on everything before 2000. Above the axis, each row reads the state as it stood at the previous row; below the axis, the write of the new state leaves each row and enters the next one, offset to the right, so the offset shows that the row is emitted before the state is updated, with k equal to 32 for competitive matches and 16 for friendlies. A dashed line marks the training cut at 2026-06-10. Bottom right, in red, a box labelled fifa_latest dated 2026-06-11 throws a single arrow that travels the whole axis backwards to the first row: that is the leak, one snapshot applied to every row."
+  caption="Nine features read only the past; five do not. Drawn here is the first of the five: fifa_latest is a single file dated 2026-06-11, and the code queries it for every row of history. Its two interaction terms leak with it, and the two penalty rates leak by a different route that this diagram does not show."
+  alt="Diagram of the feature build over an axis of rows ordered by date. On the left, a hatched region marks the Elo warm-started on everything before 2000. Above the axis, each row reads the state as it stood at the previous row; below the axis, the write of the new state leaves each row and enters the next one, offset to the right, so the offset shows that the row is emitted before the state is updated, with k equal to 32 for competitive matches and 16 for friendlies. A dashed line marks the training cut at 2026-06-10. Bottom right, in red, a box labelled fifa_latest dated 2026-06-11 throws a single arrow that travels the whole axis backwards to the first row: that is one of the five leaks, a snapshot applied to every row. The other four are not drawn."
 >
   <WalkForward locale="en" />
 </Diagram>
@@ -181,15 +185,15 @@ There are no advanced per-team statistics, so Elo and the ranking carry all the 
 
 ## How you would check
 
-The numbers above do not need taking on trust: they are in two CSVs in the repository. `outputs/backtest_results.csv` has one row per year plus a `weighted_mean` row with the weighted average over the 7,797 matches. `outputs/calibration_report.csv` holds the table discussed below. Both regenerate with `python -m scripts.build_all`, which takes a few minutes.
+The numbers above do not need taking on trust: they are in two CSVs in the repository. `outputs/backtest_results.csv` has one row per year plus a `weighted_mean` row with the weighted average over the 7,797 matches. `outputs/calibration_report.csv` holds the table discussed below. Both regenerate with `python -m scripts.build_all`, which I expect to take a few minutes — I have not timed it. What the two files will not tell you is that they were written ten days apart, by different builds; that is the last section on this page.
 
-That Elo updates after the row is emitted is verifiable by reading the feature-building loop: the row is appended to the list before `elo_state` is touched at all. And the leak is verifiable by reading too, which is exactly how I found it.
+That Elo updates after the row is emitted is verifiable by reading the feature-building loop: the row is appended to the list before `elo_state` is touched at all. And all five leaks are verifiable by reading too, which is exactly how I found them.
 
-<Honest title="The leak I found in my own code">
+<Honest title="The five leaks I found in my own code">
 
-This repository's README said the features are built "with no data leakage". That is true for thirteen of the fourteen and false for one. I discovered it auditing the file after writing it.
+This repository's README said the features are built "with no data leakage". That is true for nine of the fourteen and false for five, and the five are not five copies of one mistake: they are two mistakes of different shapes. I discovered them auditing the file after writing it.
 
-`fifa_diff` is the difference in FIFA ranking points between the two teams. The code loads **a single ranking file, dated 2026-06-11**, and queries it for every row of history:
+**The first shape is a snapshot.** `fifa_diff` is the difference in FIFA ranking points between the two teams. The code loads **a single ranking file, dated 2026-06-11**, and queries it for every row of history:
 
 ```python
 home_fifa = fifa_latest.get(home, home_elo)
@@ -198,9 +202,15 @@ away_fifa = fifa_latest.get(away, away_elo)
 
 For a match in 2004 that means the feature carries information from twenty-two years later. It is the hard kind of leak to see: it does not come from the row's own outcome — the `elo_diff` sitting beside it is correctly built, written after the row is emitted — it comes from a table that looked static and is not.
 
-Two things I am not going to claim. **I am not going to claim the effect is small**, because I have not measured it. And I am not going to claim the 59.96% above is free of it, because it is not: **that number is measured with the leak inside**. It is the number I have, not the one I would like to have.
+And it does not travel alone. Further down the same record, `match_features.py:163-164` writes `fifa_diff_x_home_form` and `fifa_diff_x_away_form`, which are that same contaminated difference multiplied by each team's recent form. The snapshot enters the model three times, not once, and I did not notice the other two until I counted.
 
-What I can say is what fixing it would cost and how the size of the damage would be known. It needs the historical FIFA ranking series by publication date, joined to each match on its date with a `merge_asof`, and the expanding-window backtest re-run. If the weighted accuracy drops a little, `fifa_diff` was nearly redundant with `elo_diff` and the model never depended on it. If it drops a lot, the published number was optimistic and has to be republished. Both answers are useful. I have neither yet.
+**The second shape is an aggregate computed before the split**, and I had not declared it anywhere until now. `home_penalty_win_rate` and `away_penalty_win_rate` are each team's historical shootout win rate. They are built at `match_features.py:97-106` and read at `:161-162`, and the build happens **once, over the whole of `shootouts.csv`, before the walk-forward loop starts**. So a match played in 2001 is handed a rate computed from shootouts as recent as 2026-07-07. Of the 682 shootouts in that file, 168 — 24.6% — are dated 2018 or later, which is to say at or beyond the start of the test window: 150 land inside 2018–2025 and 18 are from 2026, past the end of it. Every test row carries a feature that already knows how the test window went.
+
+That second shape is also the hole in the hard wall from decision 2. The wall is real, but it filters *rows*: `_load_features` drops everything dated after 10 June 2026 when the model loads the table. The penalty rates were already baked into the table before that filter ran, and the aggregate includes the four 2026 World Cup shootouts played after the cut — Germany–Paraguay and Netherlands–Morocco on 29 June, Australia–Egypt on 3 July, Switzerland–Colombia on 7 July. The tournament the model predicts does reach the model. I built the wall and then walked a feature around it.
+
+Two things I am not going to claim. **I am not going to claim the effect is small**, because I have not measured it. And I am not going to claim the 59.96% above is free of it, because it is not: **that number, and the 0.879, the 0.517 and the 0.172 printed beside it, are all measured with the five leaks inside**. They are an optimistic ceiling, not an estimate of how this model would do on matches it had genuinely never met. They are the numbers I have, not the ones I would like to have.
+
+What I can say is what fixing them would cost and how the size of the damage would be known. The snapshot needs the historical FIFA ranking series by publication date, joined to each match on its date with a `merge_asof`. The penalty rates need to move inside the walk-forward loop and accumulate the way Elo already does, strictly from shootouts that had happened by the date of the row. Then the expanding-window backtest gets re-run. If the weighted accuracy drops a little, the five were nearly redundant with `elo_diff` and the model never depended on them. If it drops a lot, the published number was optimistic by a margin I would then be able to state, and it has to be republished. Both answers are useful. I have neither yet.
 
 </Honest>
 
@@ -230,18 +240,26 @@ The way to answer it is to decompose Brier into reliability and resolution, or t
 
 <Honest title="Zero tests and zero continuous integration">
 
-There is not a single `test_`, no `pytest.ini`, no workflow. On a project whose central argument is "my evaluation methodology is honest", the absence of tests is the fairest criticism you can make: the walk-forward feature build is exactly the kind of code a test should pin, because an innocent change in the order of two lines reintroduces the leak without anything complaining.
+There is not a single `test_`, no `pytest.ini`, no workflow. On a project whose central argument is "my evaluation methodology is honest", the absence of tests is the fairest criticism you can make: the walk-forward feature build is exactly the kind of code a test should pin, because an innocent change in the order of two lines reintroduces leakage without anything complaining. The five leaks above are the proof: nothing in this repository was ever going to catch them except me reading the file.
 
 </Honest>
 
 <Honest title="The draw and the penalties">
 
-In the mode that simulates the full tournament, the bracket draw is random rather than following the real group-and-confederation pairing rules. And penalty shootouts are resolved with each team's historical rate, not with a model. Both widen the uncertainty on the champion probabilities beyond what the number of simulations suggests.
+In the mode that simulates the full tournament, the bracket draw is random rather than following the real group-and-confederation pairing rules. And penalty shootouts are resolved with each team's historical rate, not with a model — the same rate that leaks into the features above. Both widen the uncertainty on the champion probabilities beyond what the number of simulations suggests.
+
+</Honest>
+
+<Honest title="The artefacts in the repository were not built by the same run">
+
+`outputs/backtest_results.csv` and `outputs/build_metadata.json` are dated 5 July; the metadata stamps itself `2026-07-06T02:59:55Z`. `data/processed/match_features.csv`, the two `.pkl` model files under `models/` and `outputs/calibration_report.csv` are dated 15 July. Ten days apart, and the consequence is not cosmetic: **the metrics published on this page do not describe the models currently in the repository**. The 59.96%, the 0.879, the 0.517 and the 0.172 come out of the 5 July backtest. The models you would load today are the 15 July ones, fitted on a feature table that was rebuilt after that backtest had already been written.
+
+How far apart the two builds are, I do not know, because I have not re-run the backtest against the current models — and re-running it is one command, `python -m scripts.build_all`, which is what makes this the least defensible gap on the page. Until I do, read the numbers here as what a previous build reported, not as a measurement of the files you can download.
 
 </Honest>
 
 ## What I took from it
 
-What I take from this is not the 59.96%, it is having learned to distrust my own methodological claims. I built the whole pipeline around the idea that an honest temporal split is the only one that produces a comparable number, wrote that in the README, and then found that one of my fourteen features violated it. The lesson is that "no leakage" is not a property you declare, it is a property you audit feature by feature — and that the hard leak does not come from the target, it comes from an auxiliary table that looked static.
+What I take from this is not the 59.96%, it is having learned to distrust my own methodological claims. I built the whole pipeline around the idea that an honest temporal split is the only one that produces a comparable number, wrote that in the README, and then found that five of my fourteen features violated it, in two ways I had to find separately. The lesson is that "no leakage" is not a property you declare, it is a property you audit feature by feature — and that the hard leaks never come from the target. One came from an auxiliary table that looked static and was not. The other came from an aggregate I computed before the split instead of inside it, which is how a date wall I was proud of ended up with a door in it.
 
 The second thing I take is smaller: validate the data source on day one. That twenty-line script saved three weeks of building on data that did not exist.

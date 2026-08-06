@@ -17,31 +17,93 @@ const { rows, stack, heading } = Astro.props;
 {/* La ficha al pie: los conteos exhaustivos viven aquí, donde quien los
     quiere los encuentra y quien no, no los ve nunca. Es también el único
     lugar de la página donde aparece la lista de tecnologías. */}
-<section class="mt-20" aria-labelledby="ficha">
-  <h2 id="ficha" class="field-label">{heading}</h2>
+<section class="spec" aria-labelledby="ficha">
+  <div class="rule-cut pt-2.5">
+    <h2 id="ficha" class="plate">{heading}</h2>
+  </div>
 
-  <dl class="mt-3 border-t-[1.5px] border-rule-strong">
+  <dl class="spec__rows">
     {
       rows.map((row) => (
-        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 border-b border-rule py-2">
-          <dt class="min-w-[14rem] flex-1 text-[0.8125rem] text-graphite-soft">
+        <div class="spec__row">
+          <dt>
             {row.label}
-            {row.note && <span class="ms-2 text-[0.8125rem] text-form-soft">{row.note}</span>}
+            {row.note && <span class="spec__note">{row.note}</span>}
           </dt>
-          <dd class="score text-[0.9375rem] text-graphite">{row.value}</dd>
+          <dd class="num spec__val">{row.value}</dd>
         </div>
       ))
     }
   </dl>
 
-  <dl class="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+  <dl class="spec__stack">
     {
       stack.map(({ layer, items }) => (
-        <div class="border-t border-rule pt-2">
-          <dt class="field-label">{layer}</dt>
-          <dd class="mt-1 text-[0.9375rem] leading-relaxed text-graphite">{items.join(' · ')}</dd>
+        <div>
+          <dt class="plate">{layer}</dt>
+          <dd class="spec__items">{items.join(' · ')}</dd>
         </div>
       ))
     }
   </dl>
 </section>
+
+<style>
+  .spec {
+    margin-block-start: clamp(3.5rem, 8vw, 5rem);
+  }
+
+  .spec__rows {
+    margin-block-start: 1rem;
+  }
+
+  .spec__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 1rem;
+    padding-block: 0.5rem;
+    border-block-end: var(--w-hair) solid var(--ink-rule);
+  }
+
+  .spec__row dt {
+    flex: 1 1 14rem;
+    min-width: 0;
+    font-size: var(--fs-note);
+    color: var(--graphite-soft);
+  }
+
+  .spec__note {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-form-soft);
+  }
+
+  .spec__val {
+    font-size: var(--fs-sm);
+    color: var(--graphite);
+  }
+
+  .spec__stack {
+    margin-block-start: 2rem;
+    display: grid;
+    gap: 1rem 2rem;
+  }
+
+  @media (min-width: 40rem) {
+    .spec__stack {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .spec__stack > div {
+    border-block-start: var(--w-hair) solid var(--ink-rule);
+    padding-block-start: 0.5rem;
+  }
+
+  .spec__items {
+    margin-block-start: 0.3rem;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--graphite);
+  }
+</style>

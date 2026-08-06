@@ -2,6 +2,10 @@
 lang: es
 translationKey: corebank
 order: 1
+name: corebank
+summary: 'Un banco digital completo: cuentas, transferencias entre clientes, historial de movimientos y un asistente de IA al que le preguntas por tus saldos en lenguaje normal.'
+cover: ../../../assets/case-studies/corebank/panel-saldo-asistente.webp
+coverAlt: 'Panel de corebank con el saldo disponible, 32.354,53 dólares, su barra de composición y la leyenda «Nada retenido: todo tu saldo está disponible». A la derecha, el asistente responde en lenguaje natural cuánto dinero hay tras consultar las cuentas.'
 title: Un banco sin columna de saldo
 thesis: El sobregiro lo rechaza la base de datos financiera, no un if que alguien puede olvidar al añadir la ruta siguiente.
 role: Diseño, backend, frontend e infraestructura
@@ -18,12 +22,13 @@ facts:
   - cero columnas de saldo
   - demo en vivo
 keyFigure:
-  value: '0'
-  label: columnas de saldo en todo el esquema
+  value: 0 columnas de saldo
+  label: en todo el esquema. El saldo sale de sumar los asientos, así que no hay una columna que se pueda desincronizar.
 limits:
   - 'No hay TigerBeetle en CI: la única prueba que lo necesita se salta a sí misma.'
   - 'Las imágenes se recompilan en el VPS en vez de publicarse en un registro.'
   - 'La lectura del dataset es una de tres opciones incoherentes entre sí, y elegí una.'
+  - 'Las 87 pruebas son todas de Go: la SPA de 9.676 líneas no tiene ni una, sólo typecheck y build en CI.'
 stack:
   - layer: Backend
     items: [Go 1.26, chi, pgx]
@@ -51,12 +56,12 @@ sheet:
     label: Trabajos de CI
     note: uno corre con -race
   - value: '6'
-    label: Servicios en compose
-    note: uno es un formateador de un solo uso
+    label: 'Servicios en docker-compose.yml'
+    note: 'dos son de un solo disparo —el formateador del ledger y el sembrador—; cuatro quedan corriendo'
   - value: '6'
     label: Herramientas MCP
     note: dos exigen confirmación aparte
-  - value: '35'
+  - value: '36'
     label: Commits
     note: 3 y 4 de agosto de 2026
   - value: '0'
@@ -147,7 +152,7 @@ El UUID de la fila en Postgres **es** el identificador de la transferencia en el
 </Fragment>
 <Fragment slot="rejected">
 
-Un commit en dos fases entre los dos motores, que exige que los dos lo soporten y añade un coordinador que también puede caerse. Y un outbox con un worker, que es la respuesta correcta a escala pero introduce latencia y una pieza más que mantener para un problema que aquí se resuelve con un identificador determinista.
+Un commit en dos fases entre los dos motores, que exige que los dos lo soporten y añade un coordinador que también puede caerse. Y un outbox con un worker, que es la respuesta correcta a escala; esperaría que añadiera latencia, y es una pieza más que mantener para un problema que aquí se resuelve con un identificador determinista.
 
 </Fragment>
 <Fragment slot="consequence">
@@ -225,13 +230,13 @@ Lo que sí conviene ejecutar es la suite: `go test -race ./...` corre en un chec
 
 La prueba que ejercita el cliente real del ledger llama a `t.Skip()` si no hay una instancia disponible, y en CI no la hay. Eso mantiene la suite verde en cualquier máquina, y a cambio la integración con el ledger no está cubierta automáticamente: la compruebo levantando el compose a mano.
 
-Levantarlo en CI cuesta un servicio más en el workflow, unos dos gigabytes de memoria reservada y un paso de formateo antes de arrancar. Lo haría el día que toque el cliente del ledger otra vez; hoy la relación entre lo que cuesta y lo que cubre no me convence.
+Levantarlo en CI cuesta un servicio más en el workflow, memoria adicional reservada y un paso de formateo antes de arrancar. Lo haría el día que toque el cliente del ledger otra vez; hoy la relación entre lo que cuesta y lo que cubre no me convence.
 
 </Honest>
 
 <Honest title="Las imágenes se recompilan en el VPS">
 
-El despliegue construye las imágenes en el servidor en vez de tirarlas de un registro. Funciona y es más lento de lo que debería, y es el punto abierto que el propio README del proyecto declara. Publicarlas desde CI es la mejora obvia y no está hecha.
+El despliegue construye las imágenes en el servidor en vez de tirarlas de un registro. Funciona, y esperaría que fuera más lento de lo necesario —no lo he cronometrado—, y es el punto abierto que el propio README del proyecto declara. Publicarlas desde CI es la mejora obvia y no está hecha.
 
 </Honest>
 
@@ -240,6 +245,16 @@ El despliegue construye las imágenes en el servidor en vez de tirarlas de un re
 Los datos con los que se siembra la demo llegaron de un tercero y no cuadran consigo mismos: según cómo se interpreten los movimientos, un mismo grupo de cuentas termina con saldos distintos, y varias quedan en negativo en cualquiera de las lecturas. Lo analicé antes de escribir el importador, precisamente para no descubrirlo después.
 
 Elegí la lectura que hace que los saldos visibles sean exactos, y las cuentas que quedan negativas quedan negativas: son movimientos históricos que se registran como auditoría, no operaciones que pasen por la regla de sobregiro. No voy a afirmar que sea la única lectura defendible. Es la que elegí y la razón por la que la elegí.
+
+</Honest>
+
+<Honest title="Las 87 pruebas no tocan el frontend">
+
+Las 87 funciones de prueba son de Go, todas. En `web` no hay un solo archivo `.test.ts` ni `.test.tsx`, no hay vitest ni testing-library en el `package.json`, y no existe el script `test`: el trabajo `web` del CI instala, revisa formato, hace typecheck y compila, y ahí termina. Las 9.676 líneas de TypeScript las comprueba el compilador y nadie más. Tampoco hay pruebas end-to-end: el recorrido de registrarse, preparar una transferencia con el asistente y confirmarla lo verifico a mano contra la demo.
+
+Pasa porque las invariantes que me importaban —el sobregiro, los centavos, el tope de gasto, la reconciliación— viven en Go y en el ledger, y ahí puse las pruebas. Cubrir la interfaz cuesta montar vitest con testing-library y aislar TanStack Query en cada prueba, y sostenerlo mientras las pantallas todavía cambian; el recorrido completo cuesta además un Playwright con el compose levantado en CI.
+
+Lo haría el día que un cambio de frontend rompa algo que el typecheck no vea, o el día que la interfaz deje de ser sólo mía. Hoy la lógica que puede perder dinero no está en el navegador, y esa es la única razón por la que acepté la brecha; si eso cambia, la razón se cae.
 
 </Honest>
 

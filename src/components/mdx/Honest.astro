@@ -6,19 +6,55 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-{/* Una casilla sin puntuar de la hoja. Va marcada en rojo de juez y con
-    exactamente la misma estructura que un renglón logrado, porque eso es
-    la tesis del sitio: lo no logrado se anota con la misma mano.
+{/* Una llamada de deficiencia, en tamaño de sección.
 
-    La marca es un borde superior, no un borde-izquierdo grueso de tarjeta
-    de alerta: una hoja se estructura con reglas. */}
-<section class="mt-10 border-t-[1.5px] border-judge pt-3">
-  <h3 class="!mt-0 flex items-baseline gap-2.5 text-[1.0625rem] font-semibold leading-snug">
-    <span aria-hidden="true" class="mt-[0.35em] inline-block size-2 shrink-0 border border-judge">
-    </span>
-    <span class="judge-mark">{title}</span>
+    Un revisor no manda lo que no cumple a la letra chica: lo encierra en
+    rojo sobre el mismo plano donde dibujó lo que sí cumple, y con la
+    misma estructura. Por eso este bloque tiene el peso de un encabezado
+    de sección y no el de una nota al pie.
+
+    La marca es una línea de revisión arriba más el círculo de la
+    llamada, nunca un borde-izquierdo grueso de tarjeta de alerta. */}
+<section class="honest">
+  <h3 class="honest__title">
+    <span aria-hidden="true" class="honest__ring"></span>
+    <span>{title}</span>
   </h3>
-  <div class="prose-sheet mt-2">
+  <div class="prose-sheet honest__body">
     <slot />
   </div>
 </section>
+
+<style>
+  .honest {
+    margin-block-start: 2.5rem;
+    padding-block-start: 0.75rem;
+    border-block-start: var(--w-med) solid var(--judge);
+  }
+
+  .honest__title {
+    margin-block-start: 0 !important;
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--judge);
+    text-wrap: balance;
+  }
+
+  .honest__ring {
+    flex: 0 0 auto;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: var(--w-med) solid var(--judge);
+    border-radius: 50%;
+    translate: 0 -0.05em;
+  }
+
+  .honest__body {
+    margin-block-start: 0.6rem;
+  }
+</style>

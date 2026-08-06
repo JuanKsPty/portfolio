@@ -1,6 +1,6 @@
 ---
 name: Juan Castillo — Portfolio
-description: Una hoja de puntuación de competencia: lo no logrado se anota en la misma tinta que lo logrado.
+description: Un juego de planos estructurales. La masa del material sostiene la página, y lo que no cumple se encierra en rojo sobre el mismo plano.
 colors:
   stock: "oklch(0.957 0.008 175)"
   stock-sunk: "oklch(0.928 0.01 175)"
@@ -14,86 +14,76 @@ colors:
   judge: "oklch(0.505 0.185 27)"
   judge-soft: "oklch(0.62 0.15 27)"
   stamp: "oklch(0.452 0.13 295)"
+  mass: "oklch(0.245 0.012 205)"
+  mass-ink: "oklch(0.975 0.005 180)"
+  mass-ink-soft: "oklch(0.975 0.005 180 / 0.72)"
+  mass-rule: "oklch(0.975 0.005 180 / 0.26)"
+  mass-hatch: "oklch(0.975 0.005 180 / 0.075)"
+  focus: "oklch(0.505 0.085 218)"
 typography:
-  label:
+  plate:
     fontFamily: "Archivo Narrow, Arial Narrow, sans-serif"
     fontSize: "0.6875rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: "0.11em"
+    letterSpacing: "0.14em"
   micro:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
-    lineHeight: 1.35
-  caption:
+    lineHeight: 1.4
+  note:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
-    lineHeight: 1.6
-  body-sm:
+    lineHeight: 1.65
+  sm:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.6
-  body:
+  base:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.65
   lead:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.1875rem"
+    fontSize: "clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem)"
     fontWeight: 400
-    lineHeight: 1.55
-  lead-lg:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.45
+    letterSpacing: "-0.012em"
   title:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.3125rem"
-    fontWeight: 600
-    lineHeight: 1.35
-    letterSpacing: "-0.02em"
-  title-lg:
+    fontSize: "clamp(1.25rem, 1.1rem + 0.75vw, 1.75rem)"
+    fontWeight: 700
+    lineHeight: 1.12
+    letterSpacing: "-0.03em"
+  h2:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: "-0.02em"
-  identity:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 600
+    fontSize: "clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem)"
+    fontWeight: 700
     lineHeight: 1.05
+    letterSpacing: "-0.032em"
+  h1:
+    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(1.875rem, 1.35rem + 2.6vw, 3rem)"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.038em"
+  cota:
+    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem)"
+    fontWeight: 700
+    lineHeight: 1
     letterSpacing: "-0.035em"
-  headline-sm:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.03em"
-  headline:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "2.25rem"
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.03em"
-  headline-lg:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "2.5rem"
-    fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: "-0.035em"
-  score:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "3rem"
-    fontWeight: 600
-    lineHeight: 0.95
-    letterSpacing: "-0.03em"
     fontFeature: "tnum 1"
+  name:
+    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(2.75rem, 1.1rem + 8.6vw, 7.5rem)"
+    fontWeight: 700
+    lineHeight: 0.86
+    letterSpacing: "-0.045em"
   code:
     fontFamily: "Chivo Mono, ui-monospace, monospace"
     fontSize: "0.8125rem"
@@ -102,188 +92,379 @@ typography:
 rounded:
   none: "0"
 spacing:
-  row: "1rem"
-  block: "3rem"
-  label-gutter: "4.75rem"
-  label-gutter-wide: "7.5rem"
-  score-column: "13rem"
+  sheet: "84rem"
+  gutter: "1rem"
+  gutter-wide: "1.5rem"
+  section: "clamp(3rem, 7vw, 4.5rem)"
+  meta-col: "16rem"
+  hair: "1px"
+  med: "1.5px"
+  cut: "2.5px"
 components:
-  field-label:
+  plate:
     textColor: "{colors.ink-form}"
-    typography: "{typography.label}"
+    typography: "{typography.plate}"
     rounded: "{rounded.none}"
-  field-value:
-    textColor: "{colors.graphite}"
-    typography: "{typography.body}"
-  score-figure:
-    textColor: "{colors.graphite}"
-    typography: "{typography.score}"
-  judge-mark:
+  plate-mass:
+    textColor: "{colors.mass-ink-soft}"
+    typography: "{typography.plate}"
+  plate-judge:
     textColor: "{colors.judge}"
-    typography: "{typography.body}"
+    typography: "{typography.plate}"
+  poche:
+    backgroundColor: "{colors.mass}"
+    textColor: "{colors.mass-ink}"
+    rounded: "{rounded.none}"
+  num:
+    textColor: "{colors.graphite}"
+    typography: "{typography.sm}"
+  ident:
+    textColor: "{colors.graphite-soft}"
+    typography: "{typography.code}"
+  cota-value:
+    textColor: "{colors.graphite}"
+    typography: "{typography.cota}"
+  cota-what:
+    textColor: "{colors.graphite-soft}"
+    typography: "{typography.sm}"
   stamp:
     textColor: "{colors.stamp}"
-    typography: "{typography.label}"
+    typography: "{typography.plate}"
     rounded: "{rounded.none}"
-    padding: "0.25rem 0.5rem"
-  link-inline:
+    padding: "0.22rem 0.5rem"
+  stamp-muted:
+    textColor: "{colors.graphite-soft}"
+    typography: "{typography.plate}"
+    rounded: "{rounded.none}"
+    padding: "0.22rem 0.5rem"
+  btn:
+    backgroundColor: "{colors.graphite}"
+    textColor: "{colors.stock}"
+    typography: "{typography.note}"
+    rounded: "{rounded.none}"
+    padding: "0.72rem 1.15rem"
+  btn-hover:
+    backgroundColor: "transparent"
     textColor: "{colors.graphite}"
-    typography: "{typography.body}"
-  link-inline-hover:
+  btn-ghost:
+    backgroundColor: "transparent"
     textColor: "{colors.graphite}"
-    typography: "{typography.body}"
+    typography: "{typography.note}"
+    rounded: "{rounded.none}"
+    padding: "0.72rem 1.15rem"
+  btn-onmass:
+    backgroundColor: "{colors.mass-ink}"
+    textColor: "{colors.mass}"
+    typography: "{typography.note}"
+    rounded: "{rounded.none}"
+    padding: "0.72rem 1.15rem"
+  link:
+    textColor: "{colors.graphite}"
+    typography: "{typography.base}"
+  detail-frame:
+    backgroundColor: "{colors.stock-raised}"
+    rounded: "{rounded.none}"
+    padding: "0.45rem"
+  titleblock-cell:
+    backgroundColor: "{colors.stock-raised}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.none}"
+    padding: "0.6rem 0.8rem"
 ---
 
 # Design System: Juan Castillo — Portfolio
 
 ## Overview
 
-**North star: la hoja de puntuación.** Una copia al carbón de una hoja de evaluación de competencia, impresa en una sola tinta. La regla que gobierna todo el sistema es una separación de tintas con significado:
+**Creative North Star: «El juego de planos estructurales»**
 
-- lo **impreso de fábrica** —el rubro, los nombres de campo, las reglas de la retícula— va en cian de formulario;
-- lo que **de verdad pasó** —los valores rellenados, la prosa, las cifras— va en grafito;
-- lo que **no puntuó** va en rojo de juez;
-- lo **comprobable ahora mismo** lleva el recuadro violeta de estado.
+El argumento del sitio es que la regla que importa la aguanta el sustrato y no un comentario. Un plano estructural es exactamente ese argumento dibujado: el recorrido de la carga no es opinable, y donde el detalle no cumple, el revisor lo encierra en rojo sobre el mismo plano en el que dibujó lo que sí cumple. No es una metáfora aplicada por encima; es la forma que ya tenía el contenido.
 
-Ningún elemento mezcla esos papeles. Si un dato es contenido, va en grafito; si es la etiqueta que lo nombra, va en cian. Esa disciplina es el sistema entero, y es también el argumento del sitio: un formulario anota lo no logrado con la misma mano que lo logrado.
+Tres movimientos firman el mundo, y ninguno es decorativo. El **poché** —el material que el corte atraviesa, relleno sólido— es masa real en la página: bandas a sangre que ocupan regiones enteras y son la razón por la que el sitio no vuelve a leerse como una hoja en blanco. El **campo de esfuerzo** es el degradado saturado que marca dónde aterriza la carga, y es el único lugar del sistema donde el color se satura de verdad. La **llamada de deficiencia** es el anillo rojo sobre el detalle que no cumple, y es cómo se declara una brecha sin inventar un vocabulario que el lector tenga que aprender primero.
 
-Claro es el modo primario porque un formulario se lee bajo luz de oficina o de pabellón. Oscuro es la sesión de noche: el mismo papel bajo poca luz manda el fondo a pizarra y deja la tinta cian encendida. Los dos son deliberados; ninguno es un tema por defecto.
+Claro es el modo primario: un plano se lee sobre la mesa, bajo luz de oficina. Oscuro es la sesión de noche y no es un tema por defecto — en oscuro el poché se hunde **por debajo** del papel en vez de subir, porque el material cortado nunca puede leerse más ligero que la hoja que lo rodea.
 
-**Anti-referencias confirmadas:** la retícula oscura de tarjetas de proyecto con acento eléctrico, y su opuesto editorial en crema con serif de alto contraste. Las dos quedaron descartadas explícitamente al elegir el mundo.
+**La Ley de la Copia — la regla más importante del sistema.** **LA METÁFORA VIVE EN EL DIBUJO, NUNCA EN LAS PALABRAS.** Ninguna etiqueta de este sitio puede exigir que conozcas el mundo visual para entenderla. El build anterior rotuló la lista de casos «Renglones evaluados» y las brechas «Declarado por el propio autor», y el usuario no pudo leerlo. El cuadro de rótulo sobrevive como **forma** —es un titleblock de plano— pero sus **campos son planos**: Trabajo, Desde, Lenguajes, Código público, Dónde estoy, Actualizado. Si un rótulo nuevo sólo tiene sentido sabiendo que esto es un plano, el rótulo está mal escrito, no el lector.
+
+**Anti-referencias confirmadas, las tres explícitas:**
+
+- la retícula oscura de tarjetas de proyecto con acento eléctrico;
+- su opuesto editorial en crema con serif de alto contraste;
+- **la hoja de puntuación que este sitio fue antes.** Puso la metáfora en las etiquetas en vez de en el dibujo, resolvió cada cifra como un KPI suelto, y era ilegible. Es una anti-referencia de pleno derecho, no una versión anterior a la que se pueda volver por partes.
+
+**Key Characteristics:**
+
+- Masa antes que vacío: el poché ocupa el primer viewport entero.
+- Un solo punto saturado por página, y es el campo de esfuerzo.
+- Toda cifra viene acotada: el valor y lo que mide viajan juntos o no se dibuja.
+- Estructura por peso de plumilla, no por cajas: cero tarjetas, cero sombras, cero radio.
+- La brecha se marca en rojo sobre el mismo plano que lo que sí cumple, nunca en la letra chica.
+- Cero JavaScript en todo el sitio; un solo momento de movimiento, y es opcional.
 
 ## Colors
 
-Estrategia: **paleta completa con papeles nombrados**, no neutros con un acento. El cian de formulario ocupa una porción grande de la superficie —cada regla, cada etiqueta, cada línea de retícula— así que no es un acento, es la tinta del documento.
+**Los valores son heredados y están fijados.** La paleta es byte a byte la misma que la del build anterior porque el usuario la fijó explícitamente («la paleta está bien»). Lo que cambió por completo son los **papeles**: cada token significa hoy otra cosa. No reasignes un papel sin decirlo, y no cambies un valor: están pinchados.
+
+El cambio de fondo es el cian. **Ya no es «lo que el formulario imprimió»: es la capa de anotación de un dibujo** — cotas, ejes, guías y el lettering de placa. Esa es la razón por la que el cian puede ocupar tanta superficie sin ser un acento: en un plano la anotación está en todas partes y aun así nunca es el dibujo.
+
+### Primary — el sustrato y su material
 
 | Papel | Token | Uso |
 |---|---|---|
-| Papel | `stock` | Fondo de página. Frío con dejo verde, copia al carbón. Nunca crema. |
-| Papel hundido | `stock-sunk` | Bloques de código, citas de evidencia, código inline. |
-| Papel realzado | `stock-raised` | Interior de las figuras y los diagramas. |
-| Tinta impresa | `ink-form` | Etiquetas de campo, encabezados de tabla, enlaces en prosa. |
-| Tinta impresa suave | `ink-form-soft` | Números de renglón, periodos y fechas, subrayado en reposo de enlaces primarios. |
-| Regla | `ink-rule` | Separador de 1px entre renglones. |
-| Regla fuerte | `ink-rule-strong` | Cabecera de tabla (1,5px), marco de figura, doble regla de total. |
-| Grafito | `graphite` | Todo el texto de contenido. |
-| Grafito suave | `graphite-soft` | Texto secundario. Tintado desde el matiz del papel, nunca gris neutro. |
-| Rojo de juez | `judge` | Deducciones, lo declarado sin lograr, la regla que abre ese bloque. |
-| Sello | `stamp` | Sólo el estado comprobable en vivo. Máximo dos por página. |
+| Papel de plano | `stock` | Fondo de página. Frío, con un dejo verde. Nunca crema. |
+| Papel hundido | `stock-sunk` | Bloques de código, código en línea, citas de evidencia, marco de figura fotográfica. |
+| Papel realzado | `stock-raised` | Interior del marco de detalle, fondo de diagrama, celdas del cuadro de rótulo, aire de montaje de las capturas. |
+| Poché | `mass` | El material que el corte atraviesa, relleno sólido. La masa de la página. |
+| Tinta sobre poché | `mass-ink` | Todo texto que cae dentro del poché. |
+| Tinta sobre poché, suave | `mass-ink-soft` | Placas dentro del poché (`.plate-mass`). |
+| Regla sobre poché | `mass-rule` | La línea fina dentro del material. Nunca texto. |
+| Trama del poché | `mass-hatch` | La trama a 45° del hormigón seccionado, sobre el sólido. Decorativa y a `z-index: -1`. |
 
-**Contraste medido sobre `stock`** (todos pasan su piso): `graphite` 13,5:1 · `graphite-soft` 6,5:1 · `ink-form` 5,1:1 · `ink-form-soft` 4,5:1 · `judge` 5,7:1 · `stamp` 6,9:1.
+### Secondary — la capa de anotación
 
-`ink-rule-strong` está en 2,05:1 y **sólo puede usarse para reglas estructurales y marcos**, nunca como texto ni como el único indicador de un control. Ese error se cometió una vez —era el subrayado en reposo de los tres enlaces primarios— y se corrigió a `ink-form-soft`.
+| Papel | Token | Uso |
+|---|---|---|
+| Cian de anotación | `ink-form` | Lettering de placa, encabezados de tabla, enlaces en prosa, navegación, líneas de flujo y etiquetas de campo dentro de los dibujos. |
+| Cian de anotación, suave | `ink-form-soft` | Cotas y sus topes, periodos y fechas, marcas de eje de las viñetas, subrayado en reposo de los destinos primarios, notas de la ficha técnica. Lleva contenido real, así que no baja de 4,5:1 sobre el papel. |
+| Regla fina | `ink-rule` | Separador de 1px entre filas, borde de código y de etiqueta. |
+| Regla de contorno | `ink-rule-strong` | Reglas de 1,5px, marcos de figura y de detalle, separadores decorativos. **Nunca texto.** |
+
+### Tertiary — el rojo del revisor y el sello
+
+| Papel | Token | Uso |
+|---|---|---|
+| Rojo de revisión | `judge` | La llamada de deficiencia y sólo eso: el anillo, la línea de revisión que la abre, el corte por fecha del dibujo de `mundial-2026-ml`. Racionado. |
+| Sello | `stamp` | Sólo el estado comprobable ahora mismo (`Verificable en vivo`). Máximo dos por página. |
+
+`judge-soft` está declarado en los tres bloques de tema y **hoy no tiene ni un consumidor en el build**. No es parte del sistema hasta que algo lo use; si lo usas, documenta su papel aquí primero.
+
+### El campo de esfuerzo
+
+`.stress::before` es un `radial-gradient` con cuatro paradas literales —rojo de revisión a 0,92, naranja a 0,60, violeta a 0,36 y cian a 0,28— que **no** son tokens y son idénticas en los dos temas. Se compone siempre sobre el poché, nunca sobre el papel.
+
+### Contraste medido
+
+Medido desde los valores OKLCH del token, compuesto en sRGB, WCAG 2.1. **Todos los pares que el build usa de verdad pasan su piso.**
+
+**Sobre `stock` (claro / oscuro):** `graphite` 14,38 / 14,76 · `graphite-soft` 6,48 / 7,62 · `ink-form` 5,06 / 7,86 · `ink-form-soft` 4,53 / 5,04 · `judge` 5,73 / 5,58 · `stamp` 6,93 / 6,77 · `ink-rule-strong` 2,06 / 2,43 · `ink-rule` 1,41 / 1,57.
+
+**Sobre `mass` (claro / oscuro):** `mass-ink` 15,10 / 17,73 · `mass-ink-soft` 8,41 / 8,73 · `mass-rule` 2,29 / 1,66 · `mass-hatch` 1,24 / 1,09.
+
+**Sobre `stock-raised` (claro / oscuro),** que es donde viven los dibujos: `graphite` 15,39 / 13,10 · `graphite-soft` 6,93 / 6,77 · `ink-form` 5,41 / 6,98 · `judge` 6,14 / 4,95. `ink-form-soft` daría 4,47 en oscuro y por eso no aparece ahí; no lo metas.
+
+**Sobre `stock-sunk` (claro / oscuro):** `graphite` 13,12 / 15,77 · `ink-form` 4,61 / 8,40. `ink-form-soft` daría 4,14 en claro y por eso no aparece ahí tampoco.
+
+**Sobre el campo de esfuerzo**, muestreando la geometría real del degradado bajo cada bloque de texto del poché y de 390 a 1728px: el nombre en `mass-ink` no baja de **9,28 (claro) / 9,85 (oscuro)**, y las placas en `mass-ink-soft` no bajan de **6,87 / 7,52**. En el núcleo del degradado —la parada roja al 0,92, que cae fuera del lienzo por arriba— `mass-ink` daría 6,64 / 6,37 y `mass-ink-soft` 4,09 / 3,79. De ahí la regla que sigue.
+
+### Named Rules
+
+**La regla de la capa de anotación.** El cian es anotación de dibujo: cotas, ejes, guías, lettering de placa, enlaces. Nunca es contenido. Si un dato es lo que el lector vino a leer, va en grafito; si es lo que lo nombra o lo mide, va en cian.
+
+**La regla de una sola saturación.** El campo de esfuerzo aparece **una vez por página** y sólo sobre el poché. Es la única saturación real del sistema; una segunda la anula.
+
+**La regla del núcleo.** Sobre el campo de esfuerzo, texto sólo en `mass-ink`. `mass-ink-soft` cae a 3,79:1 en el núcleo del degradado y no puede llevar texto pequeño ahí.
+
+**La regla de la regla estructural.** `ink-rule` e `ink-rule-strong` son reglas, marcos y separadores decorativos. **Nunca texto, nunca el único indicador de un control.** `ink-rule-strong` está en 2,06:1 en claro y 2,43:1 en oscuro; ese error ya se cometió una vez —era el subrayado en reposo de los enlaces primarios— y se corrigió a `ink-form-soft`.
 
 ## Typography
 
-Dos familias, una sola voz. **Archivo** para todo el contenido y **Archivo Narrow** para las etiquetas de campo: la misma tipografía en dos anchos, que es exactamente cómo funciona un formulario impreso de verdad. **Chivo Mono** queda reservada a código, rutas de archivo e identificadores — nunca como disfraz de «técnico».
+**Display / cuerpo:** Archivo (con Helvetica Neue, Arial, sans-serif).
+**Placa:** Archivo Narrow (con Arial Narrow, sans-serif).
+**Código:** Chivo Mono (con ui-monospace, monospace).
 
-La rampa no tiene cara de display. **El tipo más grande de cualquier página es una cifra tabular**, porque la tinta más grande de un formulario son sus números; la contención es el compromiso, no una carencia.
+**Carácter:** una sola voz en dos anchos. Archivo lleva absolutamente todo el contenido y todas las cifras; Archivo Narrow, sólo el lettering de placa. Las tres se auto-hospedan en tiempo de build (Astro `fonts`), así que no hay petición a un tercero en runtime, y sólo dos se precargan: las dos que pintan en el primer viewport.
 
-### La escala, y por qué tiene trece pasos
+**El tipo más grande del sitio es una palabra, no una cifra.** «Juan Castillo» calado en el poché, a `name`. Eso es un cambio deliberado respecto del build anterior, donde el mayor tamaño de cada página era un número: lo que la portada tiene que dejar en la memoria es quién sostiene esto.
 
-Son trece porque casi todo papel aparece como **par responsivo**: el móvil usa un paso y el escritorio el siguiente. No es deriva; es que un valor grande al lado de una canaleta de `4.75rem` en 390px sólo cabe si baja un paso, y la canaleta no se negocia.
+### Hierarchy
 
-| Paso | rem | px | Papel |
-|---|---|---|---|
-| `label` | 0.6875 | 11 | Etiqueta de campo, encabezado de tabla, epígrafe de figura |
-| `micro` | 0.75 | 12 | Identificador en mono, etiqueta de cifra, notas de renglón |
-| `caption` | 0.8125 | 13 | Epígrafes, franja de hechos, fechas, código |
-| `body-sm` | 0.9375 | 15 | Cuerpo de interfaz, valores de lista, prosa de decisión |
-| `body` | 1.0625 | 17 | Valor de campo, tesis de renglón |
-| `lead` | 1.1875 | 19 | Título de renglón en móvil, tesis de caso en escritorio |
-| `lead-lg` | 1.25 | 20 | La tesis de la portada en escritorio |
-| `title` | 1.3125 | 21 | Título de renglón en escritorio |
-| `title-lg` | 1.375 | 22 | Encabezado de decisión en escritorio |
-| `identity` | 1.5 | 24 | El nombre en móvil |
-| `headline-sm` | 1.75 | 28 | Título de página en móvil, encabezado de sección |
-| `headline` | 2.25 | 36 | Título de página en escritorio |
-| `headline-lg` | 2.5 | 40 | El nombre en escritorio, título de caso en pantalla ancha |
-| `score` | 3 | 48 | La cifra de un renglón. `tabular-nums` obligatorio |
+La rampa son **diez pasos** en `--fs-*`, de `plate` a `name`, más `cota`, que existe sólo para el valor de una cota y por eso no es un paso de la rampa. Los cinco pasos grandes son pares `clamp()`, así que el par móvil/escritorio no duplica el paso: no hay una escala de móvil y otra de escritorio, hay una escala que respira.
+
+| Paso | Valor | Papel |
+|---|---|---|
+| `plate` | 0.6875rem (11px) | Lettering de placa, encabezado de tabla, sello, conmutador de idioma |
+| `micro` | 0.75rem (12px) | Etiqueta de tecnología, enlace «ver más», barra de navegación |
+| `note` | 0.8125rem (13px) | Franja de hechos, epígrafes, periodos, botones, filas de la ficha |
+| `sm` | 0.9375rem (15px) | Cuerpo de interfaz: viñetas, brechas, valores del cuadro de rótulo, celdas de tabla |
+| `base` | 1.0625rem (17px) | Cuerpo de artículo (`.prose-sheet`), resumen de caso, título de una llamada de deficiencia |
+| `lead` | clamp(1.1875rem → 1.375rem) | Tesis de portada, tesis de caso, entradilla de página |
+| `title` | clamp(1.25rem → 1.75rem) | Nombre de repositorio en la portada, título de caso en el índice, `h2` de artículo |
+| `h2` | clamp(1.5rem → 2.25rem) | Encabezado de sección |
+| `h1` | clamp(1.875rem → 3rem) | Título de página, título de caso, cierre de la portada |
+| `cota` | clamp(1.75rem → 2.75rem) | **Sólo** el valor de una cota. `tabular-nums` obligatorio |
+| `name` | clamp(2.75rem → 7.5rem) | El nombre en el poché. Una vez en todo el sitio |
 
 Reglas que no dependen del paso:
 
-- `score` lleva `tabular-nums` siempre. Si las cifras no se alinean en columna, la hoja está mal impresa.
-- `label` son versalitas cian con tracking de 0,11em, y **siempre son la mitad etiqueta de un par etiqueta/valor**, con su valor al lado o en la celda contigua. Jamás un rótulo decorativo encima de un titular.
-- `body` y `body-sm` llevan medida de 68ch, estrechada a 62ch dentro de una celda de decisión.
-- `code` es Chivo Mono, y sólo para código, rutas e identificadores.
+- Toda cifra lleva `tabular-nums`: aplicado por selector a `table`, `.tnum`, `time`, `.num` y `.cota__val`. Si las cifras no se alinean en columna, el plano está mal dibujado.
+- La medida del cuerpo es 68ch, estrechada a 62ch dentro de una celda de decisión. Los epígrafes van a 76ch.
+- `font-synthesis-weight: none`: si un peso no está cargado, se ve, no se falsifica.
 
-Antes de esta versión el build usaba diecisiete pasos, con `0.875rem` haciendo el mismo trabajo que `0.8125rem`, `1rem` el mismo que `1.0625rem`, y dos columnas de puntuación con cifras de distinto tamaño. Se colapsaron; los trece que quedan son los que la escala necesita de verdad.
+### Named Rules
 
-### Excepción declarada: el tipo dentro de un diagrama
+**La regla de la placa pegada.** Una placa nombra lo que tiene **al lado o inmediatamente debajo**, y siempre es la mitad etiqueta de un par etiqueta/valor. Nunca un rótulo decorativo encima de un titular: ése es el error que hundió el build anterior.
 
-Los diagramas SVG usan tamaños en `px` **dentro de su `viewBox`** — 9,5 a 11,5 — y esos números **no pertenecen a la escala de la página**. Un `viewBox` de 760 unidades renderizado a 1216px escala por 1,6, así que una etiqueta de 9,5 unidades sale a unos 15px en pantalla, y crece o encoge con la figura. Ligarlos a la rampa en `rem` los rompería: quedarían fijos mientras el dibujo escala.
+**La regla de la mono reservada.** Chivo Mono es para código, rutas, identificadores y nombres de repositorio, y para nada más. Las cifras **no** van en mono: van en Archivo con `tabular-nums`, que es la tipografía del propio plano.
 
-La regla para un diagrama nuevo es proporcional, no absoluta: la etiqueta de campo a ~9,5 unidades, el texto corriente a ~10,5, y el mono de identificadores a ~11. Un detector de sistema de diseño va a marcar estos valores; son intencionales y esta sección es su justificación.
+### Excepción declarada: el tipo dentro de un `viewBox`
+
+El texto de los SVG usa tamaños en unidades de usuario **dentro de su `viewBox`** —9,5 a 11,5— y esos números **no pertenecen a la rampa de la página**. Un `viewBox` de 760 unidades renderizado a 1216px escala por 1,6, así que una etiqueta de 9,5 unidades sale a unos 15px en pantalla y crece o encoge con la figura. Ligarlos a `rem` los rompería: quedarían fijos mientras el dibujo escala.
+
+La regla para un dibujo nuevo es proporcional, no absoluta: etiqueta de placa a ~9,5 unidades, texto corriente a ~10,5, mono de identificadores a ~11. **Un detector de sistema de diseño va a marcar estos valores; son intencionales y esta sección es su justificación.**
 
 ## Layout
 
-Contenedor de `76rem` centrado, con `1rem` de padding lateral que sube a `1.5rem` desde `sm`.
+Ancho de lámina de `84rem` centrado, con `1rem` de padding lateral que sube a `1.5rem` desde 40rem. Una sola definición, en `.shell`: repetir el contenedor a mano en cada sección es cómo termina midiendo distinto en dos páginas.
 
-**La estructura la cargan las reglas, no las cajas.** No hay una sola tarjeta en todo el sitio. Un bloque se abre con una regla fuerte de 1,5px, separa sus renglones con reglas de 1px, y cierra —cuando totaliza— con una doble regla.
+El poché **rompe la lámina**: va a sangre, de borde a borde de la ventana, y su contenido vuelve a entrar en `.shell`. Es el único elemento del sistema que lo hace, y es lo que le da al primer viewport su escala.
 
-**La canaleta de etiquetas se mantiene en todos los anchos**: `4.75rem` en móvil, `7.5rem` desde `sm`. Nunca colapsa a una columna, porque apilar la etiqueta sobre su valor produce exactamente el rótulo decorativo que el sistema prohíbe. Cuando el valor es grande, el valor baja de tamaño; la canaleta no desaparece.
+Punto de quiebre principal en **52rem**, donde las filas de contenido pasan a dos columnas con una columna de metadatos de `16rem` —puesto, nivel de stack, otro proyecto— y una columna de contenido flexible. Puntos secundarios en 30rem, 40rem y 52rem. No hay más.
 
-La columna de puntuación es de `13rem` y su cifra va alineada a la derecha **en todos los anchos**. Si en móvil se va a la izquierda deja de formar columna, y sin columna tres cifras de unidades distintas se leen como tres métricas sueltas.
+El ritmo vertical entre secciones es `clamp(3rem, 7vw, 4.5rem)` en las páginas interiores y `4rem / 6rem` en la portada. Más espacio arriba de un encabezado que debajo (`2.25em` contra `0.5em`).
 
-Medida de texto en 68ch, aplicada a los **elementos de texto** y no al contenedor, para que las figuras, los diagramas y las tablas usen todo el ancho disponible. Los epígrafes llevan 76ch.
+**La medida va sobre los elementos de texto, no sobre el contenedor.** `.prose-sheet` fija `--measure: 68ch` en párrafos, listas y encabezados, y libera explícitamente figuras, tablas y contenedores con scroll. Puesta en el contenedor clampaba también las figuras, y una captura de interfaz a 620px es ilegible.
 
-Más espacio arriba de un encabezado que debajo. Los bloques de código y las tablas hacen scroll dentro de su contenedor; el body nunca scrollea en horizontal.
+Los bloques de código y las tablas hacen scroll **dentro de su propio contenedor**; el `body` nunca scrollea en horizontal (`overflow-x: hidden` en `body`, `overflow-x: auto` en `pre` y en `.table-scroll`).
+
+### Named Rules
+
+**La regla del contenedor único.** Todo ancho de página sale de `.shell`. Un `max-width` a mano en una sección es una lámina que mide distinto que las demás.
 
 ## Elevation & Depth
 
-**El sistema es plano por convicción, no por omisión.** No hay una sola sombra. Un formulario impreso no tiene elevación: la jerarquía se produce con peso de regla (1px / 1,5px / doble) y con capas tonales de papel (`stock-sunk`, `stock`, `stock-raised`).
+**Cero sombras en todo el sistema, y ahora por razones de dibujo y no de formulario.** Un plano no tiene elevación: no hay luz, hay corte. La profundidad se produce con dos cosas y sólo dos:
 
-Prohibido introducir sombras, biseles, relieves o cualquier imitación de material físico. Una caja plana inclinada para insinuar una impresión de tinta es material imitado, y es el error que este sistema ya cometió y corrigió: el estado de sello iba rotado −1,6° y ahora es un recuadro recto.
+1. **Tres pesos de plumilla** — `--w-hair: 1px`, `--w-med: 1.5px`, `--w-cut: 2.5px`. La línea de corte de 2,5px en grafito es la más pesada del plano y es la que abre una sección; por eso la cabecera no necesita ni fondo propio ni sombra para separarse del contenido.
+2. **Capas tonales de papel** — `stock-sunk` < `stock` < `stock-raised`, y el poché fuera de la escala, por debajo de todas.
+
+Prohibido introducir sombras, biseles, relieves, `backdrop-filter` o cualquier imitación de material físico.
+
+### Named Rules
+
+**La regla del material más denso.** `--mass` va **más oscuro que el papel en los dos modos**. En oscuro eso significa que el poché se hunde por debajo del fondo (`0.128` contra `0.205` de lightness) en vez de aclararse, que es lo que haría una «superficie elevada» de un sistema convencional. Es deliberado y es el detalle que hace que el modo oscuro no se lea como un tema por defecto: **el material cortado nunca puede leerse más ligero que la hoja que lo rodea.**
+
+**La regla plana.** Superficies planas siempre. Si algo pide separarse, sube de peso de plumilla o cambia de capa tonal. Nunca sombra.
 
 ## Shapes
 
-`rounded.none` — **cero radio en todo el sistema.** Un formulario no tiene esquinas redondeadas.
+`rounded.none` — **cero radio en todo el sistema.** Un plano no tiene esquinas redondeadas. La única curva del sistema es el círculo de la llamada de deficiencia, y es un anillo de 0,7rem, no un borde redondeado.
 
 Vocabulario de formas, completo:
 
-- **Regla** de 1px (`ink-rule`) entre renglones.
-- **Regla fuerte** de 1,5px (`ink-rule-strong`) para abrir un bloque o encabezar una tabla.
-- **Doble regla** de 3px `double` sobre un total, la convención contable de «esto cierra». Una vez por página. Se implementa con `border-style: double`, nunca con `box-shadow`: una sombra se dibuja fuera de la caja de borde y produce una astilla suelta en el borde opuesto.
-- **Casilla** de `0.5rem` con borde de 1px: la viñeta del sistema. En `ink-form-soft` para un punto normal, en `judge` para uno sin lograr. No hay iconos ni glifos decorativos en ninguna parte.
-- **Recuadro de estado** de 1,5px en `stamp`, recto.
-- **Marco de figura** de 1px `ink-rule-strong` con `0.375rem` de aire interior, para que una captura se lea como una hoja anexada.
+- **Línea fina** (1px, `ink-rule`): separador entre filas, borde de código y de etiqueta.
+- **Línea de contorno** (1,5px, `ink-rule-strong` o `judge`): abre una tabla, encabeza un bloque de brechas, dibuja el borde del cuadro de rótulo y del sello.
+- **Línea de corte** (2,5px, `graphite`): abre una sección y cierra la cabecera. Es la más pesada; una por apertura.
+- **Poché**: relleno sólido `mass` más trama a −45° de 1px cada 9px en `mass-hatch`, a `z-index: -1` bajo `isolation: isolate`.
+- **Trama de leyenda**: cuatro densidades para los cuatro niveles de uso del stack — sólido, rayado a 1,5px, rayado fino en cian, y punteado en cian suave. Es la leyenda de materiales de un plano y es `aria-hidden`.
+- **Marco de detalle** (`detail-frame`): 1px `ink-rule-strong` sobre `stock-raised` con 0,45rem de aire. Un dibujo anexado se lee dentro de su marco.
+- **Anillo de deficiencia**: círculo de 0,7rem con borde de 1,5px en `judge`. En la llamada de sección va acompañado de una línea de revisión arriba.
+- **Marca de eje**: la viñeta del sistema es un guion de 0,55rem × 1,5px en `ink-form-soft`, no un punto. No hay iconos ni glifos decorativos en ninguna parte.
+- **Topes de cota**: dos SVG de 14×22 de tamaño fijo con la línea estirable en medio. Nunca un solo SVG con `preserveAspectRatio="none"`, que deforma los topes.
+
+### Named Rules
+
+**La regla de los tres pesos.** Hay tres pesos de plumilla y no hay un cuarto. Un valor intermedio inventado (2px, 3px) rompe la lectura del plano, porque el peso de línea es la jerarquía.
+
+**La regla del montaje.** **Las capturas se montan, no se recortan.** Las tres capturas reales van de 3,2 a 1,45 de proporción; el marco fija `16 / 9` y `object-fit: contain` las centra. Recortarlas a una proporción común se comía la mitad derecha de las dos anchas —incluido el panel del asistente que su propio texto alternativo describe—, y **una imagen que contradice a su `alt` es un fallo de accesibilidad, no una decisión de encuadre**. El aire que sobra es `stock-raised`: se lee como una lámina montada, que es exactamente lo que es.
 
 ## Components
 
-**`field-label` + `field-value`** — el par fundamental. La etiqueta en versalitas cian nombra el campo; el valor en grafito va al lado. Nunca apilados.
+### Buttons
 
-**Renglón puntuado** — número de renglón en `ink-form-soft`, título con subrayado permanente en `ink-form-soft` que engrosa a `ink-form` de 2px al hover, tesis en `graphite-soft`, identificador en mono, y la cifra alineada a la derecha. El subrayado en reposo no es negociable: sin él, el destino primario se lee como un titular corriente.
+- **Forma:** recto, sin radio, borde de 1,5px.
+- **Primario (`.btn`):** relleno grafito, texto en papel, `0.72rem 1.15rem`, Archivo Narrow 700 en versalitas con 0,11em de tracking.
+- **Hover:** invierte a fondo transparente con texto grafito, en 140ms. Es la única transición de estado del sistema.
+- **Fantasma (`.btn-ghost`):** transparente con texto y borde grafito; al hover se rellena.
+- **Sobre poché (`.btn-onmass`, `.btn-onmass-ghost`):** los mismos dos, invertidos a `mass-ink`. Los controles dentro del poché invierten porque el material que los rodea es el sólido y no el papel.
 
-**Bloque de decisión** — cinco filas etiqueta/valor en el mismo orden siempre: situación, lo que rompía, la decisión, lo que descarté, la consecuencia. La cuarta fila es la que un lector técnico más pesa.
+### Links
 
-**Bloque de honestidad** — se abre con una regla de 1,5px en `judge`, título en rojo con su casilla sin marcar, y **la misma estructura que un bloque logrado**. Esto es el sistema haciendo su argumento; no puede suavizarse ni relegarse.
+- **`.link`** — el enlace de contenido lleva su subrayado **en reposo**, de 1px en `ink-form-soft`, que engrosa a 2px en `ink-form` al hover. Sin subrayado en reposo el destino primario se lee como texto corriente.
+- **En prosa** — texto en `ink-form` con subrayado de 1px que engrosa a 2px.
+- **Enlace primario de caso (`.links__primary`)** — texto grafito con subrayado de 2px en `ink-form`; al hover el subrayado pasa a grafito.
+- **Navegación** — placas en `ink-form` con borde inferior transparente de 1,5px que aparece al hover; la página actual va en grafito con el borde puesto. `aria-current="page"` acompaña siempre al color, nunca lo sustituye.
 
-**Evidencia** — cita verbatim entre reglas arriba y abajo sobre papel hundido, con atribución a `archivo:línea` en mono. Nunca un borde-izquierdo de color: un formulario encaja un campo entre reglas.
+### La cota (componente firma)
 
-**Tabla** — encabezados en versalitas cian sobre regla fuerte, filas separadas por reglas de 1px, cero bordes verticales, columnas numéricas alineadas a la derecha con `tabular-nums`.
+**El componente más importante del sistema, y el que reemplazó a la columna de puntuación.** Es una línea con dos topes que marca una extensión, el valor que la cuantifica, y el texto que dice **de qué extensión se trata** — los tres, siempre.
 
-**Diagrama** — SVG inline, coloreado con las mismas variables del sistema para que funcione en los dos modos. Cada diagrama carga al menos una etiqueta que es un número o identificador literal del repositorio, y su epígrafe dice qué **prueba**, no qué muestra.
+- **Regla dura:** el valor y lo que mide **viajan juntos o no se dibuja la cota**. Por eso `what` es una prop **obligatoria** de `Cota.astro` y no opcional. El compilador es quien hace cumplir la regla.
+- **El anti-patrón que sustituye:** una cifra grande con un pie de 12px debajo. `0` con «columnas de saldo» en letra diminuta no es información, es decoración numérica. El usuario lo dijo sin rodeos —«esos KPI no me dicen nada»— y tenía razón.
+- **Escalas vecinas:** valor a `cota` en grafito, texto a `sm` en `graphite-soft` con 46ch. No hay salto de escala entre los dos: leerlos como una sola unidad es el punto.
+- **Construcción:** flexbox con dos SVG de tamaño fijo en los extremos y la línea estirable en medio, con `margin-inline: -1px` para cerrar la costura.
 
-**Movimiento** — un solo momento orquestado: dos bloques que se asientan al cargar, el de identificación y después la descripción de la tarea. El contenido parte visible, así que sin JavaScript o con `prefers-reduced-motion` la página se ve igual de completa. No hay efectos de hover dispersos.
+### La llamada de deficiencia
+
+Lo que todavía no está. **Un revisor no lo relega a la letra chica: lo encierra en rojo sobre el mismo plano donde dibujó lo que sí cumple.** Tiene tres realizaciones y las tres comparten la misma marca:
+
+- **`Honest.astro`** — llamada en tamaño de sección: regla de revisión de 1,5px en `judge` arriba, anillo de 0,7rem, título a `base`/700 en `judge`, y cuerpo con la misma estructura que un bloque logrado. Vive **dentro** del cuerpo del caso, no en una sección aparte al final.
+- **`.gaps`** en el índice de proyectos — la misma regla roja arriba, el conteo en `plate-judge`, y todas las brechas como lista de anillos. No hay una versión de este sitio donde lo que falta esté en la letra chica.
+- **En el dibujo** — anillo de 1,5px más línea guía y nota, sobre el propio corte.
+
+`.flag` en `global.css` es este mismo patrón empaquetado como primitiva suelta. **Hoy no tiene ni un consumidor**, ni en el código fuente ni en el build emitido. Existe; no es todavía parte del sistema.
+
+**La marca es un anillo rojo más una regla de revisión arriba. Nunca un borde-izquierdo grueso de color**, que es la tarjeta de alerta de un panel de administración y no la marca de un revisor.
+
+### El poché y el campo de esfuerzo
+
+`.poche` es el bloque de material: fondo `mass`, texto `mass-ink`, trama a 45° y `isolation: isolate`. `.stress` se le añade encima y pinta el degradado saturado desde la esquina por donde entra la carga (`58% 130% at 22% -10%`). **Una aparición por página.** En la portada llevan además `.settle`, y son el primer viewport entero: nada los precede.
+
+### El cuadro de rótulo
+
+El bloque que cierra cualquier lámina. Retícula de dos columnas con borde de 1,5px en grafito sobre `stock-raised`, celdas separadas por líneas finas, y una fila ancha opcional. La **forma** es de plano; los **campos son planos** (ver La Ley de la Copia). Aparece dos veces: como contrapeso de la tesis en la portada, y cerrando el pie en todas las páginas.
+
+### Sellos
+
+`.stamp` es un recuadro recto de 1,5px en violeta con placa dentro, y marca **sólo el estado comprobable ahora mismo**. `.stamp-muted` es el mismo recuadro en `graphite-soft`: un despliegue que no puedes abrir no merece el color que promete que sí. Recuadro **recto**: un sello inclinado sería material imitado, y es un error que este sistema ya cometió y corrigió.
+
+### Tablas
+
+Encabezados en placa cian sobre regla de contorno de 1,5px, filas separadas por líneas finas, **cero bordes verticales**, columnas numéricas alineadas al final con `tabular-nums`. Las celdas de cuerpo no llevan `nowrap`: preferimos que el texto largo envuelva antes que desbordar.
+
+### Evidencia
+
+Cita verbatim entre reglas arriba y abajo sobre `stock-sunk`, con atribución a `archivo:línea` en mono. **Nunca un borde-izquierdo de color.** La cita no se traduce nunca: es evidencia, no prosa.
+
+### Diagramas
+
+SVG en línea, coloreados con **clases dentro de un `<style>` del propio SVG** y no con atributos de presentación: `var()` es fiable en una declaración CSS y no lo es en un atributo de presentación. Fondo `stock-raised`, aspecto fijo sin `preserveAspectRatio="none"`. Cada diagrama carga al menos un valor literal del repositorio, su `alt` es obligatorio, y su epígrafe dice qué **prueba**, no qué muestra.
+
+### Movimiento
+
+**Un solo momento orquestado en todo el sitio,** y es el movimiento nativo de este mundo: **el material acusa la carga**. El poché se asienta (`.settle`, 560ms), el bloque siguiente lo hace 160ms después (`.settle-late`, 620ms), y el campo de esfuerzo florece a los 220ms (`stress-bloom`, 900ms). Todo en `cubic-bezier(0.16, 1, 0.3, 1)`.
+
+- Envuelto entero en `@media (prefers-reduced-motion: no-preference)`.
+- **El contenido parte visible.** Los keyframes arrancan en `opacity: 0.45` y `translateY(0.3rem)`, no en cero: sin JavaScript, con movimiento reducido, o si la animación nunca corre, la página se ve exactamente igual de completa. La animación sólo puede quitar cosas que ya están.
+- **Cero JavaScript en todo el sitio.** No hay ni una etiqueta `<script>` en ninguna de las páginas emitidas. No hay efectos de hover dispersos ni una entrada idéntica repetida en cada sección.
 
 ## Do's and Don'ts
 
-**Do**
+### Do:
 
-- Mantén la separación de tintas: cian para lo impreso, grafito para lo ocurrido, rojo para lo no logrado.
-- Estructura con reglas y capas tonales de papel.
-- Deja la etiqueta y su valor en la misma línea base, en todos los anchos.
-- Alinea toda columna de cifras a la derecha, con `tabular-nums`, y ciérrala con un total.
-- Anota lo no logrado con la misma estructura que lo logrado.
-- Ancla cada diagrama en un valor literal del repositorio.
+- **Do** tratar el cian como anotación de dibujo —cotas, ejes, guías, lettering de placa— y el grafito como contenido.
+- **Do** dar masa a la página con poché antes de resolver un vacío con espacio en blanco.
+- **Do** limitar el campo de esfuerzo a una aparición por página, y siempre sobre el poché.
+- **Do** acotar toda cifra: valor y qué mide, juntos, en escalas de lectura vecinas.
+- **Do** marcar la brecha con anillo rojo y regla de revisión, dentro del mismo bloque que lo que sí cumple.
+- **Do** escribir cada etiqueta de forma que se entienda sin conocer el mundo visual (La Ley de la Copia).
+- **Do** estructurar con los tres pesos de plumilla y las capas tonales de papel.
+- **Do** montar las capturas dentro de un marco de proporción fija con `object-fit: contain`.
+- **Do** mantener `--mass` más oscuro que `--stock` en los dos temas.
+- **Do** anclar cada dibujo en un valor literal del repositorio, con `alt` obligatorio.
 
-**Don't**
+### Don't:
 
-- No añadas sombras, biseles ni ninguna imitación de material físico.
-- No pongas una etiqueta en versalitas encima de un titular: eso es un rótulo decorativo, y está prohibido en todos los anchos.
-- No uses radio de esquina.
-- No uses `ink-rule-strong` como texto ni como único indicador de un control (2,05:1).
-- No uses mono para dar aire «técnico»; es para código, rutas e identificadores.
-- No metas tarjetas. Si algo pide una tarjeta, pide un renglón reglado.
-- No dejes una columna de cifras sin totalizar.
-- No sustituyas un icono por un glifo Unicode ni por un emoji.
+- **Don't** cambiar un valor de la paleta: están fijados por el usuario. Reasignar un papel se documenta aquí antes de hacerse.
+- **Don't** escribir una etiqueta que exija conocer la metáfora del plano —«renglones evaluados», «declarado por el propio autor»— en ningún idioma.
+- **Don't** dibujar una cota sin `what`, ni resolver una cifra como un KPI suelto con un pie diminuto.
+- **Don't** marcar una brecha con un borde-izquierdo grueso de color ni mandarla a una sección al final.
+- **Don't** añadir sombras, biseles, `backdrop-filter`, radio de esquina ni tarjetas. Si algo pide una tarjeta, pide una fila reglada bajo una línea de corte.
+- **Don't** usar `ink-rule` ni `ink-rule-strong` como texto ni como único indicador de un control.
+- **Don't** poner `ink-form-soft` sobre `stock-sunk` en claro (4,14:1) ni sobre `stock-raised` en oscuro (4,47:1).
+- **Don't** poner texto en `mass-ink-soft` sobre el núcleo del campo de esfuerzo (3,79:1).
+- **Don't** poner una placa en versalitas encima de un titular: eso es un rótulo decorativo, y está prohibido en todos los anchos.
+- **Don't** usar mono para dar aire «técnico»; es para código, rutas e identificadores. Las cifras van en Archivo con `tabular-nums`.
+- **Don't** inventar un cuarto peso de plumilla.
+- **Don't** añadir JavaScript, un segundo momento de animación, ni efectos de hover dispersos.
+- **Don't** sustituir un icono por un glifo Unicode ni por un emoji.
+- **Don't** recortar una captura a una proporción común: se monta.

@@ -8,8 +8,8 @@ interface Props {
   locale: Locale;
   /** El costo de la decisión, en pocas palabras.
    *
-   *  Va en la columna de la derecha, que es donde una hoja de puntuación
-   *  lleva los puntos. Sin él ese 40 % del ancho quedaba sin reglar, y un
+   *  Va en la columna de la derecha, que es donde un plano acota lo que
+   *  cuesta un detalle. Sin él ese 40 % del ancho quedaba sin reglar, y un
    *  formulario no deja una columna vacía. No inventa nada: resume el
    *  costo que el movimiento «la consecuencia» ya desarrolla en prosa, y
    *  deja el precio de cada decisión escaneable en una sola pasada. */
@@ -51,7 +51,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
   <div
     class="grid grid-cols-[2.25rem_1fr] items-baseline gap-x-3 border-t-[1.5px] border-rule-strong pt-3 lg:grid-cols-[2.25rem_1fr_14rem] lg:gap-x-6"
   >
-    <span class="score text-[0.9375rem] text-form-soft" aria-hidden="true">
+    <span class="num text-[0.9375rem] text-form-soft" aria-hidden="true">
       {String(n).padStart(2, '0')}
     </span>
     <h2
@@ -63,7 +63,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
     {
       cost && (
         <p class="col-start-2 mt-1 lg:col-start-3 lg:mt-0 lg:text-end">
-          <span class="field-label">{t('decision.cost')}</span>
+          <span class="plate">{t('decision.cost')}</span>
           <span class="mt-0.5 block text-[0.8125rem] leading-snug text-graphite-soft">{cost}</span>
         </p>
       )
@@ -74,7 +74,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
     {
       shown.includes('situation') && (
         <>
-          <dt class="field-label border-t border-rule pt-2">{t('decision.situation')}</dt>
+          <dt class="plate border-t border-rule pt-2">{t('decision.situation')}</dt>
           <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
             <slot name="situation" />
           </dd>
@@ -84,7 +84,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
     {
       shown.includes('broke') && (
         <>
-          <dt class="field-label border-t border-rule pt-2">{t('decision.broke')}</dt>
+          <dt class="plate border-t border-rule pt-2">{t('decision.broke')}</dt>
           <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
             <slot name="broke" />
           </dd>
@@ -94,7 +94,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
     {
       shown.includes('choice') && (
         <>
-          <dt class="field-label border-t border-rule pt-2">{t('decision.choice')}</dt>
+          <dt class="plate border-t border-rule pt-2">{t('decision.choice')}</dt>
           <dd
             class="prose-sheet [--measure:62ch] pb-4 pt-1 font-medium sm:border-t sm:border-rule sm:pt-2"
           >
@@ -106,7 +106,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
     {
       shown.includes('rejected') && (
         <>
-          <dt class="field-label border-t border-rule pt-2">{t('decision.rejected')}</dt>
+          <dt class="plate border-t border-rule pt-2">{t('decision.rejected')}</dt>
           <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
             <slot name="rejected" />
           </dd>
@@ -116,7 +116,7 @@ const shown = rows.filter((r) => r.show).map((r) => r.slot);
     {
       shown.includes('consequence') && (
         <>
-          <dt class="field-label border-t border-rule pt-2">{t('decision.consequence')}</dt>
+          <dt class="plate border-t border-rule pt-2">{t('decision.consequence')}</dt>
           <dd class="prose-sheet [--measure:62ch] pb-4 pt-1 sm:border-t sm:border-rule sm:pt-2">
             <slot name="consequence" />
           </dd>
