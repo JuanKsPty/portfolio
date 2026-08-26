@@ -158,7 +158,7 @@ const es: Profile = {
 
   aboutBody: [
     'Estudio Ingeniería de Sistemas de Información Gerencial en la Universidad Tecnológica de Panamá, y en paralelo cursé el Técnico en Desarrollo Web en la Universidad Católica Santa María La Antigua.',
-    'Escribo casos en vez de tarjetas de proyecto porque una lista de tecnologías no dice si alguien sabe decidir. Cada caso nombra la alternativa que descarté y la razón concreta por la que perdió, y declara lo que todavía no está construido antes de que lo encuentres tú. Cada cifra se rastrea a un archivo y una línea.',
+    'Cada proyecto abre diciendo qué es, cómo está construido y con qué. Debajo, a un clic, está el caso completo: la alternativa que descarté con la razón concreta por la que perdió, y lo que todavía no está construido, dicho antes de que lo encuentres tú. Cada cifra se rastrea a un archivo y una línea.',
   ],
 };
 
@@ -275,7 +275,7 @@ const en: Profile = {
 
   aboutBody: [
     'I study Management Information Systems Engineering at Universidad Tecnológica de Panamá, and alongside it I took a Technical Certificate in Web Development at Universidad Católica Santa María La Antigua.',
-    'I write cases instead of project cards because a list of technologies says nothing about whether someone can decide. Every case names the alternative I rejected and the concrete reason it lost, and declares what is not built yet before you find it yourself. Every figure traces back to a file and a line.',
+    'Every project opens by saying what it is, how it is built and with what. One click below sits the full case: the alternative I rejected with the concrete reason it lost, and what is not built yet, said before you find it yourself. Every figure traces back to a file and a line.',
   ],
 };
 

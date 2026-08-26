@@ -6,22 +6,19 @@ name: mundial-2026-ml
 summary: 'A World Cup 2026 predictor: it estimates how each match ends and simulates the whole tournament five thousand times to give each team its chance of winning.'
 cover: ../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp
 coverAlt: "The predictor's interface. Two team selectors showing Argentina and France, and below them the calibrated probabilities as bars: Argentina win 47.1%, draw 22.7%, France win 30.2%. Underneath, the Poisson score matrix with the Dixon-Coles correction as a seven-by-seven heatmap, with the predicted score's cell outlined."
-title: How much accuracy survives an honest cut by date
-thesis: 59.96% over 7,797 matches the model never saw, and five of my fourteen features leak.
+tagline: World Cup 2026 predictor
+architecture:
+  line: 'A four-step pipeline — data, features, models and backtest — over 49,509 matches stored in SQLite, with the features built forward in time and a dashboard at the end.'
+  notes:
+    - 'The history comes from a public dataset of international matches going back to 1872. Modelling starts in 2000, which is 25,444 rows.'
+    - 'Every row carries Elo, recent form, head-to-head and ranking, and Elo updates after the row is emitted so it never reads its own result.'
+    - 'The training cut is a date and not a percentage: train through 2021, calibrate 2022 to 2024, test from 2025 onward.'
+    - 'The scoreline comes from a Poisson with the Dixon-Coles correction, and the full tournament is simulated by Monte Carlo five thousand times.'
+takeaway: 'Hunting the leak in my own code was worth more than pushing accuracy up. I found five contaminated features out of fourteen and published them along with what fixing them would cost, so the metrics in the repository are an optimistic ceiling — and I am the one saying it, before whoever reads the code does.'
 role: Data, features, modelling, backtesting and simulation
 timeframe: July 2026
 status: Course project, scope my own
 repoUrl: https://github.com/JuanKsPty/mundial-2026-ml
-facts:
-  - 49,509 rows, 49,506 with a score
-  - 25,444 modelled rows
-  - 7,797 test matches
-  - 59.96% accuracy, an optimistic ceiling
-  - 0.172 RPS
-  - five leaks I documented myself
-keyFigure:
-  value: 59.96% accuracy
-  label: over 7,797 matches the model never saw in training. Log-loss 0.879 · RPS 0.172. Measured with five leaking features inside, so read it as a ceiling.
 limits:
   - 'Three of the fourteen features carry a FIFA snapshot dated 2026-06-11 into every row back to 2000.'
   - 'Two more leak the future: the penalty win rates are aggregated over all of shootouts.csv before the split.'
@@ -65,8 +62,10 @@ sheet:
     note: goals MAE 0.95, the mean of two MAEs (home and away), not the error per match
 ---
 
+
 import prediccion from '../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp';
 
+<FullCase locale="en">
 
 This started as coursework for the Programming subject at UTP and grew for a concrete reason: almost everything published on football prediction reports its accuracy over a random split, and a random split on time-ordered data lets the model learn from the future. I wanted to know how much of that accuracy survives an honest cut by date.
 
@@ -258,8 +257,4 @@ How far apart the two builds are, I do not know, because I have not re-run the b
 
 </Honest>
 
-## What I took from it
-
-What I take from this is not the 59.96%, it is having learned to distrust my own methodological claims. I built the whole pipeline around the idea that an honest temporal split is the only one that produces a comparable number, wrote that in the README, and then found that five of my fourteen features violated it, in two ways I had to find separately. The lesson is that "no leakage" is not a property you declare, it is a property you audit feature by feature — and that the hard leaks never come from the target. One came from an auxiliary table that looked static and was not. The other came from an aggregate I computed before the split instead of inside it, which is how a date wall I was proud of ended up with a door in it.
-
-The second thing I take is smaller: validate the data source on day one. That twenty-line script saved three weeks of building on data that did not exist.
+</FullCase>

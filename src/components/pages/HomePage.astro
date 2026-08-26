@@ -7,6 +7,8 @@ import { caseStudyPath, routePath } from '../../i18n/routes';
 import { localizedEntries } from '../../i18n/content';
 import { useT } from '../../i18n/ui';
 import { PROFILE } from '../../data/profile';
+import StackLine from '../StackLine.astro';
+import StackLevels from '../StackLevels.astro';
 
 interface Props {
   locale: Locale;
@@ -116,31 +118,34 @@ const roboticsPlate =
       {
         cases.map((c) => (
           <li class="case">
-            <a class="case__hit" href={caseStudyPath(locale, c.data.translationKey)}>
-              {/* La captura va DENTRO del enlace, así que su texto
-                  alternativo se acumularía al nombre accesible: un lector
-                  de pantalla oiría cuarenta palabras de descripción más el
-                  nombre más el resumen como una sola etiqueta de enlace,
-                  tres veces seguidas. Aquí la imagen es redundante —el
-                  resumen de al lado dice lo mismo en palabras—, así que va
-                  con alt vacío. La descripción completa sigue viva en la
-                  página del caso, donde la imagen no es un enlace. */}
-              {c.data.cover && (
-                <span class="case__shot">
-                  <Image
-                    src={c.data.cover}
-                    alt=""
-                    widths={[420, 840, 1260]}
-                    sizes="(min-width: 52rem) 26rem, calc(100vw - 2rem)"
-                    loading="lazy"
-                  />
-                </span>
-              )}
-              <span class="case__body">
-                <span class="casename">{c.data.name}</span>
-                <span class="case__say">{c.data.summary}</span>
+            {/* La captura NO va dentro del enlace. Cuando iba, un lector de
+                pantalla oía las cuarenta palabras de su descripción más el
+                nombre más el resumen como una sola etiqueta de enlace, tres
+                veces seguidas. Aquí es redundante —el resumen dice lo mismo
+                en palabras— así que va con alt vacío, y el enlace es el
+                nombre, que es lo que el lector viene a pulsar. */}
+            {c.data.cover && (
+              <span class="case__shot">
+                <Image
+                  src={c.data.cover}
+                  alt=""
+                  widths={[420, 840, 1260]}
+                  sizes="(min-width: 52rem) 22rem, calc(100vw - 2rem)"
+                  loading="lazy"
+                />
               </span>
-            </a>
+            )}
+
+            <div class="case__body">
+              <h3 class="casename">
+                <a href={caseStudyPath(locale, c.data.translationKey)}>{c.data.name}</a>
+              </h3>
+              <p class="case__say">{c.data.summary}</p>
+              <p class="case__arch">{c.data.architecture.line}</p>
+              <div class="case__stack">
+                <StackLine stack={c.data.stack} />
+              </div>
+            </div>
           </li>
         ))
       }
@@ -177,39 +182,31 @@ const roboticsPlate =
     </div>
   </section>
 
-  {/* ── El stack, como leyenda de tramas ─────────────────────────── */}
-  {/* En un plano, la leyenda dice qué material es cada trama. Aquí dice
-      cuánto uso de verdad cada herramienta, que es la misma pregunta:
-      una lista sin agrupar es lo menos creíble de un portfolio, porque
-      todo lector sabe que algo de ahí es aspiracional y no cuál. */}
+  {/* ── Con qué trabajo, y cuánto ────────────────────────────────── */}
+  {/* Agrupado por nivel de uso real: una lista sin agrupar es lo menos
+      creíble de un portfolio. La evidencia de cada nivel vive en Sobre
+      mí; aquí sólo el nivel y las herramientas. */}
   <section class="shell mt-16 sm:mt-20" aria-labelledby="stack">
     <div class="rule-cut pt-3">
       <h2 id="stack" class="sechead">{t('section.stack')}</h2>
     </div>
 
-    <dl class="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-      {
-        p.stack.map((level, i) => (
-          <div class="grid grid-cols-[2.75rem_1fr] items-start gap-x-4">
-            <dt class:list={['hatch', `hatch-${i + 1}`]} aria-hidden="true" />
-            <dd class="min-w-0">
-              <span class="plate">{level.level}</span>
-              <p class="stackitems">{level.items.join(' · ')}</p>
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+    <div class="mt-6">
+      <StackLevels levels={p.stack} />
+    </div>
   </section>
 
   {/* ── Cierre ───────────────────────────────────────────────────── */}
+  {/* Era un segundo bloque de material en la misma página. Una sola banda
+      oscura por sitio —la del nombre— y el cierre se resuelve con tipo
+      grande sobre el papel, que es lo que hace el resto del sitio. */}
   <section class="shell mt-16 sm:mt-24" aria-labelledby="cierre">
-    <div class="poche px-5 py-9 sm:px-10 sm:py-14">
+    <div class="rule-cut pt-3">
       <h2 id="cierre" class="pitch">{t('contact.pitch')}</h2>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <a class="btn btn-onmass" href="mailto:juandcp.dev@gmail.com">juandcp.dev@gmail.com</a>
-        <a class="btn btn-onmass-ghost" href={routePath(locale, 'about')}>{t('link.aboutMe')}</a>
-      </div>
+    </div>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a class="btn" href="mailto:juandcp.dev@gmail.com">juandcp.dev@gmail.com</a>
+      <a class="btn btn-ghost" href={routePath(locale, 'about')}>{t('link.aboutMe')}</a>
     </div>
   </section>
 </div>
@@ -266,8 +263,15 @@ const roboticsPlate =
     text-wrap: balance;
   }
 
-  /* Un sistema en la portada: nombre y una línea, nada más. El área de
-     clic es la fila entera, no sólo el título. */
+  /* Un sistema en la portada: la captura, el nombre, qué es, cómo está
+     construido y con qué. Lo que me llevo de cada uno vive en Proyectos:
+     aquí sobra para decidir si abrirlo y no para juzgarlo.
+
+     El área de clic es el nombre y no la fila entera. Cuando era la fila,
+     el nombre accesible del enlace acumulaba el texto alternativo de la
+     captura más el resumen más la línea de arquitectura más el stack: un
+     lector de pantalla oía sesenta palabras por proyecto como una sola
+     etiqueta. */
   .cases {
     list-style: none;
     margin: 0;
@@ -275,28 +279,23 @@ const roboticsPlate =
   }
 
   .case {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.75rem;
     border-block-end: var(--w-hair) solid var(--ink-rule-strong);
   }
 
-  .case__hit {
-    display: grid;
-    gap: 1rem;
-    padding-block: 1.5rem;
-    text-decoration: none;
-    color: inherit;
-  }
-
   @media (min-width: 52rem) {
-    .case__hit {
-      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-      gap: 3rem;
-      align-items: center;
+    .case {
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+      gap: 2.75rem;
+      align-items: start;
       padding-block: 2.25rem;
     }
   }
 
-  /* La captura va enmarcada como una hoja anexada al plano: marco de una
-     línea y un poco de aire dentro, nunca una tarjeta con sombra. */
+  /* La captura va enmarcada como una hoja anexada: marco de una línea y
+     un poco de aire dentro, nunca una tarjeta con sombra. */
   .case__shot {
     display: block;
     border: var(--w-hair) solid var(--ink-rule-strong);
@@ -326,45 +325,63 @@ const roboticsPlate =
   @media (min-width: 52rem) {
     .case__shot {
       max-width: none;
+      margin-block-start: 0.35rem;
     }
   }
 
   .case__body {
-    display: block;
     min-width: 0;
   }
 
   /* El nombre del sistema es un identificador —así se llama el
      repositorio—, y mono está reservada exactamente para eso. */
   .casename {
-    display: inline-block;
     font-family: var(--font-code);
     font-size: var(--fs-title);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1.1;
-    /* El subrayado en reposo no es negociable: sin él, el destino
-       primario de la portada se lee como texto corriente. */
-    background-image: linear-gradient(var(--ink-form-soft), var(--ink-form-soft));
-    background-size: 100% 1px;
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    padding-block-end: 3px;
+    overflow-wrap: break-word;
   }
 
-  .case__hit:hover .casename {
-    background-image: linear-gradient(var(--graphite), var(--graphite));
-    background-size: 100% 2px;
+  /* El subrayado en reposo no es negociable: sin él, el destino primario
+     de la portada se lee como texto corriente. */
+  .casename a {
+    color: var(--graphite);
+    text-decoration-line: underline;
+    text-decoration-color: var(--ink-form-soft);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .casename a:hover {
+    text-decoration-color: var(--graphite);
+    text-decoration-thickness: 2px;
   }
 
   .case__say {
-    display: block;
     margin-block-start: 0.7rem;
     max-width: 56ch;
     font-size: var(--fs-base);
     line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Cómo está construido, en una frase. La versión larga —con sus
+     renglones— vive en la página del proyecto. */
+  .case__arch {
+    margin-block-start: 0.85rem;
+    max-width: 62ch;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
     color: var(--graphite-soft);
     text-wrap: pretty;
+  }
+
+  .case__stack {
+    margin-block-start: 0.9rem;
+    padding-block-start: 0.75rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule);
   }
 
   .striphead {
@@ -395,13 +412,6 @@ const roboticsPlate =
     text-wrap: pretty;
   }
 
-  .stackitems {
-    margin-block-start: 0.3rem;
-    font-size: var(--fs-sm);
-    line-height: 1.6;
-    color: var(--graphite);
-  }
-
   .morelink {
     display: inline-block;
     margin-block-start: 0.9rem;
@@ -420,54 +430,13 @@ const roboticsPlate =
     border-block-end-color: var(--graphite);
   }
 
-  /* Leyenda de tramas. Cada nivel de uso tiene su densidad: sólido para
-     lo de todos los días, y cada vez más abierto según baja el uso. */
-  .hatch {
-    height: 1.6rem;
-    border: var(--w-hair) solid var(--graphite);
-  }
-  .hatch-1 {
-    background: var(--graphite);
-  }
-  .hatch-2 {
-    background: repeating-linear-gradient(-45deg, var(--graphite) 0 1.5px, transparent 1.5px 5px);
-  }
-  .hatch-3 {
-    background: repeating-linear-gradient(-45deg, var(--ink-form) 0 1px, transparent 1px 6px);
-  }
-  .hatch-4 {
-    background: radial-gradient(var(--ink-form-soft) 0.7px, transparent 0.8px);
-    background-size: 5px 5px;
-  }
-
   .pitch {
     font-size: var(--fs-h1);
     font-weight: 700;
     letter-spacing: -0.038em;
     line-height: 1.02;
-    color: var(--mass-ink);
     max-width: 18ch;
     text-wrap: balance;
   }
 
-  /* Los controles dentro del poché invierten, porque el material que los
-     rodea es el sólido y no el papel. */
-  .btn-onmass {
-    background: var(--mass-ink);
-    color: var(--mass);
-    border-color: var(--mass-ink);
-  }
-  .btn-onmass:hover {
-    background: transparent;
-    color: var(--mass-ink);
-  }
-  .btn-onmass-ghost {
-    background: transparent;
-    color: var(--mass-ink);
-    border-color: var(--mass-ink);
-  }
-  .btn-onmass-ghost:hover {
-    background: var(--mass-ink);
-    color: var(--mass);
-  }
 </style>

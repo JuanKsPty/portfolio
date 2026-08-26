@@ -6,22 +6,19 @@ name: mundial-2026-ml
 summary: 'Un predictor del Mundial 2026: estima cómo termina cada partido y simula el torneo completo cinco mil veces para dar la probabilidad de que gane cada selección.'
 cover: ../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp
 coverAlt: 'Interfaz del predictor con Argentina contra Francia: las probabilidades calibradas en barras —victoria de Argentina 47,1 %, empate 22,7 %, victoria de Francia 30,2 %— y el marcador predicho 1-0. Debajo, la matriz de marcadores de Poisson con corrección Dixon-Coles como un mapa de calor de siete por siete, con la celda del marcador predicho recuadrada.'
-title: Cuánta accuracy sobrevive a un corte honesto por fecha
-thesis: 59,96 % sobre 7.797 partidos que el modelo nunca vio, y cinco de mis catorce variables tienen fuga.
+tagline: predictor del Mundial 2026
+architecture:
+  line: 'Un pipeline de cuatro pasos —datos, variables, modelos y backtest— sobre 49.509 partidos guardados en SQLite, con las variables construidas hacia adelante en el tiempo y un tablero al final.'
+  notes:
+    - 'El histórico sale de un dataset público de partidos internacionales desde 1872. Se modela desde 2000, que son 25.444 filas.'
+    - 'Cada fila lleva Elo, forma reciente, historial directo y ranking, y el Elo se actualiza después de emitir la fila para que no lea su propio resultado.'
+    - 'El corte de entrenamiento es una fecha y no un porcentaje: entrenamiento hasta 2021, calibración de 2022 a 2024, prueba de 2025 en adelante.'
+    - 'El marcador sale de un Poisson con corrección Dixon-Coles, y el torneo completo se simula por Monte Carlo cinco mil veces.'
+takeaway: 'Buscar la fuga en mi propio código valió más que subir la accuracy. Encontré cinco variables contaminadas de catorce y las publiqué con lo que costaría arreglarlas, así que las métricas del repositorio son un techo optimista — y lo digo yo antes de que lo encuentre quien lea el código.'
 role: Datos, features, modelado, backtest y simulación
 timeframe: Julio de 2026
 status: Proyecto de curso, alcance propio
 repoUrl: https://github.com/JuanKsPty/mundial-2026-ml
-facts:
-  - 49.509 filas, 49.506 con marcador
-  - 25.444 filas modeladas
-  - 7.797 partidos de prueba
-  - accuracy 59,96 %, techo optimista
-  - RPS 0,172
-  - cinco fugas documentadas por mí
-keyFigure:
-  value: 59,96 % de acierto
-  label: sobre 7.797 partidos que el modelo nunca vio en entrenamiento. Log-loss 0,879 · RPS 0,172. Medido con las cinco fugas dentro, así que léelo como un techo.
 limits:
   - 'Tres de las catorce variables arrastran el mismo snapshot FIFA de 2026 a cada fila desde 2000: fifa_diff y sus dos interacciones con la forma.'
   - 'Otras dos filtran el futuro por otra vía: la tasa de penales se agrega sobre todas las tandas, hasta las del 7 de julio de 2026, antes del corte.'
@@ -65,8 +62,10 @@ sheet:
     note: 'MAE de goles 0,95: el promedio de dos MAE, el de goles del local y el del visitante, no el error por partido'
 ---
 
+
 import prediccion from '../../../assets/case-studies/mundial-2026-ml/prediccion-dixon-coles.webp';
 
+<FullCase locale="es">
 
 Esto empezó como una entrega para la materia de Programación en la UTP y creció por una razón concreta: casi todo lo que se publica sobre predicción de fútbol reporta su accuracy sobre una partición aleatoria, y una partición aleatoria en datos con orden temporal deja que el modelo aprenda del futuro. Quise saber cuánto de esa accuracy sobrevive a un corte honesto por fecha.
 
@@ -260,8 +259,4 @@ En el modo que simula el torneo completo, el sorteo del cuadro es aleatorio en v
 
 </Honest>
 
-## Qué me llevo
-
-Lo que me llevo no es el 59,96 %, es haber aprendido a desconfiar de mis propias afirmaciones metodológicas. Construí todo el pipeline alrededor de la idea de que una partición temporal honesta es la única que produce un número comparable, escribí eso en el README, y luego encontré que cinco de mis catorce variables lo violaban — y las dos últimas las encontré después de haber publicado las métricas, cuando ya había declarado en público que la fuga era una sola. La lección es que «sin fuga» no es una propiedad que se declara, es una propiedad que se audita variable por variable, incluidas las derivadas — y que la fuga difícil no viene del objetivo: viene de una tabla auxiliar que parecía estática y de un agregado calculado una sola vez, fuera del bucle que sí respeta el tiempo.
-
-La segunda cosa que me llevo es más pequeña: validar la fuente de datos el primer día. Ese script de veinte líneas ahorró tres semanas de construir sobre datos que no existían.
+</FullCase>

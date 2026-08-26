@@ -6,29 +6,26 @@ name: loklflow
 summary: 'A system for running a whole restaurant: order taking, kitchen display, floor plan, inventory, cash close-out and per-role permissions.'
 cover: ../../../assets/case-studies/loklflow/kds-cocina.webp
 coverAlt: 'loklflow kitchen display: three columns — pending with three orders, preparing with two, ready with one — where each card carries the order number, the table and the elapsed time, grey at two minutes and red at twenty-four.'
-title: The server lives inside the restaurant
-thesis: A point of sale whose server is on the premises, and a server it is safe to talk to twice.
+tagline: system for running a restaurant
+architecture:
+  line: 'The server — NestJS and PostgreSQL — runs inside the premises on a UPS, and the till, the waiters and the kitchen talk to it over the internal WiFi. The cloud only takes the remote dashboard and the backup.'
+  notes:
+    - 'One monorepo with two applications: the API in NestJS and the interface in Next.js.'
+    - 'Orders and table state travel live over WebSocket, with no screen reload.'
+    - 'The uuid the device generates is the primary key of the order and of its lines, so replaying an operation returns the state instead of duplicating the bill.'
+    - 'With the API down, the three operating screens keep working against a queue on the device itself. Taking payment and opening a till shift still require the network, on purpose.'
+takeaway: 'In a system that has to survive without a network, the half you cannot add afterwards is the server half. Having a replayed operation return the state instead of duplicating the charge had to exist before the queue on the device did: you cannot get there in the other order, because by then the double charges are already in the database.'
 role: Design, backend, frontend, database and infrastructure
 timeframe: May — August 2026
 status: 'Deployed and running, no demo credentials published'
 stamp: restricted
 demoUrl: https://loklflow.juank.tech
 repoUrl: https://github.com/JuanKsPty/loklflow
-facts:
-  - 27,931 lines of TypeScript
-  - 26 tables
-  - 94 API operations
-  - 42 screens
-  - 79 integration tests against a real PostgreSQL
-  - 'deployed at loklflow.juank.tech, closed behind login'
-keyFigure:
-  value: 5 replays → 1 row
-  label: the same uuid sent five times leaves one single row. Tested against a real PostgreSQL, with the migrations running from scratch.
 limits:
-  - 'The offline runtime does not exist: no local database, no Service Worker, no sync queue.'
-  - 'Redis is a production dependency and a service in the compose file, without a single import in the code.'
-  - 'It is single-establishment: there is no tenant_id in any of the 26 tables.'
-  - 'There are no background jobs and no end-to-end tests.'
+  - 'Taking payment and opening a till shift still require the network: the offline queue covers service, not money.'
+  - 'Redis is a production dependency and declared in the config, and nothing connects to it.'
+  - 'It is single-establishment: there is no tenant_id in any of the 30 tables.'
+  - 'There are no background jobs: the cash count and the reports are computed when someone asks.'
 stack:
   - layer: Backend
     items: ['NestJS 11', 'TypeORM', 'Socket.io']
@@ -41,21 +38,26 @@ stack:
   - layer: Infrastructure
     items: [Docker, 'GitHub Actions']
 sheet:
-  - value: '27,931'
+  - value: '48,249'
     label: Lines of TypeScript
-    note: 420 tracked files, tests included
-  - value: '26'
+    note: 603 tracked files, tests included
+  - value: '30'
     label: Tables created by migration
-    note: the data model documents 31
-  - value: '94'
+    note: across 10 migrations
+  - value: '117'
     label: Documented API operations
-    note: 19 controllers, health and ready included
-  - value: '42'
+    note: 21 controllers, health and ready included
+  - value: '49'
     label: Screens
-    note: all Server Components
-  - value: '79'
+  - value: '398'
+    label: Unit tests
+    note: across 43 files
+  - value: '286'
     label: Integration tests
     note: against a real PostgreSQL, migrated from zero
+  - value: '23'
+    label: End-to-end tests
+    note: 8 Playwright suites in a real browser
   - value: '30'
     label: Permissions
     note: 5 roles, deny by default
@@ -66,9 +68,11 @@ sheet:
     label: Lines that connect to Redis
 ---
 
+
 import plano from '../../../assets/case-studies/loklflow/editor-de-plano.webp';
 import kds from '../../../assets/case-studies/loklflow/kds-cocina.webp';
 
+<FullCase locale="en">
 
 In a restaurant in Panama City the internet goes down. Not always and not for long, but it goes down at 8:40 on a Friday with fourteen tables occupied. A cloud-hosted point of sale stops taking payment at that moment; one hosted on the premises does not.
 
@@ -92,7 +96,7 @@ A cloud API with the venue's network as a thin client, which is the default arch
 </Fragment>
 <Fragment slot="consequence">
 
-The internet stops being a dependency for operating. The cost is large and worth stating: a real deployment means putting a machine in a kitchen, so what I keep running at loklflow.juank.tech is a remote instance, an exception made to show the system. And that exception is precisely the failure mode this case describes — the 42 screens are Server Components with no offline runtime, so the moment its link drops it stops rendering.
+The internet stops being a dependency for operating. The cost is large and worth stating: a real deployment means putting a machine in a kitchen, so what I keep running at loklflow.juank.tech is a remote instance, an exception made to show the system. And that exception is the only deployment of this system that depends on its link for everything and not just for taking payment.
 
 </Fragment>
 </Decision>
@@ -226,17 +230,17 @@ Access control is deny-by-default: `JwtAuthGuard` and `PermissionsGuard` are reg
 
 There are two ways in, because a dining room is not an office: email and password for administration, and a four-digit PIN for floor staff, who are not going to type a long password into a tablet every time. The lifetimes differ on purpose — 15 minutes of access and 7 days of refresh for email, 4 hours and 12 hours for the PIN. And refresh propagates the original login method: pinning it to `'email'` downgraded a PIN session to 15 minutes **and falsified the audit log**, which was the more serious of the two problems. Every refresh issues a unique identifier, because two logins in the same second produced a byte-identical token against a unique column.
 
-## The offline contract is written. The runtime is not.
+## The two halves of offline
 
-A system that survives losing the network has two halves. The first is that the server knows how to receive the same operation twice without charging for it twice. The second is that the client knows how to store the operation while there is no server and resend it when it comes back. They were built in that order on purpose.
+A system that survives losing the network has two halves. The first is that the server knows how to receive the same operation twice without charging for it twice. The second is that the client knows how to store the operation while there is no server and resend it when it comes back. They were built in that order on purpose, and the order **is** the decision.
 
-**The first half is done, and it is the one you cannot add later.** An order's primary key is the uuid the device generates, so a resend does not have to translate identifiers: it is the same row. Payments accept an idempotency key with a unique index. The order number comes from a sequence. Eight simultaneous creations produce eight distinct numbers; five replays of the same uuid produce one single row. Both are asserted by integration tests that run against a real PostgreSQL with the migrations applied from zero.
+**The first half is the one you cannot add later.** An order's primary key is the uuid the device generates, so a resend does not have to translate identifiers: it is the same row. Payments accept an idempotency key with a unique index. The order number comes from a sequence. Eight simultaneous creations produce eight distinct numbers; five replays of the same uuid produce one single row. Both are asserted by integration tests that run against a real PostgreSQL with the migrations applied from zero.
 
-**The second half is not there.** There is no Service Worker, no client-side database, no IndexedDB, no sync queue, no conflict resolution. All 42 screens are Server Components fetching without cache, so **today the application does not render without a server**. The only thing that exists on the client side is the distinction between "there is no network" and "the server answered badly", which are two different notices because they are two different problems for whoever is taking payment at that moment.
+**The second half was built on top of it.** There is a queue of operations in IndexedDB, ordered per bill, with backing-off retries and a cross-tab lock so two tabs never resend the same thing. The three operating surfaces — floor, order pad and kitchen — read from the device itself and keep working with the API down. What does **not** enter the queue is money: taking payment and opening a till shift still require the network, on purpose. A queued charge is resent with nobody watching the result, and in a till shift that is a cash count that does not add up; I would rather the cashier sees "no network" than believes the charge went through.
 
-I say it in this order because the order **is** the decision. A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a demo that works without WiFi and overcharges.
+A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a demo that works without WiFi and overcharges.
 
-What is missing is frontend work against a server contract that is already fixed and tested. What is done is the contract.
+The server contract was fixed first and the client queue leaned on it. You cannot get there in the other order: by the time you want the contract, the double charges are already in the database.
 
 <Figure
   src={plano}
@@ -254,19 +258,21 @@ What is missing is frontend work against a server contract that is already fixed
 
 The concurrency claims are the ones worth running, because they are the only ones you cannot verify by reading. `pnpm --filter=api test:int` boots the real application against a real PostgreSQL and applies the migrations from zero on every run — which also verifies that the schema builds by itself. Inside there is a test that fires eight simultaneous order creations and asserts the numbers are distinct, another that fires five replays of the same uuid and asserts `count(*) = 1`, and another that fires three simultaneous shift openings and asserts exactly one stays open.
 
+On top of that, two Playwright suites run in a real browser — eight files under `apps/web/e2e/` — and two of them go straight at this: `offline-sync.spec.ts` and `service-worker.spec.ts`.
+
 The rest is readable: the global guards are in the root module, the 30 permissions in a seed file, and the partial index in its migration.
 
-<Honest title="The offline runtime does not exist">
+<Honest title="Money still requires the network">
 
-It is set out above, and it is the project's largest gap: there is a server contract and no client that takes advantage of it. Building it means a Service Worker, a database in the browser, a queue ordered by timestamp, and converting the operational screens from Server Components into something that can render from local data. It is phase 4 of the roadmap, and the repository's `README.md` puts that phase at 15%: server idempotency done, the rest of it pending.
+The offline queue covers service — taking an order, advancing it, seeing it in the kitchen — and leaves out taking payment and opening a till shift. That is deliberate and not an outstanding item: a queued charge is resent with nobody watching the result, and in a till shift that is a cash count that does not add up.
 
-What would change the order I do it in is a real pilot in a venue: with someone actually taking payment, the value of the screen rendering without a server rises far above anything else outstanding. The instance running today makes the point in reverse — it renders only while its link holds, which is the one thing an installation on the premises is not supposed to depend on.
+What it would cost to close is not the queue, which already exists. It is deciding what the system does when a queued charge fails on resend and the customer has already left: who absorbs the difference and who finds out. I do not have that answer, and until I do, taking payment keeps asking for the network.
 
 </Honest>
 
 <Honest title="Redis is declared and unused">
 
-It is `ioredis`, in the API's production dependencies, and a service in `docker-compose.yml`, and **there is not one line of code that imports it**. It is reserved for the Socket.io adapter once there is more than one API process, and today there is one.
+It is `ioredis`, in the API's production dependencies, a service in `docker-compose.yml`, and a config file the root module loads, and **there is not one line that connects to it**. The rate limiter uses the in-memory store, which is the right call while there is a single API process inside the venue. It is reserved for the Socket.io adapter and for the limiter's store the day there is more than one.
 
 I say so because a compose file with Redis in it implies an architecture that does not exist yet, and I would rather say it myself than have someone notice it reading the repository.
 
@@ -276,18 +282,14 @@ I say so because a compose file with Redis in it implies an architecture that do
 
 There is no `tenant_id` in any table, and the business configuration is a single-row table. The instance running today serves one venue, which fits the topology: if the server is inside the restaurant, there are not two restaurants on that server.
 
-Adding multi-tenancy later touches all 26 tables and touches every query. It is a decision I have not made, not one I have made in favour of.
+Adding multi-tenancy later touches all 30 tables and touches every query. It is a decision I have not made, not one I have made in favour of.
 
 </Honest>
 
-<Honest title="There are no background jobs and no end-to-end tests">
+<Honest title="There are no background jobs">
 
-The shift cash count and the reports are computed when someone asks for them. With one venue and one shift per cashier that is correct; with twenty venues it would stop being. And there is no Playwright: end-to-end coverage would arrive together with the offline core, which is when there are genuinely flows that can only be tested in a browser.
+The shift cash count and the reports are computed when someone asks for them. With one venue and one shift per cashier that is correct; with twenty venues it would stop being. Nothing runs outside the cycle of a request: no job queue, no cron, no separate process.
 
 </Honest>
 
-## What I took from it
-
-What I take from this is that the order in which you build the two halves of a problem is not a planning detail, it is the technical decision. I could have had a demo that works without WiFi in a week, and it would have overcharged. Instead I have a server it is safe to talk to twice, asserted by tests that fire genuinely concurrent operations, and a declared gap on the client.
-
-I also take a smaller and more practical rule: when a guarantee can go in an index, put it in an index. The service check stays to give the good message; the index is what stops the race from existing.
+</FullCase>

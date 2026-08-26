@@ -1,0 +1,59 @@
+---
+/* LA LÍNEA DE STACK.
+ *
+ *  Las tecnologías agrupadas por capa, compuestas como una sola línea de
+ *  identificadores: `backend Go 1.26 · chi · pgx │ datos PostgreSQL 17`.
+ *  Sustituye a las cuatro etiquetas sueltas que el índice sacaba de la
+ *  primera capa, y sube desde la ficha al pie: saber con qué está hecho
+ *  es lo segundo que un lector técnico pregunta, no lo último.
+ *
+ *  El nombre de la capa va en cian porque nombra; las tecnologías van en
+ *  grafito porque son el dato. El separador es una regla de 1px y no una
+ *  barra tipográfica: una barra en `ink-rule-strong` sería texto a 2:1 de
+ *  contraste, que es justo lo que la regla de la regla estructural
+ *  prohíbe. */
+interface Props {
+  stack: Array<{ layer: string; items: string[] }>;
+}
+
+const { stack } = Astro.props;
+---
+
+<p class="stackline">
+  {
+    stack.map(({ layer, items }, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true" class="stackline__cut"></span>}
+        <span class="stackline__layer">{layer}</span>{' '}
+        <span>{items.join(' · ')}</span>
+      </>
+    ))
+  }
+</p>
+
+<style>
+  .stackline {
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    line-height: 2.1;
+    color: var(--graphite);
+    max-width: 74ch;
+    text-wrap: pretty;
+  }
+
+  /* La capa se compone en minúsculas: es una etiqueta de campo dentro de
+     una línea de código, no un encabezado. */
+  .stackline__layer {
+    color: var(--ink-form);
+    text-transform: lowercase;
+  }
+
+  .stackline__cut {
+    display: inline-block;
+    width: var(--w-hair);
+    height: 0.85em;
+    margin-inline: 0.75rem;
+    background: var(--ink-rule-strong);
+    vertical-align: -0.08em;
+  }
+</style>

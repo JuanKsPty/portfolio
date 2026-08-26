@@ -1,0 +1,72 @@
+---
+/* ARQUITECTURA.
+ *
+ *  Cómo está construido el sistema, sacado del README de su repositorio.
+ *  `line` es una frase y es la que viaja al índice; `notes` la desarrolla
+ *  en la página de caso, un renglón por cosa que haya que saber.
+ *
+ *  No lleva dibujo. El diagrama que vive en la página de caso carga un
+ *  argumento concreto —el reenvío idempotente, la ventana expansiva— y no
+ *  es un plano de cajas; duplicarlo aquí como decoración sería data slop.
+ */
+interface Props {
+  label: string;
+  line: string;
+  notes?: string[];
+}
+
+const { label, line, notes } = Astro.props;
+---
+
+<div class="arch">
+  <p class="plate">{label}</p>
+  <p class="arch__line">{line}</p>
+  {
+    notes && notes.length > 0 && (
+      <ul class="arch__notes">
+        {notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    )
+  }
+</div>
+
+<style>
+  .arch__line {
+    margin-block-start: 0.5rem;
+    max-width: 64ch;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .arch__notes {
+    margin-block-start: 1rem;
+    display: grid;
+    gap: 0.55rem;
+    list-style: none;
+    padding: 0;
+    max-width: 68ch;
+  }
+
+  .arch__notes li {
+    position: relative;
+    padding-inline-start: 1.25rem;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  /* La marca de eje del sistema: un guion, no un punto y nunca un glifo. */
+  .arch__notes li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.72em;
+    width: 0.62rem;
+    height: var(--w-med);
+    background: var(--ink-form-soft);
+  }
+</style>

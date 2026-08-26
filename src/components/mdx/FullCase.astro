@@ -1,0 +1,113 @@
+---
+/* EL CASO COMPLETO, PLEGADO.
+ *
+ *  El argumento entero —las decisiones con su alternativa descartada, la
+ *  evidencia citada, los diagramas y las brechas— vive aquí dentro. Es lo
+ *  que distinguía al sitio y sigue estando; lo que cambió es que ya no es
+ *  lo primero que se encuentra un lector que evalúa en tres minutos.
+ *
+ *  `<details>` nativo, sin una línea de JavaScript: el sitio sigue en
+ *  cero scripts. El texto está en el DOM aunque el bloque esté cerrado,
+ *  así que un buscador lo indexa y la búsqueda del navegador lo abre
+ *  sola (Chrome expande un <details> al encontrar dentro). Con el CSS
+ *  desactivado se ve todo, que es la degradación correcta.
+ */
+import type { Locale } from '../../i18n/config';
+import { useT } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<details class="fullcase">
+  <summary class="fullcase__head">
+    <span class="fullcase__label">{t('case.fullCase')}</span>
+    <span aria-hidden="true" class="fullcase__mark"></span>
+  </summary>
+
+  <div class="fullcase__body prose-sheet">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .fullcase {
+    margin-block-start: clamp(2.5rem, 6vw, 3.5rem);
+    border-block-start: var(--w-cut) solid var(--graphite);
+  }
+
+  .fullcase__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1rem;
+    max-width: 62ch;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  /* Safari sigue pintando el triángulo por su pseudo-elemento propio. */
+  .fullcase__head::-webkit-details-marker {
+    display: none;
+  }
+
+  .fullcase__label {
+    font-size: var(--fs-base);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+
+  .fullcase__head:hover .fullcase__label {
+    color: var(--ink-form);
+  }
+
+  /* La marca es un más que se convierte en menos: dos reglas cruzadas, no
+     un glifo y no un icono. La vertical desaparece al abrirse. */
+  .fullcase__mark {
+    position: relative;
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .fullcase__mark::before,
+  .fullcase__mark::after {
+    content: '';
+    position: absolute;
+    background: var(--ink-form);
+  }
+
+  .fullcase__mark::before {
+    inset-block-start: 50%;
+    inset-inline: 0;
+    height: var(--w-med);
+    transform: translateY(-50%);
+  }
+
+  .fullcase__mark::after {
+    inset-inline-start: 50%;
+    inset-block: 0;
+    width: var(--w-med);
+    transform: translateX(-50%);
+  }
+
+  .fullcase[open] .fullcase__mark::after {
+    display: none;
+  }
+
+  .fullcase__body {
+    padding-block-end: 1rem;
+  }
+
+  /* El primer bloque de dentro no necesita su propio aire arriba: la
+     cabecera plegable ya lo puso. */
+  .fullcase__body > :global(:first-child) {
+    margin-block-start: 0;
+  }
+</style>

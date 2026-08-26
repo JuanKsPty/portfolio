@@ -77,10 +77,11 @@
   --w-med: 1.5px;
   --w-cut: 2.5px;
 
-  /* Rampa tipográfica: diez pasos, más `--fs-cota`, que existe sólo
-     para el valor de una cota y no forma parte de la escala de la
-     página. Los que crecen lo hacen con clamp, así que el par
-     móvil/escritorio no duplica el paso. */
+  /* Rampa tipográfica: nueve pasos. Los que crecen lo hacen con clamp,
+     así que el par móvil/escritorio no duplica el paso. El nombre de un
+     repositorio no sale de aquí: se compone en mono, con su propio
+     clamp en la página que lo pinta, porque es un identificador y no un
+     paso de la escala de texto. */
   --fs-plate: 0.6875rem;
   --fs-micro: 0.75rem;
   --fs-note: 0.8125rem;
@@ -91,7 +92,6 @@
   --fs-h2: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
   --fs-h1: clamp(1.875rem, 1.35rem + 2.6vw, 3rem);
   --fs-name: clamp(2.75rem, 1.1rem + 8.6vw, 7.5rem);
-  --fs-cota: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -206,7 +206,7 @@ body {
 
 /* Toda cifra de un plano se lee en columna. Si no se alinean, el plano
    está mal dibujado. */
-:where(table, .tnum, time, .num, .cota__val) {
+:where(table, .tnum, time, .num) {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }
@@ -378,72 +378,27 @@ body {
   }
 }
 
-/* ── La cota ──────────────────────────────────────────────────────── */
+/* ── Ficha de identificación ──────────────────────────────────────── */
 
-/* Una cifra suelta con un pie diminuto no dice nada — ése fue el fallo
-   del build anterior. Una cota, en cambio, SIEMPRE mide algo nombrado:
-   la línea marca la extensión, el valor la cuantifica y el texto dice
-   de qué. Los tres viajan juntos o no se dibuja. */
-.cota {
-  margin-block-start: 1.1rem;
-  max-width: 34rem;
-}
-
-/* La barra la compone Cota.astro con flexbox, para que los topes no se
-   deformen al estirarse. Aquí sólo vive la altura de la banda. */
-.cota__bar {
-  height: 22px;
-}
-
-.cota__val {
-  display: block;
-  font-family: var(--font-form);
-  font-weight: 700;
-  font-size: var(--fs-cota);
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: var(--graphite);
-  margin-block-start: 0.3rem;
-  text-wrap: balance;
-}
-
-.cota__what {
-  display: block;
-  margin-block-start: 0.3rem;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--graphite-soft);
-  max-width: 46ch;
-  text-wrap: pretty;
-}
-
-/* ── Cuadro de rótulo ─────────────────────────────────────────────── */
-
-/* El bloque que cierra cualquier lámina: quién dibujó, qué lámina,
-   qué revisión. Es el pie de página del mundo. */
+/* El bloque de pares etiqueta/valor que cierra la portada y el pie. Era
+   una caja con borde de 1,5px y celdas divididas por líneas verticales;
+   ahora son filas regladas sin recuadro, iguales a la ficha técnica de un
+   caso, porque el sitio dejó de estar hecho de cajas y pasó a estar hecho
+   de reglas. El marcado no cambió: las clases siguen nombrando lo mismo. */
 .titleblock {
-  border: var(--w-med) solid var(--graphite);
-  background: var(--stock-raised);
+  border-block-start: var(--w-med) solid var(--graphite);
 }
 
 .titleblock__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-block-end: var(--w-hair) solid var(--ink-rule-strong);
-}
-
-.titleblock__row:last-child {
-  border-block-end: 0;
+  gap: 0 1.5rem;
+  border-block-end: var(--w-hair) solid var(--ink-rule);
 }
 
 .titleblock__cell {
-  padding: 0.6rem 0.8rem;
-  border-inline-end: var(--w-hair) solid var(--ink-rule-strong);
+  padding-block: 0.55rem;
   min-width: 0;
-}
-
-.titleblock__cell:last-child {
-  border-inline-end: 0;
 }
 
 .titleblock__cell b {

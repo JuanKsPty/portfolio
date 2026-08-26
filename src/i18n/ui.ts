@@ -44,11 +44,9 @@ const es = {
   'section.contact': 'Hablemos',
 
   'work.intro':
-    'Los tres están explicados por lo que decidí y por lo que costó cada decisión, no por su lista de tecnologías. Cada uno nombra la alternativa que descarté, y declara lo que todavía no está construido.',
+    'Cada uno dice qué es, cómo está construido y con qué. El argumento completo —la alternativa que descarté y lo que todavía no está construido— vive dentro de cada proyecto.',
   'work.otherIntro':
     'Código mío que existe pero que no da para un caso. Lo pongo aquí para que nadie lo confunda con los tres de arriba.',
-  'work.gapsOne': 'brecha declarada',
-  'work.gapsMany': 'brechas declaradas',
 
   // ── Estados ──────────────────────────────────────────────────────
   'state.live': 'Verificable en vivo',
@@ -58,6 +56,7 @@ const es = {
   'field.role.own': 'Mi rol',
   'field.period': 'Cuándo',
   'field.state': 'Estado',
+  'field.architecture': 'Arquitectura',
 
   // ── Cuadro de rótulo ─────────────────────────────────────────────
   // El bloque es del mundo del plano; las palabras que lleva dentro no.
@@ -72,13 +71,10 @@ const es = {
   'plate.whatIDo': 'Qué hago',
 
   // ── Secciones de un caso ─────────────────────────────────────────
-  'case.problem': 'El problema',
-  'case.facts': 'Los hechos',
-  'case.decisions': 'Las decisiones',
-  'case.howToCheck': 'Cómo lo compruebas',
-  'case.limits': 'Lo que todavía no está',
-  'case.takeaway': 'Qué me llevo',
+  'case.takeaway': 'Lo que me llevo',
   'case.sheet': 'Ficha técnica',
+  'case.fullCase':
+    'El caso completo — las decisiones, la evidencia y lo que falta',
 
   'decision.situation': 'Situación',
   'decision.broke': 'Lo que rompía',
@@ -93,7 +89,7 @@ const es = {
   // Un despliegue cerrado por sesión no es una demo. El botón tiene que
   // decirlo antes del clic, no dejárselo al sello que va al lado.
   'link.demoLocked': 'Ver el despliegue (pide login)',
-  'link.readCase': 'Leer el caso completo',
+  'link.openProject': 'Ver el proyecto',
   'link.allWork': 'Ver los tres casos',
   'link.back': 'Volver a proyectos',
   'link.moreExperience': 'La experiencia completa',
@@ -140,11 +136,9 @@ const en: UIStrings = {
   'section.contact': "Let's talk",
 
   'work.intro':
-    'All three are explained by what I decided and what each decision cost, not by a list of technologies. Each one names the alternative I rejected, and declares what is not built yet.',
+    'Each one says what it is, how it is built and with what. The full argument — the alternative I rejected and what is not built yet — lives inside each project.',
   'work.otherIntro':
     'Code of mine that exists but is not substantial enough for a case study. It is here so nobody mistakes it for the three above.',
-  'work.gapsOne': 'declared gap',
-  'work.gapsMany': 'declared gaps',
 
   'state.live': 'Verifiable live',
   'state.restricted': 'Deployed · closed behind login',
@@ -152,6 +146,7 @@ const en: UIStrings = {
   'field.role.own': 'My role',
   'field.period': 'When',
   'field.state': 'Status',
+  'field.architecture': 'Architecture',
 
   'plate.work': 'Work',
   'plate.since': 'Since',
@@ -162,13 +157,9 @@ const en: UIStrings = {
   'plate.updated': 'Updated',
   'plate.whatIDo': 'What I do',
 
-  'case.problem': 'The problem',
-  'case.facts': 'The facts',
-  'case.decisions': 'The decisions',
-  'case.howToCheck': 'How you check it',
-  'case.limits': "What isn't there yet",
-  'case.takeaway': 'What I took from it',
+  'case.takeaway': 'What I take away',
   'case.sheet': 'Technical sheet',
+  'case.fullCase': 'The full case — the decisions, the evidence and what is missing',
 
   'decision.situation': 'Situation',
   'decision.broke': 'What was breaking',
@@ -180,7 +171,7 @@ const en: UIStrings = {
   'link.repo': 'See the code',
   'link.demo': 'Open the demo',
   'link.demoLocked': 'See the deployment (login required)',
-  'link.readCase': 'Read the full case',
+  'link.openProject': 'Open the project',
   'link.allWork': 'See all three cases',
   'link.back': 'Back to all work',
   'link.moreExperience': 'The full experience',

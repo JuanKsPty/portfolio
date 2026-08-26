@@ -5,7 +5,8 @@ import type { Locale } from '../../i18n/config';
 import { caseStudyPath } from '../../i18n/routes';
 import { localizedEntries } from '../../i18n/content';
 import { useT } from '../../i18n/ui';
-import Cota from '../Cota.astro';
+import Architecture from '../Architecture.astro';
+import StackLine from '../StackLine.astro';
 
 interface Props {
   locale: Locale;
@@ -19,93 +20,72 @@ const projects = await localizedEntries('projects', locale);
 
 /* PROYECTOS.
 
-   Recibe mi-cartera, que antes estaba también en la portada. Aquí sí
-   caben las brechas completas de cada caso: la portada enseña una y esta
-   página las lista todas, porque quien llegó hasta aquí ya decidió que
-   quiere el detalle.
+   Cada proyecto es un bloque con el mismo orden que la página de caso:
+   nombre, qué es, arquitectura, stack, lo que me llevo, código. El
+   nombre del repositorio manda y ocupa el tamaño mayor del bloque,
+   porque es lo que un lector técnico busca primero para ir a comprobarlo.
 
-   Se fue la fila de «total de la columna» que cerraba esta página. Sumar
-   tres cifras de unidades distintas —columnas de saldo, reenvíos y un
-   porcentaje— nunca produjo un número que significara algo. */
+   Se fueron dos cosas de aquí. La cifra grande con su pie —«0 columnas de
+   saldo»— porque una cifra suelta no es información aunque venga acotada,
+   y las brechas completas de los tres casos, que abrían esta página con
+   catorce renglones de lo que no está construido antes de que el lector
+   supiera qué eran los proyectos. Las brechas siguen enteras dentro de
+   cada caso, donde ya hay con qué juzgarlas. */
 ---
 
 <div class="shell pt-9 sm:pt-12">
   <h1 class="pagetitle">{t('nav.work')}</h1>
   <p class="lead">{t('work.intro')}</p>
 
-  <div class="mt-10 sm:mt-12">
+  <div class="mt-12 sm:mt-16 grid gap-14">
     {
       cases.map((c) => (
-        <article class="case">
-          <div class="case__shot">
-            {c.data.cover && (
+        <article class="proj">
+          <p class="proj__n">{String(c.data.order).padStart(2, '0')}</p>
+
+          <div class="min-w-0">
+            <h2 class="proj__name">
+              <a href={caseStudyPath(locale, c.data.translationKey)}>{c.data.name}</a>
+            </h2>
+
+            <p class="proj__say">{c.data.summary}</p>
+
+            <div class="proj__arch">
+              <Architecture label={t('field.architecture')} line={c.data.architecture.line} />
+            </div>
+
+            <div class="proj__stack">
+              <StackLine stack={c.data.stack} />
+            </div>
+
+            <div class="proj__take">
+              <p class="plate">{t('case.takeaway')}</p>
+              <p class="proj__takebody">{c.data.takeaway}</p>
+            </div>
+
+            <p class="proj__links">
+              <a class="link proj__go" href={caseStudyPath(locale, c.data.translationKey)}>
+                {t('link.openProject')}
+              </a>
+              {c.data.repoUrl && (
+                <a class="link" href={c.data.repoUrl} target="_blank" rel="noopener noreferrer">
+                  {t('link.repo')} ↗
+                </a>
+              )}
+            </p>
+          </div>
+
+          {c.data.cover && (
+            <div class="proj__shot">
               <Image
                 src={c.data.cover}
                 alt={c.data.coverAlt ?? ''}
                 widths={[320, 640, 960]}
-                sizes="(min-width: 52rem) 22rem, calc(100vw - 2rem)"
+                sizes="(min-width: 52rem) 15rem, calc(100vw - 2rem)"
                 loading="lazy"
               />
-            )}
-          </div>
-
-          <div class="min-w-0">
-            <p class="casename">{c.data.name}</p>
-
-            <h2 class="casetitle">
-              <a class="link" href={caseStudyPath(locale, c.data.translationKey)}>
-                {c.data.title}
-              </a>
-            </h2>
-
-            <p class="case__say">{c.data.summary}</p>
-
-            <p class="case__tags">
-              {c.data.stack[0].items.slice(0, 4).map((item) => (
-                <span class="tag">{item}</span>
-              ))}
-              {c.data.stamp === 'live' && <span class="stamp">{t('state.live')}</span>}
-              {c.data.stamp === 'restricted' && (
-                <span class="stamp stamp-muted">{t('state.restricted')}</span>
-              )}
-            </p>
-
-            <Cota value={c.data.keyFigure.value} what={c.data.keyFigure.label} />
-
-            <p class="case__facts tnum">
-              {c.data.facts.slice(0, 4).map((f, i) => (
-                <>
-                  {i > 0 && (
-                    <span aria-hidden="true" class="sep">
-                      ·
-                    </span>
-                  )}
-                  <span>{f}</span>
-                </>
-              ))}
-            </p>
-
-            {/* Aquí van TODAS las brechas, no sólo la primera: no hay una
-                versión de este sitio donde lo que falta esté en la letra
-                chica. */}
-            <div class="gaps">
-              <p class="plate plate-judge">
-                {c.data.limits.length}{' '}
-                {c.data.limits.length === 1 ? t('work.gapsOne') : t('work.gapsMany')}
-              </p>
-              <ul>
-                {c.data.limits.map((limit) => (
-                  <li>{limit}</li>
-                ))}
-              </ul>
             </div>
-
-            <p class="mt-5">
-              <a class="btn btn-ghost" href={caseStudyPath(locale, c.data.translationKey)}>
-                {t('link.readCase')}
-              </a>
-            </p>
-          </div>
+          )}
         </article>
       ))
     }
@@ -167,140 +147,119 @@ const projects = await localizedEntries('projects', locale);
     text-wrap: pretty;
   }
 
-  .case {
+  /* La fila abre con una línea fina y un ordinal en la sartén izquierda:
+     esto es un índice, no una retícula de tarjetas. */
+  .proj {
     display: grid;
     gap: 1.25rem;
-    padding-block: 2rem;
-    border-block-start: var(--w-cut) solid var(--graphite);
-  }
-
-  /* La captura, enmarcada como una hoja anexada: una línea y aire
-     dentro. Nunca una tarjeta con sombra. */
-  .case__shot {
-    max-width: 26rem;
-    border: var(--w-hair) solid var(--ink-rule-strong);
-    background: var(--stock-raised);
-    padding: 0.35rem;
-    align-self: start;
-    /* Sin altura propia: el marco abraza la captura. Ver la nota de la
-       regla de la imagen sobre por qué no se fuerza una proporción. */
-    line-height: 0;
-  }
-
-  /* La captura conserva su proporción nativa y el marco la abraza.
-     Se probaron las dos alternativas y las dos fallan: recortar a una
-     ratio común se come la mitad derecha de las dos capturas anchas
-     —incluido el asistente de corebank, que su propio texto alternativo
-     describe—, y montarlas dentro de un marco 16/9 deja las anchas
-     flotando en un tercio de la caja, que se lee como una imagen rota.
-     Que las tres filas midan distinto es el precio, y es el barato. */
-  .case__shot :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
+    padding-block-start: 1.75rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule-strong);
   }
 
   @media (min-width: 52rem) {
-    .case {
-      grid-template-columns: clamp(15rem, 26vw, 22rem) minmax(0, 1fr);
-      gap: 2.5rem;
+    .proj {
+      grid-template-columns: 2.75rem minmax(0, 1fr) 15rem;
+      gap: 1.75rem;
       align-items: start;
-      padding-block: 2.5rem;
-    }
-    .case__shot {
-      max-width: none;
     }
   }
 
-  /* El nombre del repositorio, que es lo que un lector técnico busca
-     primero para ir a comprobarlo. */
-  .casename {
+  .proj__n {
     font-family: var(--font-code);
     font-size: var(--fs-note);
     color: var(--ink-form);
-    letter-spacing: -0.01em;
   }
 
-  .casetitle {
-    margin-block-start: 0.4rem;
-    font-size: var(--fs-title);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-    text-wrap: balance;
+  @media (min-width: 52rem) {
+    .proj__n {
+      padding-block-start: 0.85rem;
+    }
   }
 
-  .case__say {
-    margin-block-start: 0.65rem;
-    max-width: 58ch;
-    font-size: var(--fs-base);
-    line-height: 1.6;
-    color: var(--graphite-soft);
+  .proj__name {
+    font-family: var(--font-code);
+    font-size: clamp(1.875rem, 1.3rem + 2.4vw, 2.875rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    overflow-wrap: break-word;
+  }
+
+  .proj__name a {
+    color: var(--graphite);
+    text-decoration-line: underline;
+    text-decoration-color: var(--ink-rule-strong);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+  .proj__name a:hover {
+    text-decoration-color: var(--ink-form);
+  }
+
+  .proj__say {
+    margin-block-start: 1.1rem;
+    max-width: 52ch;
+    font-size: var(--fs-lead);
+    line-height: 1.42;
+    letter-spacing: -0.014em;
     text-wrap: pretty;
   }
 
-  .case__tags {
-    margin-block-start: 0.9rem;
+  .proj__arch {
+    margin-block-start: 1.6rem;
+  }
+
+  .proj__stack {
+    margin-block-start: 1.35rem;
+    padding-block-start: 0.9rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule);
+  }
+
+  .proj__take {
+    margin-block-start: 1.6rem;
+  }
+
+  .proj__takebody {
+    margin-block-start: 0.5rem;
+    max-width: 66ch;
+    font-size: var(--fs-sm);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .proj__links {
+    margin-block-start: 1.6rem;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .tag {
-    font-family: var(--font-code);
-    font-size: var(--fs-micro);
-    color: var(--graphite-soft);
-    border: var(--w-hair) solid var(--ink-rule);
-    padding: 0.18rem 0.42rem;
-  }
-
-  .case__facts {
-    margin-block-start: 1.25rem;
-    max-width: 64ch;
-    font-size: var(--fs-note);
-    line-height: 1.7;
-    color: var(--graphite-soft);
-  }
-
-  .sep {
-    margin-inline: 0.4rem;
-    color: var(--ink-rule-strong);
-  }
-
-  /* Las brechas, abiertas con la línea roja del revisor. */
-  .gaps {
-    margin-block-start: 1.4rem;
-    padding-block-start: 0.7rem;
-    border-block-start: var(--w-med) solid var(--judge);
-    max-width: 64ch;
-  }
-
-  .gaps ul {
-    margin-block-start: 0.6rem;
-    display: grid;
-    gap: 0.5rem;
-    list-style: none;
-    padding: 0;
-  }
-
-  .gaps li {
-    position: relative;
-    padding-inline-start: 1.3rem;
+    align-items: baseline;
+    gap: 0.5rem 1.75rem;
     font-size: var(--fs-sm);
-    line-height: 1.6;
-    text-wrap: pretty;
   }
 
-  .gaps li::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 0.44em;
-    width: 0.62rem;
-    height: 0.62rem;
-    border: var(--w-med) solid var(--judge);
-    border-radius: 50%;
+  .proj__go {
+    font-weight: 600;
+  }
+
+  /* La captura conserva su proporción nativa: recortar las dos anchas a
+     una ratio común se come su mitad derecha, que es justo lo que su
+     texto alternativo describe. */
+  .proj__shot {
+    max-width: 22rem;
+    border: var(--w-hair) solid var(--ink-rule);
+    line-height: 0;
+  }
+
+  @media (min-width: 52rem) {
+    .proj__shot {
+      max-width: none;
+      margin-block-start: 0.6rem;
+    }
+  }
+
+  .proj__shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .sect {

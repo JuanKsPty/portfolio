@@ -1,10 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 
 import BaseLayout from './BaseLayout.astro';
-import FactStrip from '../components/FactStrip.astro';
+import Architecture from '../components/Architecture.astro';
+import StackLine from '../components/StackLine.astro';
 import SheetTable from '../components/SheetTable.astro';
-import CaseSection from '../components/drawings/CaseSection.astro';
 import type { Locale } from '../i18n/config';
 import { routePath } from '../i18n/routes';
 import { useT } from '../i18n/ui';
@@ -18,94 +19,124 @@ interface Props {
 const { entry, locale, alternates } = Astro.props;
 const d = entry.data;
 const t = useT(locale);
+
+/* LA PÁGINA DE CASO.
+
+   El h1 es el nombre del repositorio. No hay titular: «un banco sin
+   columna de saldo» era un argumento donde el lector esperaba saber qué
+   estaba mirando, y el nombre es además lo que va a buscar en GitHub.
+
+   El orden es el que pidió el usuario y no se negocia por sección:
+   nombre, qué es, arquitectura, stack, lo que me llevo, código. El
+   argumento entero —cinco decisiones, la evidencia, los diagramas y las
+   brechas— vive plegado debajo, en <FullCase>.
+
+   La ficha técnica y la captura van en la columna derecha porque son
+   comprobación, no lectura: quien las quiere las busca con la vista. */
 ---
 
 <BaseLayout
   locale={locale}
-  title={`${d.title} — Juan Castillo`}
-  description={d.thesis}
+  title={`${d.name} — ${d.tagline} · Juan Castillo`}
+  description={d.summary}
   alternates={alternates}
 >
   <article class="shell pt-7 sm:pt-9">
     <header>
       <a href={routePath(locale, 'work')} class="backlink">← {t('link.back')}</a>
 
-      <h1 class="casetitle">{d.title}</h1>
-      <p class="casethesis">{d.thesis}</p>
+      <h1 class="projname">{d.name}</h1>
+      <p class="projsay">{d.summary}</p>
 
-      <dl class="ident3">
-        <div>
-          <dt class="plate">{t('field.role.own')}</dt>
-          <dd>{d.role}</dd>
-        </div>
-        <div>
-          <dt class="plate">{t('field.period')}</dt>
-          <dd class="tnum">{d.timeframe}</dd>
-        </div>
-        <div>
-          <dt class="plate">{t('field.state')}</dt>
-          {/* El sello sustituye al texto de estado en vez de acompañarlo:
-              «Demo en vivo» junto a «Verificable en vivo» decía lo mismo
-              dos veces. El sello apagado del acceso restringido sí lleva
-              su frase al lado, porque «desplegado» no dice por sí solo
-              que no puedas entrar. */}
-          <dd class="statecell">
+      <dl class="meta">
+        <div class="meta__state">
+          <dt class="sr-only">{t('field.state')}</dt>
+          <dd>
             {
               d.stamp === 'live' ? (
                 <span class="stamp">{t('state.live')}</span>
               ) : d.stamp === 'restricted' ? (
                 <>
                   <span class="stamp stamp-muted">{t('state.restricted')}</span>
-                  <span class="statecell__say">{d.status}</span>
+                  <span class="meta__say">{d.status}</span>
                 </>
               ) : (
-                <span>{d.status}</span>
+                <span class="meta__say">{d.status}</span>
               )
             }
           </dd>
         </div>
+        <div>
+          <dt class="plate">{t('field.period')}</dt>
+          <dd class="tnum">{d.timeframe}</dd>
+        </div>
+        <div>
+          <dt class="plate">{t('field.role.own')}</dt>
+          <dd>{d.role}</dd>
+        </div>
       </dl>
-
-      {
-        (d.repoUrl || d.demoUrl) && (
-          <p class="links">
-            {d.demoUrl && (
-              <a class="links__primary" href={d.demoUrl} target="_blank" rel="noopener noreferrer">
-                {d.stamp === 'restricted' ? t('link.demoLocked') : t('link.demo')} ↗
-              </a>
-            )}
-            {d.repoUrl && (
-              <a class="link" href={d.repoUrl} target="_blank" rel="noopener noreferrer">
-                {t('link.repo')} ↗
-              </a>
-            )}
-          </p>
-        )
-      }
-
-      <FactStrip facts={d.facts} />
     </header>
 
-    {/* El corte: el argumento del caso en un dibujo, antes de leerlo.
-        Va aquí y no en la portada porque en la portada el lector todavía
-        no sabe qué es el sistema, y un corte de un sistema que no
-        conoces no explica nada. */}
-    <div class="cut">
-      <CaseSection slug={d.translationKey} locale={locale} />
+    <div class="body">
+      <div class="body__main">
+        <Architecture
+          label={t('field.architecture')}
+          line={d.architecture.line}
+          notes={d.architecture.notes}
+        />
+
+        <div class="stack">
+          <StackLine stack={d.stack} />
+        </div>
+
+        <div class="take">
+          <p class="plate">{t('case.takeaway')}</p>
+          <p class="take__body">{d.takeaway}</p>
+        </div>
+
+        {
+          (d.repoUrl || d.demoUrl) && (
+            <p class="links">
+              {d.repoUrl && (
+                <a class="link" href={d.repoUrl} target="_blank" rel="noopener noreferrer">
+                  {t('link.repo')} ↗
+                </a>
+              )}
+              {d.demoUrl && (
+                <a class="link" href={d.demoUrl} target="_blank" rel="noopener noreferrer">
+                  {d.stamp === 'restricted' ? t('link.demoLocked') : t('link.demo')} ↗
+                </a>
+              )}
+            </p>
+          )
+        }
+      </div>
+
+      <aside class="body__side">
+        {
+          d.cover && (
+            <figure class="shot">
+              <div class="shot__frame">
+                <Image
+                  src={d.cover}
+                  alt={d.coverAlt ?? ''}
+                  widths={[320, 640, 960]}
+                  sizes="(min-width: 52rem) 17rem, calc(100vw - 2rem)"
+                  loading="lazy"
+                />
+              </div>
+            </figure>
+          )
+        }
+
+        <SheetTable rows={d.sheet} heading={t('case.sheet')} />
+      </aside>
     </div>
 
-    {/* El cuerpo del caso. `prose-sheet` fija la medida y el ritmo entre
-        párrafos: sin esto los párrafos de apertura corrían a todo el ancho
-        del contenedor, unos 110 caracteres, y quedaban pegados.
-
-        La medida vive en los elementos de texto y no en este contenedor,
-        así que las figuras y los diagramas usan todo el ancho de la
-        retícula — ver `.prose-sheet` en global.css. */}
-    <div class="prose-sheet mt-10">
-      <slot />
-    </div>
-
-    <SheetTable rows={d.sheet} stack={d.stack} heading={t('case.sheet')} />
+    {/* El caso completo. Va a todo el ancho de la lámina y no dentro de la
+        columna de la izquierda, porque lleva figuras y diagramas y una
+        captura de interfaz a 620px es ilegible. */}
+    <slot />
   </article>
 </BaseLayout>
 
@@ -124,81 +155,121 @@ const t = useT(locale);
     text-decoration: underline;
   }
 
-  .casetitle {
+  /* El nombre del repositorio, en la tipografía del código y al tamaño
+     mayor de la página. Es un identificador: no se balancea ni se parte. */
+  .projname {
     margin-block-start: 1.25rem;
-    max-width: 30ch;
-    font-size: var(--fs-h1);
-    font-weight: 700;
-    letter-spacing: -0.038em;
-    line-height: 1.02;
-    text-wrap: balance;
+    font-family: var(--font-code);
+    font-size: clamp(2.25rem, 1.2rem + 4.4vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    overflow-wrap: break-word;
   }
 
-  .casethesis {
-    margin-block-start: 0.9rem;
-    max-width: 54ch;
+  .projsay {
+    margin-block-start: 1.35rem;
+    max-width: 50ch;
     font-size: var(--fs-lead);
-    line-height: 1.45;
-    letter-spacing: -0.012em;
-    color: var(--graphite-soft);
+    line-height: 1.42;
+    letter-spacing: -0.014em;
     text-wrap: pretty;
   }
 
-  /* Los tres datos de identificación, bajo la línea de corte que abre la
-     lámina. */
-  .ident3 {
-    margin-block-start: 1.75rem;
-    padding-block-start: 0.8rem;
-    border-block-start: var(--w-cut) solid var(--graphite);
-    display: grid;
-    gap: 0.9rem 2rem;
+  .meta {
+    margin-block-start: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 2rem;
   }
 
-  @media (min-width: 40rem) {
-    .ident3 {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .ident3 dd {
-    margin-block-start: 0.3rem;
+  .meta dd {
+    margin-block-start: 0.2rem;
     font-size: var(--fs-sm);
     line-height: 1.5;
   }
 
-  .statecell {
+  .meta .plate {
+    display: block;
+  }
+
+  .meta__state dd {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem 0.75rem;
+    margin-block-start: 0;
   }
 
-  .statecell__say {
+  .meta__say {
     color: var(--graphite-soft);
-  }
-
-  .links {
-    margin-block-start: 1.25rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1.5rem;
     font-size: var(--fs-sm);
   }
 
-  .links__primary {
-    color: var(--graphite);
-    text-decoration-line: underline;
-    text-decoration-color: var(--ink-form);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-  .links__primary:hover {
-    text-decoration-color: var(--graphite);
+  .body {
+    margin-block-start: clamp(2.5rem, 6vw, 3.5rem);
+    display: grid;
+    gap: 2.5rem;
   }
 
-  .cut {
-    margin-block-start: 2.25rem;
-    max-width: 30rem;
+  @media (min-width: 52rem) {
+    .body {
+      /* La columna de texto se ceñe a su propia medida en vez de
+         estirarse a los 84rem de la lámina: con minmax(0, 1fr) el
+         párrafo quedaba a 64ch dentro de un carril de 1.050px y se leía
+         como una isla. */
+      grid-template-columns: minmax(0, 44rem) 17rem;
+      justify-content: space-between;
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+
+  .stack {
+    margin-block-start: 1.85rem;
+    padding-block-start: 1rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule);
+  }
+
+  .take {
+    margin-block-start: 2rem;
+  }
+
+  .take__body {
+    margin-block-start: 0.5rem;
+    max-width: 66ch;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .links {
+    margin-block-start: 1.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.75rem;
+    font-size: var(--fs-sm);
+  }
+
+  /* La captura, dentro de su marco y con la proporción que trae. Ver la
+     regla del montaje: recortarla a una ratio común se come la mitad
+     derecha de las dos capturas anchas. */
+  .shot {
+    margin: 0 0 2.25rem;
+  }
+
+  .shot__frame {
+    border: var(--w-hair) solid var(--ink-rule-strong);
+    background: var(--stock-raised);
+    padding: 0.3rem;
+    line-height: 0;
+  }
+
+  .shot__frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 </style>

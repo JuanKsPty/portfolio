@@ -6,24 +6,21 @@ name: corebank
 summary: 'Un banco digital completo: cuentas, transferencias entre clientes, historial de movimientos y un asistente de IA al que le preguntas por tus saldos en lenguaje normal.'
 cover: ../../../assets/case-studies/corebank/panel-saldo-asistente.webp
 coverAlt: 'Panel de corebank con el saldo disponible, 32.354,53 dólares, su barra de composición y la leyenda «Nada retenido: todo tu saldo está disponible». A la derecha, el asistente responde en lenguaje natural cuánto dinero hay tras consultar las cuentas.'
-title: Un banco sin columna de saldo
-thesis: El sobregiro lo rechaza la base de datos financiera, no un if que alguien puede olvidar al añadir la ruta siguiente.
+tagline: banco digital con ledger de doble entrada
+architecture:
+  line: 'Una API en Go entre dos almacenes: TigerBeetle tiene el dinero y PostgreSQL todo lo demás. No hay transacción distribuida — el uuid de la fila es el identificador del movimiento en el ledger.'
+  notes:
+    - 'TigerBeetle es la fuente de verdad de saldos y movimientos: cuentas con débitos y créditos, y montos en centavos enteros. No guarda texto ni admite consultas ad-hoc.'
+    - 'PostgreSQL guarda identidad, credenciales, números de cuenta, descripciones y el historial de auditoría. No puede garantizar invariantes contables.'
+    - 'El navegador habla con la API por REST y por eventos del servidor; el asistente corre sobre un servidor MCP en el mismo proceso, y la clave de Anthropic es opcional.'
+    - 'Una transferencia escribe en los dos: primero la fila en pendiente, luego el movimiento. Si el proceso muere en medio, al arrancar un barrido consulta ese identificador en el ledger y cierra la fila.'
+takeaway: 'Una invariante que de verdad importa no se defiende con una comprobación: se defiende quitando la posibilidad. No hay columna de saldo, así que no puede desincronizarse; el modelo no puede confirmar, así que una inyección de prompts no escala a una pérdida; el tope de gasto compara e incrementa en una sola sentencia, así que no hay carrera que ganar. En los tres casos el costo fue perder una comodidad.'
 role: Diseño, backend, frontend e infraestructura
 timeframe: 3–4 de agosto de 2026
 status: Demo en vivo
 stamp: live
 demoUrl: https://corebank.juank.tech
 repoUrl: https://github.com/JuanKsPty/corebank
-facts:
-  - 14.489 líneas de Go
-  - 9.676 de TypeScript
-  - 87 funciones de prueba
-  - go test -race en CI
-  - cero columnas de saldo
-  - demo en vivo
-keyFigure:
-  value: 0 columnas de saldo
-  label: en todo el esquema. El saldo sale de sumar los asientos, así que no hay una columna que se pueda desincronizar.
 limits:
   - 'No hay TigerBeetle en CI: la única prueba que lo necesita se salta a sí misma.'
   - 'Las imágenes se recompilan en el VPS en vez de publicarse en un registro.'
@@ -68,8 +65,11 @@ sheet:
     label: Columnas de saldo en el esquema
 ---
 
+
 import panel from '../../../assets/case-studies/corebank/panel-saldo-asistente.webp';
 import historial from '../../../assets/case-studies/corebank/historial-movimientos.webp';
+
+<FullCase locale="es">
 
 Un banco tiene una sola obligación que no puede fallar: el dinero que sale de una cuenta tiene que aparecer en otra, y ningún saldo puede quedar en negativo. Casi todos los sistemas que he leído cumplen eso con un `if saldo < monto` y una columna `balance`, y las dos cosas son promesas que alguien puede olvidar: la validación no cubre la ruta que se añade el mes siguiente, y la columna se desincroniza del historial que debería explicarla.
 
@@ -258,8 +258,4 @@ Lo haría el día que un cambio de frontend rompa algo que el typecheck no vea, 
 
 </Honest>
 
-## Qué me llevo
-
-La idea que me llevo es que una invariante que de verdad importa no se defiende con una comprobación, se defiende quitando la posibilidad. No hay columna de saldo, así que no puede desincronizarse. El modelo no puede confirmar, así que la inyección de prompts no escala a una pérdida. El tope compara e incrementa en una sentencia, así que no hay carrera que ganar. En los tres casos el trabajo fue mover la regla desde el código hacia la estructura, y en los tres el costo fue perder una comodidad — SQL ad-hoc sobre saldos, una conversación de un solo paso, una respuesta de sí o no sobre la disponibilidad.
-
-Se construyó en dos días de trabajo concentrado, que es la razón por la que el alcance está donde está y no más allá.
+</FullCase>

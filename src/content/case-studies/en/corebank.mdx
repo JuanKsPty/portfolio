@@ -6,24 +6,21 @@ name: corebank
 summary: 'A complete digital bank: accounts, transfers between customers, transaction history, and an AI assistant you ask about your balances in plain language.'
 cover: ../../../assets/case-studies/corebank/panel-saldo-asistente.webp
 coverAlt: 'corebank dashboard: the available balance, 32,354.53 dollars, with its composition bar and the caption that nothing is held, and on the right the assistant answering a question about how much money there is.'
-title: A bank with no balance column
-thesis: Overdraft is rejected by the financial database, not by an if that someone can forget when they add the next route.
+tagline: digital bank on a double-entry ledger
+architecture:
+  line: 'A Go API between two stores: TigerBeetle holds the money and PostgreSQL holds everything else. There is no distributed transaction — the row uuid is the transfer id in the ledger.'
+  notes:
+    - 'TigerBeetle is the source of truth for balances and movements: accounts with debits and credits, amounts as integer cents. It stores no text and answers no ad-hoc queries.'
+    - 'PostgreSQL holds identity, credentials, account numbers, descriptions and the audit trail. It cannot guarantee accounting invariants.'
+    - 'The browser talks to the API over REST and server-sent events; the assistant runs on an in-process MCP server, and the Anthropic key is optional.'
+    - 'A transfer writes to both: the row lands pending first, then the ledger movement. If the process dies in between, a sweeper looks that id up in the ledger at boot and closes the row.'
+takeaway: 'An invariant that really matters is not defended with a check: it is defended by removing the possibility. There is no balance column, so it cannot fall out of sync; the model cannot confirm, so a prompt injection does not scale into a loss; the spend cap compares and increments in one statement, so there is no race to win. In all three the cost was losing a convenience.'
 role: Design, backend, frontend and infrastructure
 timeframe: 3–4 August 2026
 status: Live demo
 stamp: live
 demoUrl: https://corebank.juank.tech
 repoUrl: https://github.com/JuanKsPty/corebank
-facts:
-  - 14,489 lines of Go
-  - 9,676 of TypeScript
-  - 87 test functions
-  - go test -race in CI
-  - zero balance columns
-  - live demo
-keyFigure:
-  value: 0 balance columns
-  label: in the entire schema. The balance comes from summing the entries, so there is no column that can fall out of sync.
 limits:
   - 'There is no TigerBeetle in CI: the one test that needs it skips itself.'
   - 'Images are rebuilt on the VPS instead of being published to a registry.'
@@ -68,8 +65,11 @@ sheet:
     label: Balance columns in the schema
 ---
 
+
 import panel from '../../../assets/case-studies/corebank/panel-saldo-asistente.webp';
 import historial from '../../../assets/case-studies/corebank/historial-movimientos.webp';
+
+<FullCase locale="en">
 
 A bank has exactly one obligation it cannot fail: money that leaves one account has to appear in another, and no balance may go negative. Almost every system I have read meets that with an `if balance < amount` and a `balance` column, and both are promises someone can forget: the check does not cover the route added next month, and the column drifts out of step with the history that is supposed to explain it.
 
@@ -256,8 +256,4 @@ So the half of the system where money lives is the half under test, and the inte
 
 </Honest>
 
-## What I took from it
-
-The idea I take from this is that an invariant that genuinely matters is not defended with a check, it is defended by removing the possibility. There is no balance column, so it cannot drift. The model cannot confirm, so prompt injection does not scale into a loss. The ceiling compares and increments in one statement, so there is no race to win. In all three cases the work was moving the rule out of the code and into the structure, and in all three the cost was losing a convenience — ad-hoc SQL over balances, a single-step conversation, a yes-or-no answer about availability.
-
-It was built in two days of concentrated work, which is why the scope is where it is and not further.
+</FullCase>

@@ -6,29 +6,26 @@ name: loklflow
 summary: 'Un sistema para llevar un restaurante entero: toma de comandas, pantalla de cocina, plano de mesas, inventario, cierre de caja y permisos por rol.'
 cover: ../../../assets/case-studies/loklflow/kds-cocina.webp
 coverAlt: 'Pantalla de cocina de loklflow en tres columnas —pendientes, en preparación y listas—. Cada tarjeta lleva el número de orden, la mesa, las líneas del pedido con sus notas y un tiempo transcurrido que pasa de gris a ámbar y a rojo.'
-title: El servidor vive dentro del restaurante
-thesis: Un punto de venta cuyo servidor está en el local, y un servidor al que es seguro hablarle dos veces.
+tagline: sistema para llevar un restaurante
+architecture:
+  line: 'El servidor —NestJS y PostgreSQL— corre dentro del establecimiento, sobre un UPS, y caja, meseros y cocina hablan con él por la WiFi interna. La nube sólo recibe el tablero remoto y el respaldo.'
+  notes:
+    - 'Un monorepo con dos aplicaciones: la API en NestJS y la interfaz en Next.js.'
+    - 'Las comandas y el estado de las mesas viajan en vivo por WebSocket, sin recargar pantalla.'
+    - 'El uuid que genera el dispositivo es la clave primaria de la orden y de sus líneas, así que reenviar una operación devuelve el estado en vez de duplicar la cuenta.'
+    - 'Con la API caída, las tres pantallas operativas siguen trabajando contra una cola en el propio dispositivo. Cobrar y abrir turno siguen exigiendo red, a propósito.'
+takeaway: 'De un sistema que tiene que aguantar sin red, la mitad que no se puede añadir después es la del servidor. Que reenviar una operación devuelva el estado en vez de duplicar el cobro tuvo que estar antes de que existiera la cola en el dispositivo: al revés no se llega, porque para entonces ya hay cobros dobles en la base.'
 role: Diseño, backend, frontend, base de datos e infraestructura
 timeframe: Mayo — agosto de 2026
 status: 'Desplegado y en marcha, sin credenciales de demo publicadas'
 stamp: restricted
 demoUrl: https://loklflow.juank.tech
 repoUrl: https://github.com/JuanKsPty/loklflow
-facts:
-  - 27.931 líneas de TypeScript
-  - 26 tablas
-  - 94 operaciones de API
-  - 42 pantallas
-  - 79 pruebas de integración contra un PostgreSQL real
-  - desplegado en loklflow.juank.tech, cerrado por sesión
-keyFigure:
-  value: 5 reenvíos → 1 fila
-  label: el mismo uuid enviado cinco veces deja una sola fila. Probado contra un PostgreSQL real, con las migraciones corriendo desde cero.
 limits:
-  - 'El runtime sin conexión no existe: no hay base de datos local, ni Service Worker, ni cola de sincronización.'
-  - 'ioredis es dependencia de producción y hay un servicio de Redis en el compose: no hay una sola línea de código que se conecte a él.'
-  - 'Es de un solo establecimiento: no hay tenant_id en ninguna de las 26 tablas.'
-  - 'No hay trabajos en segundo plano ni pruebas end-to-end.'
+  - 'Cobrar y abrir turno siguen exigiendo red: la cola sin conexión cubre el servicio, no el dinero.'
+  - 'ioredis es dependencia de producción y Redis está declarado en la configuración: nadie se conecta a él.'
+  - 'Es de un solo establecimiento: no hay tenant_id en ninguna de las 30 tablas.'
+  - 'No hay trabajos en segundo plano: el arqueo y los reportes se calculan cuando alguien los pide.'
 stack:
   - layer: Backend
     items: ['NestJS 11', 'TypeORM', 'Socket.io']
@@ -41,21 +38,26 @@ stack:
   - layer: Infraestructura
     items: [Docker, 'GitHub Actions']
 sheet:
-  - value: '27.931'
+  - value: '48.249'
     label: Líneas de TypeScript
-    note: 420 archivos versionados, pruebas incluidas
-  - value: '26'
+    note: 603 archivos versionados, pruebas incluidas
+  - value: '30'
     label: Tablas creadas por migración
-    note: el modelo documenta 31
-  - value: '94'
+    note: en 10 migraciones
+  - value: '117'
     label: Operaciones de API documentadas
-    note: 19 controladores, incluidas health y ready
-  - value: '42'
+    note: 21 controladores, incluidas health y ready
+  - value: '49'
     label: Pantallas
-    note: todas Server Components
-  - value: '79'
+  - value: '398'
+    label: Pruebas unitarias
+    note: en 43 archivos
+  - value: '286'
     label: Pruebas de integración
     note: contra un PostgreSQL real, migrado desde cero
+  - value: '23'
+    label: Pruebas end-to-end
+    note: 8 suites de Playwright en un navegador de verdad
   - value: '30'
     label: Permisos
     note: 5 roles, denegación por defecto
@@ -66,15 +68,17 @@ sheet:
     label: Líneas que se conectan a Redis
 ---
 
+
 import plano from '../../../assets/case-studies/loklflow/editor-de-plano.webp';
 import kds from '../../../assets/case-studies/loklflow/kds-cocina.webp';
 
+<FullCase locale="es">
 
 En un restaurante de Ciudad de Panamá el internet se cae. No siempre y no por mucho tiempo, pero se cae a las 8:40 de un viernes con catorce mesas ocupadas. Un punto de venta alojado en la nube deja de cobrar en ese momento; uno alojado en el propio local, no.
 
 Por eso el servidor de este sistema corre dentro del establecimiento, sobre un UPS, y los clientes —caja, meseros, cocina— hablan con él por la WiFi interna. La nube queda para las dos cosas que de verdad la necesitan: el tablero remoto del dueño y el respaldo. Esa decisión de topología explica casi todas las demás, incluida una que hoy se ve desde fuera: la instancia que tengo desplegada está en la nube, que es justo donde este sistema dice que no debe estar.
 
-Conviene que diga qué es esa instancia antes de que alguien la abra. `loklflow.juank.tech` corre sobre un Dokploy autoalojado detrás de Traefik: está desplegada y en marcha, cerrada por sesión, y no publico credenciales de demo — quien sepa la URL llega al login y ahí se queda. Es una excepción de demostración, no la topología que defiende este caso, y por estar remota es literalmente el modo de fallo que describo aquí: las 42 pantallas son Server Components que piden datos sin caché y no hay runtime sin conexión, así que si se cae el enlace esa instancia deja de renderizar. La versión que sí aguanta perder la red es la que vive dentro del restaurante, y ésa no se puede enseñar por una URL.
+Conviene que diga qué es esa instancia antes de que alguien la abra. `loklflow.juank.tech` corre sobre un Dokploy autoalojado detrás de Traefik: está desplegada y en marcha, cerrada por sesión, y no publico credenciales de demo — quien sepa la URL llega al login y ahí se queda. Es una excepción de demostración y no la topología que defiende este caso: está remota, y lo que este sistema defiende es poner el servidor en el mismo local que las tabletas. Ésa no se puede enseñar por una URL.
 
 <Decision n={1} title="El servidor va en el local, no en la nube" locale="es" cost="La instancia de demostración corre en la nube: es el modo de fallo que describe el caso">
 <Fragment slot="situation">
@@ -94,7 +98,7 @@ Una API en la nube con la red del local como cliente delgado, que es la arquitec
 </Fragment>
 <Fragment slot="consequence">
 
-El internet deja de ser una dependencia para operar. El costo es grande y hay que decirlo: el despliegue de verdad implica meter una máquina en una cocina, sobre un UPS, y mantenerla ahí. Lo que corre en `loklflow.juank.tech` no es eso: es una excepción de demostración, remota, y por tanto el único despliegue de este sistema que sí depende del enlace — si se cae, deja de renderizar. Está cerrado por sesión y no publico credenciales de demo.
+El internet deja de ser una dependencia para operar. El costo es grande y hay que decirlo: el despliegue de verdad implica meter una máquina en una cocina, sobre un UPS, y mantenerla ahí. Lo que corre en `loklflow.juank.tech` no es eso: es una excepción de demostración, remota, y por tanto el único despliegue de este sistema que depende del enlace para todo y no sólo para cobrar. Está cerrado por sesión y no publico credenciales de demo.
 
 </Fragment>
 </Decision>
@@ -228,17 +232,17 @@ El control de acceso es de denegación por defecto: `JwtAuthGuard` y `Permission
 
 Hay dos formas de entrar, porque un salón no es una oficina: correo y contraseña para administración, y un PIN de cuatro dígitos para el personal de piso, que no va a teclear una contraseña larga en una tablet cada vez. Las vidas son distintas a propósito — 15 minutos de acceso y 7 días de refresco para el correo, 4 horas y 12 horas para el PIN. Y el refresco propaga el método de login original: fijarlo a `'email'` degradaba una sesión de PIN a 15 minutos **y falseaba el registro de auditoría**, que era el problema más grave de los dos. Cada refresco emite un identificador único, porque dos logins en el mismo segundo producían un token idéntico byte a byte contra una columna única.
 
-## El contrato sin conexión está escrito. El runtime no.
+## Las dos mitades del modo sin conexión
 
-Un sistema que aguanta perder la red tiene dos mitades. La primera es que el servidor sepa recibir la misma operación dos veces sin cobrarla dos veces. La segunda es que el cliente sepa guardar la operación mientras no hay servidor y reenviarla cuando vuelva. Están construidas en ese orden a propósito.
+Un sistema que aguanta perder la red tiene dos mitades. La primera es que el servidor sepa recibir la misma operación dos veces sin cobrarla dos veces. La segunda es que el cliente sepa guardar la operación mientras no hay servidor y reenviarla cuando vuelva. Están construidas en ese orden a propósito, y el orden **es** la decisión.
 
-**La primera mitad está hecha, y es la que no se puede añadir después.** La clave primaria de una orden es el uuid que genera el dispositivo, así que un reenvío no tiene que traducir identificadores: es la misma fila. Los pagos aceptan clave de idempotencia con índice único. El número de orden sale de una secuencia. Ocho creaciones simultáneas producen ocho números distintos; cinco reenvíos del mismo uuid producen una sola fila. Las dos cosas están afirmadas por pruebas de integración que corren contra un PostgreSQL real con las migraciones aplicadas desde cero.
+**La primera mitad es la que no se puede añadir después.** La clave primaria de una orden es el uuid que genera el dispositivo, así que un reenvío no tiene que traducir identificadores: es la misma fila. Los pagos aceptan clave de idempotencia con índice único. El número de orden sale de una secuencia. Ocho creaciones simultáneas producen ocho números distintos; cinco reenvíos del mismo uuid producen una sola fila. Las dos cosas están afirmadas por pruebas de integración que corren contra un PostgreSQL real con las migraciones aplicadas desde cero.
 
-**La segunda mitad no está.** No hay Service Worker, ni base de datos en el cliente, ni IndexedDB, ni cola de sincronización, ni resolución de conflictos. Las 42 pantallas son Server Components que piden datos sin caché, así que **hoy la aplicación no renderiza sin servidor**. Lo único que existe del lado del cliente es la distinción entre «no hay red» y «el servidor respondió mal», que son dos avisos distintos porque son dos problemas distintos para quien está cobrando en ese momento.
+**La segunda mitad se construyó encima.** Hay una cola de operaciones en IndexedDB, ordenada por cuenta, con reintentos de espera creciente y un cerrojo entre pestañas para que dos no reenvíen lo mismo. Las tres superficies operativas —salón, comanda y cocina— leen del propio dispositivo y siguen trabajando con la API caída. Lo que **no** entra en la cola es el dinero: cobrar y abrir turno siguen exigiendo red, a propósito. Un cobro encolado se reenvía sin que nadie mire el resultado, y en un turno de caja eso es un arqueo que no cuadra; prefiero que el cajero vea «no hay red» a que crea que cobró.
 
-Lo digo en este orden porque el orden **es** la decisión. Una cola de reenvíos montada sobre un servidor que no es idempotente no arregla nada: convierte un doble clic accidental en un doble cobro sistemático. Ese es exactamente el bug que documenta la migración de idempotencia, y el comentario de esa migración lo cierra en seis palabras — «con una cola de reintentos, sistemático». Construir la cola primero habría producido una demo que funciona sin WiFi y cobra de más.
+Una cola de reenvíos montada sobre un servidor que no es idempotente no arregla nada: convierte un doble clic accidental en un doble cobro sistemático. Ese es exactamente el bug que documenta la migración de idempotencia, y el comentario de esa migración lo cierra en seis palabras — «con una cola de reintentos, sistemático». Construir la cola primero habría producido una demo que funciona sin WiFi y cobra de más.
 
-Lo que falta es trabajo de frontend contra un contrato de servidor ya fijado y probado. Lo que está hecho es el contrato.
+El contrato del servidor se fijó primero y la cola del cliente se apoyó en él. Al revés no se llega: para cuando quieres el contrato, los cobros dobles ya están en la base.
 
 <Figure
   src={plano}
@@ -256,19 +260,21 @@ Lo que falta es trabajo de frontend contra un contrato de servidor ya fijado y p
 
 Las afirmaciones de concurrencia son las que valen la pena correr, porque son las únicas que no se pueden verificar leyendo. `pnpm --filter=api test:int` levanta la aplicación real contra un PostgreSQL real y aplica las migraciones desde cero en cada ejecución — así se comprueba también que el esquema se construye solo. Dentro hay una prueba que lanza ocho creaciones de orden simultáneas y afirma que los números son distintos, otra que lanza cinco reenvíos del mismo uuid y afirma `count(*) = 1`, y otra que lanza tres aperturas de turno simultáneas y afirma que queda exactamente uno abierto.
 
+Encima corren dos suites de Playwright en un navegador de verdad —ocho archivos en `apps/web/e2e/`—, y dos de ellas van justo a esto: `offline-sync.spec.ts` y `service-worker.spec.ts`.
+
 Lo demás se lee: los guardas globales están en el módulo raíz, los 30 permisos en un archivo de semillas, y el índice parcial en su migración.
 
-<Honest title="El runtime sin conexión no existe">
+<Honest title="El dinero sigue exigiendo red">
 
-Está desarrollado arriba, y es la brecha más grande del proyecto: hay contrato de servidor y no hay cliente que lo aproveche. Construirlo son un Service Worker, una base de datos en el navegador, una cola ordenada por marca de tiempo y convertir las pantallas operativas de Server Components a algo que pueda renderizar desde datos locales. Es la fase 4 del roadmap y está al 15 %, que es lo que declara el `README.md` del repositorio —«Idempotencia del servidor lista»— y detalla `docs/ROADMAP.md`.
+La cola sin conexión cubre el servicio —tomar una orden, avanzarla, verla en cocina— y deja fuera el cobro y la apertura de turno. Eso es deliberado y no un pendiente: un cobro encolado se reenvía sin que nadie mire el resultado, y en un turno de caja eso es un arqueo que no cuadra.
 
-Hay una instancia desplegada, pero en ella no cobra nadie: es una demostración, no un local en operación. Lo que me haría cambiar el orden en el que lo hago es un piloto real: con alguien cobrando de verdad, el valor de que la pantalla renderice sin servidor sube mucho más que el de cualquier otra cosa pendiente.
+Lo que costaría cerrarlo no es la cola, que ya está. Es decidir qué hace el sistema cuando el cobro encolado falla al reenviarse y el cliente ya se fue: quién asume la diferencia y quién se entera. No tengo esa respuesta, y hasta tenerla el cobro se queda pidiendo red.
 
 </Honest>
 
 <Honest title="Redis está declarado y no se usa">
 
-Es una dependencia en el `package.json` y un servicio en el `docker-compose.yml`, y **no hay una sola línea de código que se conecte a él**. Está reservado para el adaptador de Socket.io cuando haya más de un proceso de API, y hoy hay uno.
+Es una dependencia en el `package.json`, un servicio en el `docker-compose.yml` y un archivo de configuración que el módulo raíz carga, y **no hay una sola línea que se conecte a él**. El limitador de tasa usa el almacén en memoria, que es lo correcto mientras haya un solo proceso de API dentro del local. Está reservado para el adaptador de Socket.io y para el almacén del limitador el día que haya más de uno.
 
 Lo digo porque un compose con Redis dentro insinúa una arquitectura que todavía no existe, y prefiero decirlo yo antes de que lo note alguien leyendo el repositorio.
 
@@ -278,18 +284,14 @@ Lo digo porque un compose con Redis dentro insinúa una arquitectura que todaví
 
 No hay `tenant_id` en ninguna tabla, y la configuración del negocio es una tabla de una sola fila. Un despliegue es un local, y eso encaja con la topología: si el servidor está dentro del restaurante, no hay dos restaurantes en ese servidor. La instancia de `loklflow.juank.tech` no lo contradice, lleva los datos de un solo negocio: es una excepción de demostración, no la topología que este sistema defiende.
 
-Añadir multi-tenencia después toca las 26 tablas y toca cada consulta. Es una decisión que no he tomado, no una que haya tomado a favor.
+Añadir multi-tenencia después toca las 30 tablas y toca cada consulta. Es una decisión que no he tomado, no una que haya tomado a favor.
 
 </Honest>
 
-<Honest title="No hay trabajos en segundo plano ni pruebas end-to-end">
+<Honest title="No hay trabajos en segundo plano">
 
-El arqueo del turno y los reportes se calculan cuando alguien los pide. Con un local y un turno por cajero eso es correcto; con veinte locales dejaría de serlo. Y no hay Playwright: la cobertura de extremo a extremo llegaría junto con el núcleo sin conexión, que es cuando de verdad hay flujos que sólo se pueden probar en un navegador.
+El arqueo del turno y los reportes se calculan cuando alguien los pide. Con un local y un turno por cajero eso es correcto; con veinte locales dejaría de serlo. No hay nada corriendo fuera del ciclo de una petición: ni cola de trabajos, ni cron, ni proceso aparte.
 
 </Honest>
 
-## Qué me llevo
-
-Lo que me llevo es que el orden en que se construyen las dos mitades de un problema no es un detalle de planificación, es la decisión técnica. Podía tener una demo que funciona sin WiFi en una semana, y habría cobrado de más. Tengo en cambio un servidor al que es seguro hablarle dos veces, afirmado por pruebas que lanzan operaciones concurrentes de verdad, y una brecha declarada en el cliente.
-
-También me llevo una regla más pequeña y más práctica: cuando una garantía se puede poner en un índice, ponerla en un índice. La comprobación del servicio se queda para dar el mensaje bueno; el índice es el que impide que la carrera exista.
+</FullCase>

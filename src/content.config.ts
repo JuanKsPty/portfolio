@@ -28,24 +28,43 @@ const caseStudies = defineCollection({
   loader: glob({ base: './src/content/case-studies', pattern: '**/*.mdx' }),
   schema: ({ image }) =>
     localized.extend({
-      /** El nombre del sistema, tal como se llama el repositorio. Es un
-       *  identificador, así que se compone en mono y no se traduce. */
+      /** El nombre del sistema, tal como se llama el repositorio.
+       *
+       *  Es el TÍTULO de la página: el h1 de un caso es este nombre y no
+       *  un titular. Se compone en mono porque es un identificador, y no
+       *  se traduce nunca. */
       name: z.string().min(1),
 
-      /** Qué ES el sistema, en una frase llana, sin argumento y sin
-       *  metáfora: «un sistema para llevar un restaurante entero».
+      /** Un sustantivo corto que dice de qué es el repositorio, para
+       *  acompañar al nombre donde el nombre solo no basta: el <title>
+       *  del documento y la tarjeta social. «loklflow» no le dice nada a
+       *  un buscador; «loklflow — sistema para llevar un restaurante» sí.
        *
-       *  Existe porque `title` es una afirmación —«Un banco sin columna
-       *  de saldo»— que funciona como titular de un caso y no dice
-       *  absolutamente nada sobre qué hace el software. En la portada,
-       *  donde el lector todavía no sabe qué está mirando, va esto. */
+       *  No lleva punto ni mayúscula inicial: se compone detrás del
+       *  nombre. */
+      tagline: z.string().min(1),
+
+      /** Qué ES el sistema, en una frase llana y sin metáfora: «un
+       *  sistema para llevar un restaurante entero». Va debajo del nombre
+       *  en el índice y en la página de caso. */
       summary: z.string().min(1),
 
-      title: z.string().min(1),
+      /** El resumen de arquitectura, sacado del README del repositorio.
+       *
+       *  `line` es UNA frase y es la que viaja a la portada y al índice:
+       *  cómo está construido, en el nivel en que se lo contarías a
+       *  alguien de pie. `notes` la desarrolla en la página de caso, un
+       *  renglón por cosa que haya que saber. Ninguna de las dos es un
+       *  argumento — eso vive dentro del caso completo. */
+      architecture: z.object({
+        line: z.string().min(1),
+        notes: z.array(z.string().min(1)).min(2).max(5),
+      }),
 
-      /** Una afirmación que podría ser falsa, no una categoría.
-       *  12–18 palabras. */
-      thesis: z.string().min(1),
+      /** Lo que me llevo del proyecto: la idea que sobrevive al código.
+       *  Cierra el bloque de cada proyecto, así que es lo último que lee
+       *  quien no abre el caso completo. Dos o tres frases. */
+      takeaway: z.string().min(1),
 
       role: z.string().min(1),
       timeframe: z.string().min(1),
@@ -54,7 +73,7 @@ const caseStudies = defineCollection({
        *  vivo", "desplegado, acceso restringido". No un enum de colores. */
       status: z.string().min(1),
 
-      /** El sello de revisión.
+      /** El sello de estado.
        *
        *  `live` es lo que puedes comprobar ahora mismo, y lleva la tinta
        *  violeta que lo promete. `restricted` es lo que está desplegado
@@ -66,18 +85,13 @@ const caseStudies = defineCollection({
       repoUrl: z.string().url().optional(),
       demoUrl: z.string().url().optional(),
 
-      /** La franja de hechos: seis renglones, una línea tipográfica.
-       *  Se eligen para que al menos dos sean argumentos, no conteos. */
-      facts: z.array(z.string().min(1)).min(3).max(8),
-
-      /** La cifra que va en la columna de puntuación del índice. */
-      keyFigure: metric,
-
-      /** Lo declarado como no construido, en corto, para el bloque de
-       *  deducciones del índice. La página de detalle lo desarrolla. */
+      /** Lo declarado como no construido. Vive dentro del caso completo,
+       *  que es donde el lector ya tiene con qué juzgarlo. */
       limits: z.array(z.string().min(1)).min(1).max(4),
 
-      /** Agrupado por capa; ninguna tecnología aparece sin su capa. */
+      /** Agrupado por capa; ninguna tecnología aparece sin su capa. Se
+       *  compone como una sola línea de identificadores, así que el orden
+       *  de las capas es el orden en que se leen. */
       stack: z
         .array(
           z.object({
@@ -87,7 +101,9 @@ const caseStudies = defineCollection({
         )
         .min(1),
 
-      /** Conteos exhaustivos, para la ficha técnica al pie. */
+      /** Conteos exhaustivos, para la ficha técnica al pie. Es el único
+       *  sitio del caso donde viven las cifras: quien las quiere las
+       *  encuentra y quien no, no se las cruza. */
       sheet: z.array(metric).min(1),
 
       cover: image().optional(),

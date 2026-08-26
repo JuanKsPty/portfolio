@@ -10,6 +10,7 @@ import Diagram from '../../../components/mdx/Diagram.astro';
 import IdempotentReplay from '../../../components/diagrams/IdempotentReplay.astro';
 import WalkForward from '../../../components/diagrams/WalkForward.astro';
 import Figure from '../../../components/mdx/Figure.astro';
+import FullCase from '../../../components/mdx/FullCase.astro';
 import { loadTranslationGroups } from '../../../i18n/content';
 import { caseStudyPath } from '../../../i18n/routes';
 import { LOCALES } from '../../../i18n/config';
@@ -39,5 +40,5 @@ const { Content } = await render(entry);
 ---
 
 <CaseStudyLayout entry={entry} locale={LOCALE} alternates={alternates}>
-  <Content components={{ Decision, Evidence, Honest, Diagram, Figure, IdempotentReplay, WalkForward }} />
+  <Content components={{ Decision, Evidence, Honest, Diagram, Figure, FullCase, IdempotentReplay, WalkForward }} />
 </CaseStudyLayout>

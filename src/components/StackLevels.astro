@@ -1,0 +1,86 @@
+---
+/* CON QUÉ TRABAJO, Y CUÁNTO.
+ *
+ *  Las herramientas agrupadas por nivel de uso real. Una lista sin
+ *  agrupar es lo menos creíble de un portfolio: todo lector sabe que algo
+ *  de ahí es aspiracional, y no sabe cuál.
+ *
+ *  Se compone con el mismo vocabulario que la línea de stack de un
+ *  proyecto —etiqueta en cian porque nombra, herramientas en mono porque
+ *  son el dato— para que las dos superficies digan lo mismo de la misma
+ *  manera. Sustituye a las cuatro tramas de leyenda del build anterior:
+ *  eran cuatro densidades de rayado que sólo significaban algo si sabías
+ *  que el sitio era un plano, y la Ley de la Copia vale también para lo
+ *  que se dibuja como etiqueta. */
+interface Level {
+  level: string;
+  items: string[];
+  evidence?: string;
+}
+
+interface Props {
+  levels: Level[];
+  /** El detalle de por qué ese nivel. Va en Sobre mí, no en la portada. */
+  evidence?: boolean;
+}
+
+const { levels, evidence = false } = Astro.props;
+---
+
+<dl class="levels">
+  {
+    levels.map((level) => (
+      <div class="level">
+        <dt class="plate">{level.level}</dt>
+        <dd>
+          <p class="level__items">{level.items.join(' · ')}</p>
+          {evidence && level.evidence && <p class="level__say">{level.evidence}</p>}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .levels {
+    display: grid;
+  }
+
+  .level {
+    padding-block: 0.9rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .level:first-child {
+    border-block-start-width: var(--w-med);
+    border-block-start-color: var(--graphite);
+  }
+
+  @media (min-width: 40rem) {
+    .level {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 2rem;
+      align-items: baseline;
+    }
+  }
+
+  .level__items {
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+    color: var(--graphite);
+    max-width: 74ch;
+    text-wrap: pretty;
+  }
+
+  .level__say {
+    margin-block-start: 0.5rem;
+    max-width: 66ch;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+</style>

@@ -71,13 +71,6 @@ typography:
     fontWeight: 700
     lineHeight: 1.02
     letterSpacing: "-0.038em"
-  cota:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem)"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.035em"
-    fontFeature: "tnum 1"
   name:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
     fontSize: "clamp(2.75rem, 1.1rem + 8.6vw, 7.5rem)"
@@ -121,12 +114,12 @@ components:
   ident:
     textColor: "{colors.graphite-soft}"
     typography: "{typography.code}"
-  cota-value:
+  projname:
     textColor: "{colors.graphite}"
-    typography: "{typography.cota}"
-  cota-what:
-    textColor: "{colors.graphite-soft}"
-    typography: "{typography.sm}"
+    typography: "{typography.code}"
+  stackline-layer:
+    textColor: "{colors.ink-form}"
+    typography: "{typography.code}"
   stamp:
     textColor: "{colors.stamp}"
     typography: "{typography.plate}"
@@ -194,9 +187,10 @@ Claro es el modo primario: un plano se lee sobre la mesa, bajo luz de oficina. O
 
 **Key Characteristics:**
 
-- Masa antes que vacío: el poché ocupa el primer viewport entero.
-- Un solo punto saturado por página, y es el campo de esfuerzo.
-- Toda cifra viene acotada: el valor y lo que mide viajan juntos o no se dibuja.
+- Una sola banda de material en todo el sitio: el primer viewport de la portada, con el nombre calado. Era una por página y había dos en la portada; ahora es una y no vuelve.
+- Un solo punto saturado en todo el sitio, y es el campo de esfuerzo dentro de esa banda.
+- El nombre del repositorio es el título de un proyecto, en la tipografía del código, y es el tipo mayor de su bloque.
+- Las cifras viven en un solo sitio por página —la ficha técnica— y nunca sueltas en el cuerpo.
 - Estructura por peso de plumilla, no por cajas: cero tarjetas, cero sombras, cero radio.
 - La brecha se marca en rojo sobre el mismo plano que lo que sí cumple, nunca en la letra chica.
 - Cero JavaScript en todo el sitio; un solo momento de movimiento, y es opcional.
@@ -225,7 +219,7 @@ El cambio de fondo es el cian. **Ya no es «lo que el formulario imprimió»: es
 | Papel | Token | Uso |
 |---|---|---|
 | Cian de anotación | `ink-form` | Lettering de placa, encabezados de tabla, enlaces en prosa, navegación, líneas de flujo y etiquetas de campo dentro de los dibujos. |
-| Cian de anotación, suave | `ink-form-soft` | Cotas y sus topes, periodos y fechas, marcas de eje de las viñetas, subrayado en reposo de los destinos primarios, notas de la ficha técnica. Lleva contenido real, así que no baja de 4,5:1 sobre el papel. |
+| Cian de anotación, suave | `ink-form-soft` | Periodos y fechas, marcas de eje de las viñetas, subrayado en reposo de los destinos primarios, notas de la ficha técnica. Lleva contenido real, así que no baja de 4,5:1 sobre el papel. |
 | Regla fina | `ink-rule` | Separador de 1px entre filas, borde de código y de etiqueta. |
 | Regla de contorno | `ink-rule-strong` | Reglas de 1,5px, marcos de figura y de detalle, separadores decorativos. **Nunca texto.** |
 
@@ -278,7 +272,7 @@ Medido desde los valores OKLCH del token, compuesto en sRGB, WCAG 2.1. **Todos l
 
 ### Hierarchy
 
-La rampa son **diez pasos** en `--fs-*`, de `plate` a `name`, más `cota`, que existe sólo para el valor de una cota y por eso no es un paso de la rampa. Los cinco pasos grandes son pares `clamp()`, así que el par móvil/escritorio no duplica el paso: no hay una escala de móvil y otra de escritorio, hay una escala que respira.
+La rampa son **nueve pasos** en `--fs-*`, de `plate` a `name`. El nombre de un repositorio no sale de la rampa: se compone en `code` con su propio `clamp()` en la página que lo pinta, porque es un identificador y no un paso de la escala de texto. Los cuatro pasos grandes son pares `clamp()`, así que el par móvil/escritorio no duplica el paso: no hay una escala de móvil y otra de escritorio, hay una escala que respira.
 
 | Paso | Valor | Papel |
 |---|---|---|
@@ -291,12 +285,11 @@ La rampa son **diez pasos** en `--fs-*`, de `plate` a `name`, más `cota`, que e
 | `title` | clamp(1.25rem → 1.75rem) | Nombre de repositorio en la portada, título de caso en el índice, `h2` de artículo |
 | `h2` | clamp(1.5rem → 2.25rem) | Encabezado de sección |
 | `h1` | clamp(1.875rem → 3rem) | Título de página, título de caso, cierre de la portada |
-| `cota` | clamp(1.75rem → 2.75rem) | **Sólo** el valor de una cota. `tabular-nums` obligatorio |
 | `name` | clamp(2.75rem → 7.5rem) | El nombre en el poché. Una vez en todo el sitio |
 
 Reglas que no dependen del paso:
 
-- Toda cifra lleva `tabular-nums`: aplicado por selector a `table`, `.tnum`, `time`, `.num` y `.cota__val`. Si las cifras no se alinean en columna, el plano está mal dibujado.
+- Toda cifra lleva `tabular-nums`: aplicado por selector a `table`, `.tnum`, `time` y `.num`. Si las cifras no se alinean en columna, el plano está mal dibujado.
 - La medida del cuerpo es 68ch, estrechada a 62ch dentro de una celda de decisión. Los epígrafes van a 76ch.
 - `font-synthesis-weight: none`: si un peso no está cargado, se ve, no se falsifica.
 
@@ -355,17 +348,17 @@ Vocabulario de formas, completo:
 - **Línea de contorno** (1,5px, `ink-rule-strong` o `judge`): abre una tabla, encabeza un bloque de brechas, dibuja el borde del cuadro de rótulo y del sello.
 - **Línea de corte** (2,5px, `graphite`): abre una sección y cierra la cabecera. Es la más pesada; una por apertura.
 - **Poché**: relleno sólido `mass` más trama a −45° de 1px cada 9px en `mass-hatch`, a `z-index: -1` bajo `isolation: isolate`.
-- **Trama de leyenda**: cuatro densidades para los cuatro niveles de uso del stack — sólido, rayado a 1,5px, rayado fino en cian, y punteado en cian suave. Es la leyenda de materiales de un plano y es `aria-hidden`.
+- **Filas de nivel**: los cuatro niveles de uso del stack son filas regladas con la etiqueta en cian y las herramientas en mono. Sustituyen a las cuatro tramas de rayado del build anterior, que sólo significaban algo sabiendo que el sitio era un plano — la Ley de la Copia vale también para lo que se dibuja como etiqueta.
 - **Marco de detalle** (`detail-frame`): 1px `ink-rule-strong` sobre `stock-raised` con 0,45rem de aire. Un dibujo anexado se lee dentro de su marco.
 - **Anillo de deficiencia**: círculo de 0,7rem con borde de 1,5px en `judge`. En la llamada de sección va acompañado de una línea de revisión arriba.
 - **Marca de eje**: la viñeta del sistema es un guion de 0,55rem × 1,5px en `ink-form-soft`, no un punto. No hay iconos ni glifos decorativos en ninguna parte.
-- **Topes de cota**: dos SVG de 14×22 de tamaño fijo con la línea estirable en medio. Nunca un solo SVG con `preserveAspectRatio="none"`, que deforma los topes.
+- **Corte de capa**: el separador de la línea de stack es una regla de 1px de `0.85em` de alto en `ink-rule-strong`. Nunca una barra tipográfica: una `|` ahí sería texto a 2:1 de contraste.
 
 ### Named Rules
 
 **La regla de los tres pesos.** Hay tres pesos de plumilla y no hay un cuarto. Un valor intermedio inventado (2px, 3px) rompe la lectura del plano, porque el peso de línea es la jerarquía.
 
-**La regla del montaje.** **Las capturas se montan, no se recortan.** Las tres capturas reales van de 3,2 a 1,45 de proporción; el marco fija `16 / 9` y `object-fit: contain` las centra. Recortarlas a una proporción común se comía la mitad derecha de las dos anchas —incluido el panel del asistente que su propio texto alternativo describe—, y **una imagen que contradice a su `alt` es un fallo de accesibilidad, no una decisión de encuadre**. El aire que sobra es `stock-raised`: se lee como una lámina montada, que es exactamente lo que es.
+**La regla del montaje.** **Las capturas conservan su proporción y el marco las abraza.** Las tres reales van de 3,2 a 1,45, y las dos alternativas se probaron y las dos fallan. Recortarlas a una proporción común se comía la mitad derecha de las dos anchas —incluido el panel del asistente que su propio texto alternativo describe—, y **una imagen que contradice a su `alt` es un fallo de accesibilidad, no una decisión de encuadre**. Montarlas dentro de un marco de proporción fija dejaba las anchas flotando en un tercio de la caja, y un recuadro casi vacío se lee como una imagen que no cargó. Que las tres filas midan distinto es el precio, y es el barato.
 
 ## Components
 
@@ -384,21 +377,31 @@ Vocabulario de formas, completo:
 - **Enlace primario de caso (`.links__primary`)** — texto grafito con subrayado de 2px en `ink-form`; al hover el subrayado pasa a grafito.
 - **Navegación** — placas en `ink-form` con borde inferior transparente de 1,5px que aparece al hover; la página actual va en grafito con el borde puesto. `aria-current="page"` acompaña siempre al color, nunca lo sustituye.
 
-### La cota (componente firma)
+### El bloque de proyecto (componente firma)
 
-**El componente más importante del sistema, y el que reemplazó a la columna de puntuación.** Es una línea con dos topes que marca una extensión, el valor que la cuantifica, y el texto que dice **de qué extensión se trata** — los tres, siempre.
+**El componente más importante del sistema, y el que reemplazó a la cota.** Un proyecto se cuenta siempre en el mismo orden y ese orden es la decisión: **nombre · qué es · arquitectura · stack · lo que me llevo · código**. Aparece tres veces con la misma estructura y distinta profundidad — la portada llega hasta el stack, el índice llega hasta lo que me llevo, y la página de caso añade los renglones de arquitectura, la ficha técnica y el caso completo plegado.
 
-- **Regla dura:** el valor y lo que mide **viajan juntos o no se dibuja la cota**. Por eso `what` es una prop **obligatoria** de `Cota.astro` y no opcional. El compilador es quien hace cumplir la regla.
-- **El anti-patrón que sustituye:** una cifra grande con un pie de 12px debajo. `0` con «columnas de saldo» en letra diminuta no es información, es decoración numérica. El usuario lo dijo sin rodeos —«esos KPI no me dicen nada»— y tenía razón.
-- **Escalas vecinas:** valor a `cota` en grafito, texto a `sm` en `graphite-soft` con 46ch. No hay salto de escala entre los dos: leerlos como una sola unidad es el punto.
-- **Construcción:** flexbox con dos SVG de tamaño fijo en los extremos y la línea estirable en medio, con `margin-inline: -1px` para cerrar la costura.
+- **El nombre manda.** Es el nombre del repositorio, en `code`, y es el tipo mayor del bloque. Es lo que un lector técnico busca primero para ir a comprobarlo, y es el `h1` de una página de caso.
+- **No hay titular.** El build anterior abría cada caso con una afirmación —«Un banco sin columna de saldo»— donde el lector todavía no sabía qué estaba mirando. Un argumento no puede ser lo primero: primero hay que decir qué es la cosa.
+- **La arquitectura es una frase, y sale del README del repositorio.** En el índice, una. En la página de caso, esa frase más tres a cinco renglones. Nunca un párrafo.
+- **El stack se compone como una línea de código** (`.stackline`): la capa en cian porque nombra, las tecnologías en grafito porque son el dato, separadas por una regla de 1px. Sube desde la ficha al pie porque saber con qué está hecho es lo segundo que se pregunta, no lo último.
+- **Cierra con lo que me llevo**, que es prosa en primera persona y no una cifra.
+- **El anti-patrón que sustituye:** la cota, que era una línea con dos topes midiendo una cifra nombrada. Resolvía bien el problema de la cifra suelta, y el problema era que la cifra no debía estar ahí: en un índice de tres proyectos, tres cifras de unidades distintas compiten y ninguna gana. Las cifras se fueron enteras a la ficha técnica.
+
+### El caso completo, plegado
+
+`<details>` nativo, sin una línea de JavaScript. Dentro va el argumento entero: las decisiones con su alternativa descartada, la evidencia citada, los diagramas y las brechas. Fuera queda el resumen, en unas 450 palabras contra las 3.000 de antes.
+
+- **La marca es un más que se vuelve menos**: dos reglas cruzadas de 1,5px en cian, y la vertical desaparece al abrirse. Nunca un triángulo del navegador ni un glifo.
+- **El texto está en el DOM aunque el bloque esté cerrado**, así que un buscador lo indexa y la búsqueda del navegador lo abre sola. Sin CSS se ve todo, que es la degradación correcta.
+- **La cabecera se rotula en palabras planas** — «El caso completo — las decisiones, la evidencia y lo que falta». La Ley de la Copia manda aquí como en todo lo demás.
 
 ### La llamada de deficiencia
 
 Lo que todavía no está. **Un revisor no lo relega a la letra chica: lo encierra en rojo sobre el mismo plano donde dibujó lo que sí cumple.** Tiene tres realizaciones y las tres comparten la misma marca:
 
 - **`Honest.astro`** — llamada en tamaño de sección: regla de revisión de 1,5px en `judge` arriba, anillo de 0,7rem, título a `base`/700 en `judge`, y cuerpo con la misma estructura que un bloque logrado. Vive **dentro** del cuerpo del caso, no en una sección aparte al final.
-- **`.gaps`** en el índice de proyectos — la misma regla roja arriba, el conteo en `plate-judge`, y todas las brechas como lista de anillos. No hay una versión de este sitio donde lo que falta esté en la letra chica.
+- **Dentro del caso completo** — las brechas viven donde el lector ya tiene con qué juzgarlas. Salieron del índice de proyectos, donde catorce renglones de lo que no está construido abrían la página antes de que se supiera qué eran los proyectos. Siguen enteras y sin recortar; lo que cambió es el sitio, no el tono.
 - **En el dibujo** — anillo de 1,5px más línea guía y nota, sobre el propio corte.
 
 `.flag` en `global.css` es este mismo patrón empaquetado como primitiva suelta. **Hoy no tiene ni un consumidor**, ni en el código fuente ni en el build emitido. Existe; no es todavía parte del sistema.
@@ -407,11 +410,13 @@ Lo que todavía no está. **Un revisor no lo relega a la letra chica: lo encierr
 
 ### El poché y el campo de esfuerzo
 
-`.poche` es el bloque de material: fondo `mass`, texto `mass-ink`, trama a 45° y `isolation: isolate`. `.stress` se le añade encima y pinta el degradado saturado desde la esquina por donde entra la carga (`58% 130% at 22% -10%`). **Una aparición por página.** En la portada llevan además `.settle`, y son el primer viewport entero: nada los precede.
+`.poche` es el bloque de material: fondo `mass`, texto `mass-ink`, trama a 45° y `isolation: isolate`. `.stress` se le añade encima y pinta el degradado saturado desde la esquina por donde entra la carga (`58% 130% at 22% -10%`). **Una sola aparición en todo el sitio:** el primer viewport de la portada, con `.settle`, y nada lo precede.
+
+El cierre de la portada era un segundo bloque de material con los controles invertidos. Se fue: dos bandas oscuras en una página convierten el material en un patrón decorativo y le quitan a la primera todo lo que tenía de acontecimiento. El cierre se resuelve hoy con tipo a `h1` sobre el papel, bajo una línea de corte, igual que cualquier otra sección.
 
 ### El cuadro de rótulo
 
-El bloque que cierra cualquier lámina. Retícula de dos columnas con borde de 1,5px en grafito sobre `stock-raised`, celdas separadas por líneas finas, y una fila ancha opcional. La **forma** es de plano; los **campos son planos** (ver La Ley de la Copia). Aparece dos veces: como contrapeso de la tesis en la portada, y cerrando el pie en todas las páginas.
+Pares etiqueta/valor en dos columnas, abiertos por una regla de 1,5px en grafito y separados por líneas finas, con una fila ancha opcional. **Sin recuadro y sin fondo propio**: era una caja con borde y celdas divididas por líneas verticales, y el sitio dejó de estar hecho de cajas para estar hecho de reglas — la misma forma que la ficha técnica de un caso. Los **campos son planos** (ver La Ley de la Copia). Aparece dos veces: como contrapeso de la tesis en la portada, y cerrando el pie en todas las páginas.
 
 ### Sellos
 
@@ -442,9 +447,9 @@ SVG en línea, coloreados con **clases dentro de un `<style>` del propio SVG** y
 ### Do:
 
 - **Do** tratar el cian como anotación de dibujo —cotas, ejes, guías, lettering de placa— y el grafito como contenido.
-- **Do** dar masa a la página con poché antes de resolver un vacío con espacio en blanco.
+- **Do** dejar la banda de material donde está —una, en el primer viewport de la portada— y resolver todo lo demás con reglas y tipo.
 - **Do** limitar el campo de esfuerzo a una aparición por página, y siempre sobre el poché.
-- **Do** acotar toda cifra: valor y qué mide, juntos, en escalas de lectura vecinas.
+- **Do** mandar toda cifra a la ficha técnica, con su etiqueta y su nota. Una sola tabla de cifras por página.
 - **Do** marcar la brecha con anillo rojo y regla de revisión, dentro del mismo bloque que lo que sí cumple.
 - **Do** escribir cada etiqueta de forma que se entienda sin conocer el mundo visual (La Ley de la Copia).
 - **Do** estructurar con los tres pesos de plumilla y las capas tonales de papel.
@@ -456,9 +461,9 @@ SVG en línea, coloreados con **clases dentro de un `<style>` del propio SVG** y
 
 - **Don't** cambiar un valor de la paleta: están fijados por el usuario. Reasignar un papel se documenta aquí antes de hacerse.
 - **Don't** escribir una etiqueta que exija conocer la metáfora del plano —«renglones evaluados», «declarado por el propio autor»— en ningún idioma.
-- **Don't** dibujar una cota sin `what`, ni resolver una cifra como un KPI suelto con un pie diminuto.
+- **Don't** sacar una cifra de la ficha técnica para ponerla grande en el cuerpo, ni abrir un caso con un titular en vez de con el nombre del repositorio.
 - **Don't** marcar una brecha con un borde-izquierdo grueso de color ni mandarla a una sección al final.
-- **Don't** añadir sombras, biseles, `backdrop-filter`, radio de esquina ni tarjetas. Si algo pide una tarjeta, pide una fila reglada bajo una línea de corte.
+- **Don't** añadir una segunda banda de material en ninguna página, ni sombras, biseles, `backdrop-filter`, radio de esquina o tarjetas. Si algo pide una tarjeta, pide una fila reglada bajo una línea de corte.
 - **Don't** usar `ink-rule` ni `ink-rule-strong` como texto ni como único indicador de un control.
 - **Don't** poner `ink-form-soft` sobre `stock-sunk` en claro (4,14:1) ni sobre `stock-raised` en oscuro (4,47:1).
 - **Don't** poner texto en `mass-ink-soft` sobre el núcleo del campo de esfuerzo (3,79:1).
