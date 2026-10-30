@@ -19,7 +19,7 @@ const es = {
   // Texto alternativo de la tarjeta social: describe lo que la imagen
   // dice, no que es una imagen.
   'og.alt':
-    'Juan Castillo, desarrollador fullstack en Ciudad de Panamá. Tres sistemas con el código abierto: un banco con ledger de doble entrada, un sistema para llevar un restaurante y un predictor del Mundial 2026.',
+    'Juan Castillo, desarrollador fullstack en Ciudad de Panamá. Tres sistemas con el código abierto: finanzas personales que concilian con el banco, un sistema para llevar un restaurante y un predictor del Mundial 2026.',
 
   'nav.skip': 'Saltar al contenido',
   'nav.home': 'Inicio',
@@ -112,7 +112,7 @@ const en: UIStrings = {
     'Fullstack developer in Panama City. Three systems with the source open, the decisions holding them up, and the gaps I declare myself before you find them.',
 
   'og.alt':
-    'Juan Castillo, fullstack developer in Panama City. Three systems with the source open: a bank with a double-entry ledger, a system for running a restaurant, and a World Cup 2026 predictor.',
+    'Juan Castillo, fullstack developer in Panama City. Three systems with the source open: personal finance that reconciles with the bank, a system for running a restaurant, and a World Cup 2026 predictor.',
 
   'nav.skip': 'Skip to content',
   'nav.home': 'Home',

@@ -106,7 +106,6 @@ const es: Profile = {
     {
       level: 'En proyectos míos, con el código abierto',
       items: [
-        'TigerBeetle',
         'NestJS',
         'TypeORM',
         'MCP',
@@ -223,7 +222,6 @@ const en: Profile = {
     {
       level: 'In my own projects, with the source open',
       items: [
-        'TigerBeetle',
         'NestJS',
         'TypeORM',
         'MCP',

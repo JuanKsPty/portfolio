@@ -3,100 +3,110 @@ lang: en
 translationKey: loklflow
 order: 2
 name: loklflow
-summary: 'A system for running a whole restaurant: order taking, kitchen display, floor plan, inventory, cash close-out and per-role permissions.'
-cover: ../../../assets/case-studies/loklflow/kds-cocina.webp
-coverAlt: 'loklflow kitchen display: three columns — pending with three orders, preparing with two, ready with one — where each card carries the order number, the table and the elapsed time, grey at two minutes and red at twenty-four.'
+summary: 'A system for running a whole restaurant: order taking, kitchen display, floor plan, counter sales, inventory, cash close-out and per-role permissions.'
 tagline: system for running a restaurant
 architecture:
-  line: 'The server — NestJS and PostgreSQL — runs inside the premises on a UPS, and the till, the waiters and the kitchen talk to it over the internal WiFi. The cloud only takes the remote dashboard and the backup.'
+  line: 'A NestJS API on PostgreSQL and a Next.js interface, served from a single origin; when the network drops, what holds up is the device — a Service Worker and a queue in IndexedDB — not the place where the server runs.'
   notes:
-    - 'One monorepo with two applications: the API in NestJS and the interface in Next.js.'
+    - 'One monorepo with two applications, the API in NestJS and the interface in Next.js, behind a single origin: /api and /socket.io go to the API and everything else to Next.'
     - 'Orders and table state travel live over WebSocket, with no screen reload.'
     - 'The uuid the device generates is the primary key of the order and of its lines, so replaying an operation returns the state instead of duplicating the bill.'
-    - 'With the API down, the three operating screens keep working against a queue on the device itself. Taking payment and opening a till shift still require the network, on purpose.'
+    - 'Without a network, the three operating surfaces — waiter, kitchen and till — open from the Service Worker and keep working against a queue on the device itself. Money still requires the network, on purpose.'
+    - 'Where it runs is a deployment decision, not a code one: the same two Docker images serve on a VPS or on a machine inside the venue. Today it runs on Dokploy, behind Traefik.'
 takeaway: 'In a system that has to survive without a network, the half you cannot add afterwards is the server half. Having a replayed operation return the state instead of duplicating the charge had to exist before the queue on the device did: you cannot get there in the other order, because by then the double charges are already in the database.'
 role: Design, backend, frontend, database and infrastructure
-timeframe: May — August 2026
-status: 'Deployed and running, no demo credentials published'
+timeframe: May–August 2026
+status: 'Running, no credentials published'
 stamp: restricted
 demoUrl: https://loklflow.juank.tech
 repoUrl: https://github.com/JuanKsPty/loklflow
 limits:
-  - 'Taking payment and opening a till shift still require the network: the offline queue covers service, not money.'
-  - 'Redis is a production dependency and declared in the config, and nothing connects to it.'
-  - 'It is single-establishment: there is no tenant_id in any of the 30 tables.'
-  - 'There are no background jobs: the cash count and the reports are computed when someone asks.'
+  - 'Money still requires the network: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale do not enter the offline queue.'
+  - 'Redis is declared — ioredis is a production dependency and the compose file starts the service — and nothing connects to it.'
+  - 'It is single-establishment — there is no tenant_id in any of the 30 tables — and there are no background jobs: the cash count and the reports are computed when someone asks.'
+  - 'There is no cloud sync and no automatic backup: the backup is the database''s own, and it is up to the environment where it is deployed.'
 stack:
   - layer: Backend
     items: ['NestJS 11', 'TypeORM', 'Socket.io']
   - layer: Data
     items: ['PostgreSQL 16', 'versioned migrations']
   - layer: Frontend
-    items: ['Next.js 16', 'React 19', 'Tailwind 4', 'Zustand']
+    items: ['Next.js 16', 'React 19', 'Tailwind 4', 'Zustand', 'Dexie']
   - layer: Testing
-    items: [Jest, Vitest, supertest]
+    items: [Jest, Vitest, supertest, Playwright]
   - layer: Infrastructure
     items: [Docker, 'GitHub Actions']
 sheet:
-  - value: '48,249'
+  - value: '57,601'
     label: Lines of TypeScript
-    note: 603 tracked files, tests included
+    note: '675 tracked files, tests included (13,620 lines across 85 test files); includes 3,512 lines in 27 vendored shadcn/ui components'
   - value: '30'
     label: Tables created by migration
-    note: across 10 migrations
-  - value: '117'
+    note: across 12 migrations
+  - value: '123'
     label: Documented API operations
-    note: 21 controllers, health and ready included
-  - value: '49'
+    note: 22 controllers, health and ready included
+  - value: '51'
     label: Screens
-  - value: '398'
+    note: 'Next.js page.tsx routes; the root, which only redirects, is not counted'
+  - value: '675'
     label: Unit tests
-    note: across 43 files
-  - value: '286'
+    note: 'across 52 files, the total Jest and Vitest report when run'
+  - value: '395'
     label: Integration tests
-    note: against a real PostgreSQL, migrated from zero
-  - value: '23'
+    note: 'across 25 files, against a real PostgreSQL; in CI, migrated from zero'
+  - value: '44'
     label: End-to-end tests
-    note: 8 Playwright suites in a real browser
+    note: '8 files under 2 Playwright configs, in a real browser; what the runner lists, minus the 5 steps that set up the sessions'
   - value: '30'
     label: Permissions
     note: 5 roles, deny by default
   - value: '3'
     label: CI jobs
-    note: they build and probe both images
+    note: 'verify, integration and images; the last one starts both images and probes them'
   - value: '0'
     label: Lines that connect to Redis
 ---
 
-
-import plano from '../../../assets/case-studies/loklflow/editor-de-plano.webp';
-import kds from '../../../assets/case-studies/loklflow/kds-cocina.webp';
-
 <FullCase locale="en">
 
-In a restaurant in Panama City the internet goes down. Not always and not for long, but it goes down at 8:40 on a Friday with fourteen tables occupied. A cloud-hosted point of sale stops taking payment at that moment; one hosted on the premises does not.
+In a restaurant in Panama City the internet goes down. Not always and not for long, but it goes down at 8:40 on a Friday with fourteen tables occupied, and it is not always the provider: sometimes it is a tablet that wandered away from the access point, or a switch that restarted. At that moment the waiter has to be able to keep taking orders, and when the network comes back none of them can arrive twice or be charged twice.
 
-So this system's server runs inside the establishment, on a UPS, and the clients — till, waiters, kitchen — talk to it over the internal WiFi. The cloud is left with the two things that genuinely need it: the owner's remote dashboard and the backup. That topology decision explains almost every other one, including why the instance I run at loklflow.juank.tech is an exception to it and not the way the system is meant to be installed.
+loklflow is the system for running that whole restaurant: orders, kitchen display, floor plan, till with cash count, inventory and per-role permissions. It also does counter sales in a single request, imports the catalogue from CSV with a preview, searches without caring about accents, keeps each list's filters in the URL and tracks stock per product, with goods coming in by the box.
 
-<Decision n={1} title="The server goes on the premises, not in the cloud" locale="en" cost="A real install means a machine in a kitchen; the remote instance is the exception">
+Before you open the link: `loklflow.juank.tech` is this repository's deployment, on Dokploy and behind Traefik. It is closed behind a login and I publish no credentials for it, so anyone who knows the URL reaches the login screen and stays there. To see it from the inside you have to run it locally: the README has the steps and a development seed.
+
+What follows are the five decisions that hold it up, and what each one cost.
+
+<Decision n={1} title="The device rides out a network drop, not the server's location" locale="en" cost="Without a network each tablet is on its own: the kitchen does not see what the waiter took until the link is back">
 <Fragment slot="situation">
 
-Taking an order and charging for it are the two operations that cannot depend on the internet provider having a good day.
+Taking an order cannot depend on the internet provider having a good day. And the provider is not the only thing that cuts out: a tablet that moves away from the access point, a restarted switch or a router that is on with a dead line leave the waiter just as cut off, and for whoever is serving they are the same outage.
 
 </Fragment>
 <Fragment slot="choice">
 
-The server — NestJS and PostgreSQL — runs on the premises, on a UPS, and the devices connect over the internal network. The cloud only receives the remote dashboard and the backup.
+Each tablet keeps the application shell in a Service Worker and a copy of the floor in IndexedDB, queues whatever it could not send and resends it on its own when the route comes back. The three operating surfaces — waiter (`/waiter`), kitchen (`/kitchen`) and till (`/pos`) — open without a server. The server accepts those resends without duplicating anything, and that is what decisions 2, 3 and 4 are about.
+
+With that, where the server runs stops being part of the architecture: the same two Docker images serve on a VPS or on a machine inside the venue, and the only thing that changes is who resolves the domain.
 
 </Fragment>
 <Fragment slot="rejected">
 
-A cloud API with the venue's network as a thin client, which is the default architecture and the one I would have picked out of habit. It loses at the only moment that matters: when the link drops, a thin client has nothing to do. I also rejected a native app per device, which would solve the same thing in exchange for three codebases and an app store.
+The server inside the venue, on a UPS, with a cloud on top for the remote dashboard and the backup. That was the architecture I decided on at the start, and the repository's roadmap has it in writing:
+
+<Evidence source="docs/ROADMAP.md:12-14" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/docs/ROADMAP.md?plain=1#L12-L14">
+
+Arquitectura de infraestructura — la decidida en esta fase era «local + nube + offline», y **cambió**: lo que se construyó es una sola aplicación tras un origen único, con la resiliencia puesta en el cliente y sin capa de sincronización con una nube.
+
+</Evidence>
+
+In English: the infrastructure architecture decided in that phase was "local + cloud + offline", and it changed; what got built is a single application behind one origin, with the resilience on the client and no sync layer to a cloud. A server in the back room protects against only one of those causes, the provider's link: the tablet that loses the WiFi is as far from it as from one in the cloud. It also needed a sync layer to the cloud that I never wrote. I also rejected an API with thin clients, which is what I would have built out of habit and which, when the link drops, has nothing to do; and a native app per device, which would solve the same thing in exchange for three codebases and an app store.
 
 </Fragment>
 <Fragment slot="consequence">
 
-The internet stops being a dependency for operating. The cost is large and worth stating: a real deployment means putting a machine in a kitchen, so what I keep running at loklflow.juank.tech is a remote instance, an exception made to show the system. And that exception is the only deployment of this system that depends on its link for everything and not just for taking payment.
+A tablet without a network keeps taking orders, advancing them and showing them, and the same deployment serves on a VPS or in the venue. The cost is real and I would rather state it myself. Without a network each tablet is on its own: what the waiter takes stays on their device and reaches the kitchen when the link comes back, stamped with the time it happened and not the time it was sent. Only those three surfaces open without a network; the rest of the admin panel needs the server, and a freshly set-up tablet has to visit each screen once while online. And the application is exposed to the internet, so no security decision can rest on "you cannot reach it from outside".
 
 </Fragment>
 </Decision>
@@ -124,7 +134,7 @@ A `SELECT … FOR UPDATE` over the last order, which serialises correctly and wo
 </Fragment>
 <Fragment slot="consequence">
 
-Eight simultaneous creations produce eight distinct numbers, and an integration test asserts it. The sequence was declared deliberately without `SET DEFAULT` and without `OWNED BY`, so TypeORM's automatic synchronisation in development cannot fight it. The cost is that numbers can jump if a transaction aborts: `nextval` is not returned. For an operational counter that is acceptable; for a tax receipt number it would not be.
+Eight simultaneous creations produce eight distinct numbers, and an integration test asserts it. I declared the sequence deliberately without `SET DEFAULT` and without `OWNED BY`, so TypeORM's automatic synchronisation in development cannot fight it. The cost is that numbers can jump if a transaction aborts: `nextval` is not returned. For an operational counter that is acceptable; for a tax receipt number it would not be.
 
 </Fragment>
 </Decision>
@@ -137,22 +147,34 @@ If a device is going to be able to resend an order that may already have arrived
 </Fragment>
 <Fragment slot="choice">
 
-The device generates the uuid and that uuid **is** the primary key of the order and of its line items. Before writing, the service looks up whether it already exists and, if it does, returns the existing one.
+The device generates the uuid and that uuid **is** the primary key of the order and of its line items. Before writing, the service looks up whether it already exists and, if it does, returns the existing one. That lookup covers the normal case: a replay that arrives after the original.
+
+What is left is the race between two simultaneous replays, which both look before either exists and both insert. For that case, and only that one, there is a `catch`: if the error is a concurrent write conflict, it re-reads the row that won and returns it.
 
 </Fragment>
 <Fragment slot="rejected">
 
-A server-generated id plus a `client_request_id` column, which works but forces id translation at sync time. And — this is the important one — I rejected **catching the unique-key violation** and treating it as "already existed". With TypeORM that does not work: `save()` on an entity with an existing primary key does not fail, it does an `UPDATE`. It would have silently overwritten the order and, through the cascade, its line items too. The exception I was waiting for never arrives.
+A server-generated id plus a `client_request_id` column, which works but forces id translation at sync time. And — this is the important one — I rejected **catching the unique-key violation as the mechanism** and treating it as "already existed". With TypeORM that does not work: `save()` on an entity with an existing primary key does not fail, it does an `UPDATE`. A replay arriving after the original would have silently overwritten the order. For that case, the exception I was waiting for never arrives:
+
+<Evidence source="apps/api/src/orders/orders.service.ts:117-120" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.service.ts#L117-L120">
+
+La comprobación es explícita y no una violación de unicidad capturada, porque `save()` con una clave primaria que ya existe **no falla: hace UPDATE**. Confiar en la excepción sobrescribiría la orden en silencio, y con los ítems en cascada además borraría los que se hubieran añadido después.
+
+</Evidence>
+
+In English: the check is explicit rather than a caught uniqueness violation, because `save()` with a primary key that already exists does not fail, it does an UPDATE; trusting the exception would silently overwrite the order and, with the cascaded items, also delete any that had been added afterwards.
 
 </Fragment>
 <Fragment slot="consequence">
 
-Five concurrent replays of the same uuid leave exactly one row, and a test counts it with `count(*)`. The cost is an extra read before every write, and accepting that the client decides the identifier — which is right here and would be unacceptable if the id had to be secret or unpredictable.
+Five concurrent replays of the same uuid leave exactly one row, and a test counts it with `count(*)`. The `catch` was not right the first time, and CI caught it intermittently: it recognised the clash by looking for "unique" or "duplicate" in the error text, and Postgres does not always settle this race with a uniqueness violation. Because the insert cascades into the items and the history, the two transactions take their locks in different orders and one dies with `deadlock detected`. That came out as a 500, and for the offline queue a 500 is final: the order ended up in the failure tray having been created. Now [it compares the driver's code](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/common/write-conflict.ts#L23-L30) — `23505`, `40P01` and `40001` — and not the message, which Postgres translates according to the server's language.
+
+The cost is an extra read before every write, and accepting that the client decides the identifier — which is right here and would be unacceptable if the id had to be secret or unpredictable.
 
 </Fragment>
 </Decision>
 
-<Decision n={4} title="Payment accepts an idempotency key, unique but nullable" locale="en" cost="An opt-in guarantee per client, not a universal one">
+<Decision n={4} title="Every charge carries an idempotency key, and the index allows nulls" locale="en" cost="The client provides the guarantee: the API still accepts a charge with no key">
 <Fragment slot="situation">
 
 A partial payment gets recorded several times against the same tab: someone pays 40 of 100, then 60. A resend cannot turn into an extra charge.
@@ -162,7 +184,7 @@ A partial payment gets recorded several times against the same tab: someone pays
 
 The comment on the migration that fixed it puts it plainly. It is in Spanish because it comes from a real file, and it is quoted here untranslated for that reason:
 
-<Evidence source="apps/api/src/database/migrations/1785449564000-OrderNumberSequenceAndIdempotency.ts:14-16">
+<Evidence source="apps/api/src/database/migrations/1785449564000-OrderNumberSequenceAndIdempotency.ts:14-16" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/database/migrations/1785449564000-OrderNumberSequenceAndIdempotency.ts#L14-L16">
 
 Hoy un pago *completo* repetido se rechaza de rebote —la cuenta ya está cerrada—, pero **un pago parcial repetido pasa entero y suma**: dos clics dejan 60 cobrados sobre una cuenta de 100. Con una cola de reintentos, sistemático.
 
@@ -173,17 +195,19 @@ A repeated *full* payment bounces off the closed tab, but a repeated *partial* p
 </Fragment>
 <Fragment slot="choice">
 
-`payments.client_request_id`, with a unique index. A client that wants the guarantee sends it; one that does not, does not.
+`payments.client_request_id`, with a unique index. From the interface, no charge goes out without a key: if the caller does not bring one, the API client mints it. The till keeps it stable for as long as the charge is the same one, because on a tablet a quick double tap can fire two requests before the button disables, and it makes a new one as soon as the amount, the method or the reference changes, because then it is a different charge. The counter sale derives its key from the order's id.
 
 </Fragment>
 <Fragment slot="rejected">
 
-Making the column mandatory, which is the clean answer and breaks the wired point of sale, which sends no key because it does not need one. And a second idempotency-key table, which is the textbook solution and adds a write and a table for a case the index already solves.
+Making the column mandatory. When I wrote the migration, the till did not send a key yet, which is why the column allows nulls; for two days the server accepted the key and the interface did not send it, so the defence was built and unused. Since [`ba94e86`](https://github.com/JuanKsPty/loklflow/commit/ba94e86) every charge carries one, and the column still allows nulls. I also rejected a second idempotency-key table, which is the textbook solution and adds a write and a table for a case the index already solves.
 
 </Fragment>
 <Fragment slot="consequence">
 
-The index is unique **but allows nulls**, because Postgres permits multiple nulls in a unique index. That gives an opt-in guarantee per client without a second table. And there is a test asserting that the un-keyed case does produce two distinct charges, because that is the correct behaviour and not a gap: two genuine partial payments are two payments.
+The index is unique **but allows nulls**, because Postgres permits multiple nulls in a unique index. One test asserts that two identical payments with no key are two distinct charges — two genuine partial payments are two payments — and another fires four simultaneous requests with the same key and counts one charge. That second one came with the same fix as decision 3: the index violation was not being translated, and a double tap at the till could leave a 500 on screen.
+
+The cost is that the client provides the guarantee. The API still accepts a charge with no key, and a client that does not send one goes back to the behaviour from before the migration.
 
 </Fragment>
 </Decision>
@@ -218,7 +242,7 @@ The race stopped existing, and because the violation is translated it never surf
 
 <Diagram
   id="Fig. 1"
-  caption="The trap is in the middle band: save() with an existing primary key does not throw, it updates. That is why the lookup happens before the write and not inside a catch."
+  caption="The trap is in the middle band: save() with an existing primary key does not throw, it updates. That is why the lookup comes first; the catch only covers the race between two replays."
   alt="Three-band diagram. Top, the path taken: POST /orders carrying the device uuid enters findOne by id; if it already exists the existing order is returned, otherwise save is called. Middle, struck through in red, the rejected alternative: catching the unique-key violation, annotated with the fact that save() on an existing primary key does not fail but performs an UPDATE, overwriting the order and by cascade its line items. Bottom, what the tests assert: five replay arrows for the same uuid converge into a single row with count(*) = 1, and eight simultaneous creations pass through nextval and emerge as eight distinct numbers."
 >
   <IdempotentReplay locale="en" />
@@ -226,45 +250,35 @@ The race stopped existing, and because the violation is translated it never surf
 
 ## Sessions for a dining room, not for an office
 
-Access control is deny-by-default: `JwtAuthGuard` and `PermissionsGuard` are registered as global guards, so every endpoint needs an explicit `@RequirePermissions('module:action')` or a `@Public()`. That is 30 permissions across 5 roles, with per-role discount ceilings of 100, 50, 10, 0 and 0%.
+Access control is deny-by-default: `JwtAuthGuard` and `PermissionsGuard` are registered as global guards, so no endpoint answers without a session unless it is marked `@Public()`, and each one declares the permission it requires with `@RequirePermissions('module:action')`. The only ones that ask for nothing beyond a session are the personal ones: `/auth/me`, `/auth/logout` and each user's own notifications. That is 30 permissions across 5 roles, with per-role discount ceilings of 100, 50, 10, 0 and 0%.
 
-There are two ways in, because a dining room is not an office: email and password for administration, and a four-digit PIN for floor staff, who are not going to type a long password into a tablet every time. The lifetimes differ on purpose — 15 minutes of access and 7 days of refresh for email, 4 hours and 12 hours for the PIN. And refresh propagates the original login method: pinning it to `'email'` downgraded a PIN session to 15 minutes **and falsified the audit log**, which was the more serious of the two problems. Every refresh issues a unique identifier, because two logins in the same second produced a byte-identical token against a unique column.
+There are two ways in, because a dining room is not an office: email and password for administration, and a four-to-six-digit PIN for floor staff, who are not going to type a long password into a tablet every time. The lifetimes differ on purpose — 15 minutes of access and 7 days of refresh for email, 4 hours and 12 hours for the PIN. And refresh propagates the original login method: pinning it to `'email'` downgraded a PIN session to 15 minutes **and falsified the audit log**, which was the more serious of the two problems. Every refresh issues a unique identifier, because two logins in the same second produced a byte-identical token against a unique column.
 
 ## The two halves of offline
 
-A system that survives losing the network has two halves. The first is that the server knows how to receive the same operation twice without charging for it twice. The second is that the client knows how to store the operation while there is no server and resend it when it comes back. They were built in that order on purpose, and the order **is** the decision.
+A system that survives losing the network has two halves. The first is that the server knows how to receive the same operation twice without charging for it twice. The second is that the client knows how to store the operation while there is no server and resend it when it comes back. I built them in that order on purpose, and the order **is** the decision.
 
-**The first half is the one you cannot add later.** An order's primary key is the uuid the device generates, so a resend does not have to translate identifiers: it is the same row. Payments accept an idempotency key with a unique index. The order number comes from a sequence. Eight simultaneous creations produce eight distinct numbers; five replays of the same uuid produce one single row. Both are asserted by integration tests that run against a real PostgreSQL with the migrations applied from zero.
+**The first half is the one you cannot add later.** An order's primary key is the uuid the device generates, so a resend does not have to translate identifiers: it is the same row. Payments carry an idempotency key with a unique index. The order number comes from a sequence. Eight simultaneous creations produce eight distinct numbers; five replays of the same uuid produce one single row. Both are asserted by integration tests that run against a real PostgreSQL.
 
-**The second half was built on top of it.** There is a queue of operations in IndexedDB, ordered per bill, with backing-off retries and a cross-tab lock so two tabs never resend the same thing. The three operating surfaces — floor, order pad and kitchen — read from the device itself and keep working with the API down. What does **not** enter the queue is money: taking payment and opening a till shift still require the network, on purpose. A queued charge is resent with nobody watching the result, and in a till shift that is a cash count that does not add up; I would rather the cashier sees "no network" than believes the charge went through.
+**I built the second half on top of it.** There is a queue of operations in IndexedDB, ordered per bill, with backing-off retries and a cross-tab lock so two tabs never resend the same thing. The three operating surfaces — waiter, kitchen and till — open from the Service Worker, read from their copy on the device and keep working with the API down. What does **not** enter the queue is money: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale still require the network, on purpose. Taking payment needs the bill's real total, which may have changed on another device while this one was cut off, and charging against a stale total leaves the bill open with the cash drawer balanced; I would rather the cashier sees "no network" than believes the charge went through.
 
-A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a demo that works without WiFi and overcharges.
+A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a system that works without WiFi and overcharges.
 
-The server contract was fixed first and the client queue leaned on it. You cannot get there in the other order: by the time you want the contract, the double charges are already in the database.
+I fixed the server contract first and built the client queue on top of it. You cannot get there in the other order: by the time you want the contract, the double charges are already in the database.
 
-<Figure
-  src={plano}
-  alt="loklflow's floor-plan editor. A grid canvas shows forty-one tables spread across four sectors outlined with dashed lines and one colour each: Frente, Interior, Barra and Terraza. Every table carries its global number and its seating capacity, and a coloured dot indicates its state. Above, filters by sector, a canvas zoom control and an edit-layout button."
-  caption="Forty-one tables across four sectors. The table number is globally unique, not per sector: it is what the waiter calls out in the kitchen."
-/>
-
-<Figure
-  src={kds}
-  alt="loklflow's kitchen display in three columns: pending with three orders, preparing with two, and ready with one. Each card shows the order number, the table, the elapsed time, and the order lines with their notes. The elapsed time is grey at 2, 4 and 7 minutes, amber at 11 and 18, and red at 24. Each column offers the action that belongs to it: start, mark ready, or mark delivered."
-  caption="The timer colours itself: grey, amber at ten minutes, red at twenty. Each column only offers the transition that belongs to it, and the server rejects the rest: from pending an order goes to preparing or to cancelled, and nowhere else."
-/>
+{/* FIGURA: lámina loklflow (editor de plano / KDS) — Fase 4 */}
 
 ## How you would check
 
-The concurrency claims are the ones worth running, because they are the only ones you cannot verify by reading. `pnpm --filter=api test:int` boots the real application against a real PostgreSQL and applies the migrations from zero on every run — which also verifies that the schema builds by itself. Inside there is a test that fires eight simultaneous order creations and asserts the numbers are distinct, another that fires five replays of the same uuid and asserts `count(*) = 1`, and another that fires three simultaneous shift openings and asserts exactly one stays open.
+The concurrency claims are the ones worth running, because they are the only ones you cannot verify by reading. `pnpm --filter=api test:int` boots the real application against a real PostgreSQL. In CI the database starts empty and all 12 migrations are applied from zero, so every run also checks that the schema builds by itself; locally it reuses the test database, applies any pending migrations and seeds again. Inside there is [a test that fires eight simultaneous order creations](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.int-spec.ts#L83-L99) and asserts the numbers are distinct, [another that fires five replays of the same uuid](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.int-spec.ts#L147-L164) and asserts `count(*) = 1`, [another that fires four simultaneous charges with the same key](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/payments/checkout.int-spec.ts#L275-L294) and counts one, and [another that fires three simultaneous shift openings](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/payments/checkout.int-spec.ts#L395-L411) and asserts exactly one stays open.
 
-On top of that, two Playwright suites run in a real browser — eight files under `apps/web/e2e/` — and two of them go straight at this: `offline-sync.spec.ts` and `service-worker.spec.ts`.
+On top of that, Playwright tests run in a real browser, in eight files under `apps/web/e2e/` and two configs: one tests the offline core against the production build, with the network intercepted; the other walks the full service against the real API and database. Two of those files go straight at this: `offline-sync.spec.ts`, which among other things checks that a charge without a network fails in plain sight and does not stay in the queue, and `service-worker.spec.ts`.
 
-The rest is readable: the global guards are in the root module, the 30 permissions in a seed file, and the partial index in its migration.
+The rest is readable: [the global guards](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/app.module.ts#L83-L84) are in the root module, [the 30 permissions](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/database/seeds/permissions.seed.ts#L4-L35) in a seed file, [the partial index](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/database/migrations/1785458093000-UniqueOpenShiftPerUser.ts#L36-L38) in its migration, and [what never enters the queue](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/web/src/lib/offline/queueable.ts#L100-L131) in a table, each operation with the reason shown to the operator.
 
 <Honest title="Money still requires the network">
 
-The offline queue covers service — taking an order, advancing it, seeing it in the kitchen — and leaves out taking payment and opening a till shift. That is deliberate and not an outstanding item: a queued charge is resent with nobody watching the result, and in a till shift that is a cash count that does not add up.
+The offline queue covers service — taking an order, advancing it, seeing it in the kitchen — and leaves out everything that moves money: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale. That is deliberate and not an outstanding item: charging against a total that may have changed on another device leaves a bill open with the drawer balanced, and closing a shift with unsent operations means signing off a false cash count.
 
 What it would cost to close is not the queue, which already exists. It is deciding what the system does when a queued charge fails on resend and the customer has already left: who absorbs the difference and who finds out. I do not have that answer, and until I do, taking payment keeps asking for the network.
 
@@ -272,23 +286,33 @@ What it would cost to close is not the queue, which already exists. It is decidi
 
 <Honest title="Redis is declared and unused">
 
-It is `ioredis`, in the API's production dependencies, a service in `docker-compose.yml`, and a config file the root module loads, and **there is not one line that connects to it**. The rate limiter uses the in-memory store, which is the right call while there is a single API process inside the venue. It is reserved for the Socket.io adapter and for the limiter's store the day there is more than one.
+It is a dependency in `package.json`, a service in `docker-compose.yml` and a config file the root module loads, and **there is not one line that connects to it**. The rate limiter uses the in-memory store, which is the right call while there is a single API process. It is reserved for the Socket.io adapter and for the limiter's store the day there is more than one.
 
 I say so because a compose file with Redis in it implies an architecture that does not exist yet, and I would rather say it myself than have someone notice it reading the repository.
 
 </Honest>
 
-<Honest title="It is single-establishment">
+<Honest title="One establishment, and nothing runs outside a request">
 
-There is no `tenant_id` in any table, and the business configuration is a single-row table. The instance running today serves one venue, which fits the topology: if the server is inside the restaurant, there are not two restaurants on that server.
+There is no `tenant_id` in any table, and the business configuration is a single-row table: one deployment is one business, and the instance at `loklflow.juank.tech` holds the data of just one. Adding multi-tenancy later touches all 30 tables and every query. It is a decision I have not made, not one I have made in favour of.
 
-Adding multi-tenancy later touches all 30 tables and touches every query. It is a decision I have not made, not one I have made in favour of.
+There are no background jobs either. The shift cash count and the reports are computed when someone asks for them: no job queue, no cron, no separate process. With one venue and one shift per cashier that is correct; with twenty venues it would stop being.
 
 </Honest>
 
-<Honest title="There are no background jobs">
+<Honest title="No cloud and no automatic backup">
 
-The shift cash count and the reports are computed when someone asks for them. With one venue and one shift per cashier that is correct; with twenty venues it would stop being. Nothing runs outside the cycle of a request: no job queue, no cron, no separate process.
+There is no sync layer to a cloud, no separate remote dashboard and no multiple branches. With today's deployment, the metrics panel opens from anywhere because the application is on the internet, not because there is a separate dashboard. And the repository backs nothing up on its own: the backup is the database's, and it is up to the environment where it is deployed.
+
+A scheduled PostgreSQL backup is environment configuration, not code. A separate dashboard or multiple branches would be code, and they start with the `tenant_id` that does not exist.
+
+</Honest>
+
+<Honest title="Behind Traefik, the API sees the proxy's IP">
+
+`main.ts` does not configure `trust proxy`, so the IP that the rate limiter and the audit log see is Traefik's, not the client's. For the limiter it changes little, because the login limit is already counted per IP and user, and the public menu's per IP and table. In the audit log it does matter: the IP recorded for an action is not the IP of whoever did it.
+
+Fixing it means configuring `trust proxy` in `main.ts` with the exact number of hops. With more than there are, anyone could fake their IP with an `X-Forwarded-For` header, which is exactly what the audit log cannot afford. It is not done.
 
 </Honest>
 

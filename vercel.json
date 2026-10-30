@@ -9,6 +9,26 @@
       "source": "/proyectos",
       "destination": "/proyectos/",
       "permanent": true
+    },
+    {
+      "source": "/proyectos/corebank",
+      "destination": "/proyectos/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/proyectos/corebank/",
+      "destination": "/proyectos/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/en/work/corebank",
+      "destination": "/en/work/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/en/work/corebank/",
+      "destination": "/en/work/chenchen/",
+      "permanent": true
     }
   ],
   "headers": [
