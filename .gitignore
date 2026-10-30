@@ -34,3 +34,7 @@ cv/.build/
 .codex/
 .impeccable/
 .vscode/
+
+# Estado y exploraciones del brand kit de Higgsfield. Solo los entregables
+# finales se copian a src/assets/brand/ y public/.
+brandkit/
