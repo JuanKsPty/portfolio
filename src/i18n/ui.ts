@@ -14,12 +14,12 @@ import type { Locale } from './config';
 const es = {
   'meta.title': 'Juan Castillo — Desarrollador fullstack',
   'meta.description':
-    'Desarrollador fullstack en Ciudad de Panamá. Tres sistemas con el código abierto, las decisiones que los sostienen y las brechas que declaro yo antes de que las encuentres tú.',
+    'Desarrollador fullstack en Ciudad de Panamá. Dos sistemas con el código abierto, las decisiones que los sostienen y las brechas que declaro yo antes de que las encuentres tú.',
 
   // Texto alternativo de la tarjeta social: describe lo que la imagen
   // dice, no que es una imagen.
   'og.alt':
-    'Juan Castillo, desarrollador fullstack en Ciudad de Panamá. Tres sistemas con el código abierto: un banco con ledger de doble entrada, un sistema para llevar un restaurante y un predictor del Mundial 2026.',
+    'Juan Castillo, desarrollador fullstack en Ciudad de Panamá. Dos sistemas con el código abierto: finanzas personales que concilian con el banco y un sistema para llevar un restaurante.',
 
   'nav.skip': 'Saltar al contenido',
   'nav.home': 'Inicio',
@@ -33,20 +33,17 @@ const es = {
   'cv.download': 'Descargar CV',
 
   // ── Secciones ────────────────────────────────────────────────────
-  'section.systems': 'Tres sistemas que construí',
+  'section.systems': 'Dos sistemas que construí',
   'section.byDay': 'De día',
   'section.beforeThis': 'Antes de esto',
   'section.stack': 'Con qué trabajo, y cuánto',
   'section.experience': 'Dónde he trabajado',
   'section.education': 'Estudios',
   'section.credentials': 'Credenciales',
-  'section.otherWork': 'Otros proyectos',
   'section.contact': 'Hablemos',
 
   'work.intro':
     'Cada uno dice qué es, cómo está construido y con qué. El argumento completo —la alternativa que descarté y lo que todavía no está construido— vive dentro de cada proyecto.',
-  'work.otherIntro':
-    'Código mío que existe pero que no da para un caso. Lo pongo aquí para que nadie lo confunda con los tres de arriba.',
 
   // ── Estados ──────────────────────────────────────────────────────
   'state.live': 'Verificable en vivo',
@@ -65,7 +62,7 @@ const es = {
   'plate.since': 'Desde',
   'plate.languages': 'Lenguajes',
   'plate.publicCode': 'Código público',
-  'plate.publicCodeValue': '4 repos que puedes abrir',
+  'plate.publicCodeValue': '2 repos que puedes abrir',
   'plate.location': 'Dónde estoy',
   'plate.updated': 'Actualizado',
   'plate.whatIDo': 'Qué hago',
@@ -85,12 +82,12 @@ const es = {
 
   // ── Enlaces ──────────────────────────────────────────────────────
   'link.repo': 'Ver el código',
-  'link.demo': 'Abrir la demo',
+  'link.demo': 'Abrir la app',
   // Un despliegue cerrado por sesión no es una demo. El botón tiene que
   // decirlo antes del clic, no dejárselo al sello que va al lado.
   'link.demoLocked': 'Ver el despliegue (pide login)',
   'link.openProject': 'Ver el proyecto',
-  'link.allWork': 'Ver los tres casos',
+  'link.allWork': 'Ver los dos casos',
   'link.back': 'Volver a proyectos',
   'link.moreExperience': 'La experiencia completa',
   'link.whyRobotics': 'Por qué lo cuento',
@@ -109,10 +106,10 @@ type UIStrings = Record<keyof typeof es, string>;
 const en: UIStrings = {
   'meta.title': 'Juan Castillo — Fullstack developer',
   'meta.description':
-    'Fullstack developer in Panama City. Three systems with the source open, the decisions holding them up, and the gaps I declare myself before you find them.',
+    'Fullstack developer in Panama City. Two systems with the source open, the decisions holding them up, and the gaps I declare myself before you find them.',
 
   'og.alt':
-    'Juan Castillo, fullstack developer in Panama City. Three systems with the source open: a bank with a double-entry ledger, a system for running a restaurant, and a World Cup 2026 predictor.',
+    'Juan Castillo, fullstack developer in Panama City. Two systems with the source open: personal finance that reconciles with the bank, and a system for running a restaurant.',
 
   'nav.skip': 'Skip to content',
   'nav.home': 'Home',
@@ -125,20 +122,17 @@ const en: UIStrings = {
 
   'cv.download': 'Download CV',
 
-  'section.systems': 'Three systems I built',
+  'section.systems': 'Two systems I built',
   'section.byDay': 'By day',
   'section.beforeThis': 'Before this',
   'section.stack': 'What I work with, and how much',
   'section.experience': 'Where I have worked',
   'section.education': 'Education',
   'section.credentials': 'Credentials',
-  'section.otherWork': 'Other projects',
   'section.contact': "Let's talk",
 
   'work.intro':
     'Each one says what it is, how it is built and with what. The full argument — the alternative I rejected and what is not built yet — lives inside each project.',
-  'work.otherIntro':
-    'Code of mine that exists but is not substantial enough for a case study. It is here so nobody mistakes it for the three above.',
 
   'state.live': 'Verifiable live',
   'state.restricted': 'Deployed · closed behind login',
@@ -152,7 +146,7 @@ const en: UIStrings = {
   'plate.since': 'Since',
   'plate.languages': 'Languages',
   'plate.publicCode': 'Public code',
-  'plate.publicCodeValue': '4 repos you can open',
+  'plate.publicCodeValue': '2 repos you can open',
   'plate.location': 'Where I am',
   'plate.updated': 'Updated',
   'plate.whatIDo': 'What I do',
@@ -169,10 +163,10 @@ const en: UIStrings = {
   'decision.cost': 'What it cost',
 
   'link.repo': 'See the code',
-  'link.demo': 'Open the demo',
+  'link.demo': 'Open the app',
   'link.demoLocked': 'See the deployment (login required)',
   'link.openProject': 'Open the project',
-  'link.allWork': 'See all three cases',
+  'link.allWork': 'See both cases',
   'link.back': 'Back to all work',
   'link.moreExperience': 'The full experience',
   'link.whyRobotics': 'Why I mention it',

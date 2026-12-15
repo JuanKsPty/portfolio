@@ -227,7 +227,7 @@ El cambio de fondo es el cian. **Ya no es «lo que el formulario imprimió»: es
 
 | Papel | Token | Uso |
 |---|---|---|
-| Rojo de revisión | `judge` | La llamada de deficiencia y sólo eso: el anillo, la línea de revisión que la abre, el corte por fecha del dibujo de `mundial-2026-ml`. Racionado. |
+| Rojo de revisión | `judge` | La llamada de deficiencia y sólo eso: el anillo, la línea de revisión que la abre. Racionado. |
 | Sello | `stamp` | Sólo el estado comprobable ahora mismo (`Verificable en vivo`). Máximo dos por página. |
 
 `judge-soft` está declarado en los tres bloques de tema y **hoy no tiene ni un consumidor en el build**. No es parte del sistema hasta que algo lo use; si lo usas, documenta su papel aquí primero.

@@ -3,102 +3,110 @@ lang: es
 translationKey: loklflow
 order: 2
 name: loklflow
-summary: 'Un sistema para llevar un restaurante entero: toma de comandas, pantalla de cocina, plano de mesas, inventario, cierre de caja y permisos por rol.'
-cover: ../../../assets/case-studies/loklflow/kds-cocina.webp
-coverAlt: 'Pantalla de cocina de loklflow en tres columnas —pendientes, en preparación y listas—. Cada tarjeta lleva el número de orden, la mesa, las líneas del pedido con sus notas y un tiempo transcurrido que pasa de gris a ámbar y a rojo.'
+summary: 'Un sistema para llevar un restaurante entero: toma de comandas, pantalla de cocina, plano de mesas, venta de mostrador, inventario, cierre de caja y permisos por rol.'
 tagline: sistema para llevar un restaurante
 architecture:
-  line: 'El servidor —NestJS y PostgreSQL— corre dentro del establecimiento, sobre un UPS, y caja, meseros y cocina hablan con él por la WiFi interna. La nube sólo recibe el tablero remoto y el respaldo.'
+  line: 'Una API en NestJS sobre PostgreSQL y una interfaz en Next.js, servidas desde un solo origen; cuando se cae la red, lo que aguanta es el dispositivo —un Service Worker y una cola en IndexedDB—, no el lugar donde corre el servidor.'
   notes:
-    - 'Un monorepo con dos aplicaciones: la API en NestJS y la interfaz en Next.js.'
+    - 'Un monorepo con dos aplicaciones, la API en NestJS y la interfaz en Next.js, detrás de un solo origen: /api y /socket.io van a la API y todo lo demás a Next.'
     - 'Las comandas y el estado de las mesas viajan en vivo por WebSocket, sin recargar pantalla.'
     - 'El uuid que genera el dispositivo es la clave primaria de la orden y de sus líneas, así que reenviar una operación devuelve el estado en vez de duplicar la cuenta.'
-    - 'Con la API caída, las tres pantallas operativas siguen trabajando contra una cola en el propio dispositivo. Cobrar y abrir turno siguen exigiendo red, a propósito.'
+    - 'Sin red, las tres superficies operativas —mesero, cocina y caja— abren desde el Service Worker y siguen trabajando contra una cola en el propio dispositivo. El dinero sigue exigiendo red, a propósito.'
+    - 'Dónde corre es una decisión de despliegue y no de código: las mismas dos imágenes de Docker sirven en un VPS o en una máquina dentro del local. Hoy corre en Dokploy, detrás de Traefik.'
 takeaway: 'De un sistema que tiene que aguantar sin red, la mitad que no se puede añadir después es la del servidor. Que reenviar una operación devuelva el estado en vez de duplicar el cobro tuvo que estar antes de que existiera la cola en el dispositivo: al revés no se llega, porque para entonces ya hay cobros dobles en la base.'
 role: Diseño, backend, frontend, base de datos e infraestructura
-timeframe: Mayo — agosto de 2026
-status: 'Desplegado y en marcha, sin credenciales de demo publicadas'
+timeframe: Mayo–agosto de 2026
+status: 'En marcha, sin credenciales publicadas'
 stamp: restricted
 demoUrl: https://loklflow.juank.tech
 repoUrl: https://github.com/JuanKsPty/loklflow
 limits:
-  - 'Cobrar y abrir turno siguen exigiendo red: la cola sin conexión cubre el servicio, no el dinero.'
-  - 'ioredis es dependencia de producción y Redis está declarado en la configuración: nadie se conecta a él.'
-  - 'Es de un solo establecimiento: no hay tenant_id en ninguna de las 30 tablas.'
-  - 'No hay trabajos en segundo plano: el arqueo y los reportes se calculan cuando alguien los pide.'
+  - 'El dinero sigue exigiendo red: cobrar, la propina, un descuento, abrir o cerrar turno, cerrar o cancelar una cuenta y la venta de mostrador no entran en la cola sin conexión.'
+  - 'Redis está declarado —ioredis es dependencia de producción y el compose levanta el servicio— y nadie se conecta a él.'
+  - 'Es de un solo establecimiento —no hay tenant_id en ninguna de las 30 tablas— y no hay trabajos en segundo plano: el arqueo y los reportes se calculan cuando alguien los pide.'
+  - 'No hay sincronización con una nube ni respaldo automático: el respaldo es el de la base de datos y queda a cargo del entorno donde esté desplegada.'
 stack:
   - layer: Backend
     items: ['NestJS 11', 'TypeORM', 'Socket.io']
   - layer: Datos
     items: ['PostgreSQL 16', 'migraciones versionadas']
   - layer: Frontend
-    items: ['Next.js 16', 'React 19', 'Tailwind 4', 'Zustand']
+    items: ['Next.js 16', 'React 19', 'Tailwind 4', 'Zustand', 'Dexie']
   - layer: Pruebas
-    items: [Jest, Vitest, supertest]
+    items: [Jest, Vitest, supertest, Playwright]
   - layer: Infraestructura
     items: [Docker, 'GitHub Actions']
 sheet:
-  - value: '48.249'
+  - value: '57.601'
     label: Líneas de TypeScript
-    note: 603 archivos versionados, pruebas incluidas
+    note: '675 archivos versionados, pruebas incluidas (13.620 líneas en 85 archivos de prueba); incluye 3.512 líneas de 27 componentes vendorizados de shadcn/ui'
   - value: '30'
     label: Tablas creadas por migración
-    note: en 10 migraciones
-  - value: '117'
+    note: en 12 migraciones
+  - value: '123'
     label: Operaciones de API documentadas
-    note: 21 controladores, incluidas health y ready
-  - value: '49'
+    note: 22 controladores, incluidas health y ready
+  - value: '51'
     label: Pantallas
-  - value: '398'
+    note: 'rutas page.tsx de Next.js; no cuenta la raíz, que solo redirige'
+  - value: '675'
     label: Pruebas unitarias
-    note: en 43 archivos
-  - value: '286'
+    note: 'en 52 archivos, el total que reportan Jest y Vitest al correrlas'
+  - value: '395'
     label: Pruebas de integración
-    note: contra un PostgreSQL real, migrado desde cero
-  - value: '23'
+    note: 'en 25 archivos, contra un PostgreSQL real; en CI, migrado desde cero'
+  - value: '44'
     label: Pruebas end-to-end
-    note: 8 suites de Playwright en un navegador de verdad
+    note: '8 archivos en 2 configuraciones de Playwright, en un navegador de verdad; lo que lista el runner, sin los 5 pasos que preparan las sesiones'
   - value: '30'
     label: Permisos
     note: 5 roles, denegación por defecto
   - value: '3'
     label: Trabajos de CI
-    note: construyen y sondean las dos imágenes
+    note: 'verify, integration e images; el último arranca las dos imágenes y las sondea'
   - value: '0'
     label: Líneas que se conectan a Redis
 ---
 
-
-import plano from '../../../assets/case-studies/loklflow/editor-de-plano.webp';
-import kds from '../../../assets/case-studies/loklflow/kds-cocina.webp';
-
 <FullCase locale="es">
 
-En un restaurante de Ciudad de Panamá el internet se cae. No siempre y no por mucho tiempo, pero se cae a las 8:40 de un viernes con catorce mesas ocupadas. Un punto de venta alojado en la nube deja de cobrar en ese momento; uno alojado en el propio local, no.
+En un restaurante de Ciudad de Panamá el internet se cae. No siempre y no por mucho tiempo, pero se cae a las 8:40 de un viernes con catorce mesas ocupadas, y no siempre es el proveedor: a veces es una tablet que se alejó del punto de acceso o un switch que se reinició. En ese momento el mesero tiene que poder seguir tomando órdenes, y cuando vuelva la red ninguna puede llegar dos veces ni cobrarse dos veces.
 
-Por eso el servidor de este sistema corre dentro del establecimiento, sobre un UPS, y los clientes —caja, meseros, cocina— hablan con él por la WiFi interna. La nube queda para las dos cosas que de verdad la necesitan: el tablero remoto del dueño y el respaldo. Esa decisión de topología explica casi todas las demás, incluida una que hoy se ve desde fuera: la instancia que tengo desplegada está en la nube, que es justo donde este sistema dice que no debe estar.
+loklflow es el sistema para llevar ese restaurante entero: comandas, pantalla de cocina, plano de mesas, caja con arqueo, inventario y permisos por rol. También hace venta de mostrador en una sola petición, importa el catálogo por CSV con previsualización, busca sin distinguir acentos, guarda los filtros de cada listado en la URL y lleva existencias por producto, con entrada de mercancía por cajas.
 
-Conviene que diga qué es esa instancia antes de que alguien la abra. `loklflow.juank.tech` corre sobre un Dokploy autoalojado detrás de Traefik: está desplegada y en marcha, cerrada por sesión, y no publico credenciales de demo — quien sepa la URL llega al login y ahí se queda. Es una excepción de demostración y no la topología que defiende este caso: está remota, y lo que este sistema defiende es poner el servidor en el mismo local que las tabletas. Ésa no se puede enseñar por una URL.
+Antes de que abras el enlace: `loklflow.juank.tech` es el despliegue de este repositorio, sobre Dokploy y detrás de Traefik. Está cerrado por sesión y no publico credenciales para él, así que quien sepa la URL llega al login y ahí se queda. Para verlo por dentro hay que levantarlo en local: el README trae los pasos y una semilla de desarrollo.
 
-<Decision n={1} title="El servidor va en el local, no en la nube" locale="es" cost="La instancia de demostración corre en la nube: es el modo de fallo que describe el caso">
+Lo que sigue son las cinco decisiones que lo sostienen, y lo que costó cada una.
+
+<Decision n={1} title="La caída de la red la aguanta el dispositivo, no el lugar del servidor" locale="es" cost="Sin red, cada tablet sigue sola: la cocina no ve lo que tomó el mesero hasta que vuelve el enlace">
 <Fragment slot="situation">
 
-Tomar una orden y cobrarla son las dos operaciones que no pueden depender de que el proveedor de internet esté teniendo un buen día.
+Tomar una orden no puede depender de que el proveedor de internet esté teniendo un buen día. Y el proveedor no es lo único que corta: una tablet que se aleja del punto de acceso, un switch reiniciado o un router encendido con la línea muerta dejan al mesero igual de aislado, y para quien está atendiendo son el mismo corte.
 
 </Fragment>
 <Fragment slot="choice">
 
-El servidor —NestJS y PostgreSQL— corre en el local, sobre un UPS, y los dispositivos se conectan por la red interna. La nube sólo recibe el tablero remoto y el respaldo.
+Cada tablet guarda el cascarón de la aplicación en un Service Worker y una copia del salón en IndexedDB, encola lo que no pudo enviar y lo reenvía sola cuando vuelve el camino. Las tres superficies operativas —mesero (`/waiter`), cocina (`/kitchen`) y caja (`/pos`)— abren sin servidor. El servidor acepta esos reenvíos sin duplicar nada, y de eso tratan las decisiones 2, 3 y 4.
+
+Con eso, dónde corre el servidor deja de ser parte de la arquitectura: las mismas dos imágenes de Docker sirven en un VPS o en una máquina dentro del local, y lo único que cambia es quién resuelve el dominio.
 
 </Fragment>
 <Fragment slot="rejected">
 
-Una API en la nube con la red del local como cliente delgado, que es la arquitectura por defecto y la que yo habría elegido por inercia. Pierde en el único momento que importa: cuando se cae el enlace, un cliente delgado no tiene nada que hacer. También descarté una app nativa por dispositivo, que resolvería lo mismo a cambio de tres bases de código y una tienda de aplicaciones.
+El servidor dentro del local, sobre un UPS, con una nube encima para el tablero remoto y el respaldo. Fue la arquitectura que decidí al empezar, y el roadmap del repositorio lo deja escrito:
+
+<Evidence source="docs/ROADMAP.md:12-14" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/docs/ROADMAP.md?plain=1#L12-L14">
+
+Arquitectura de infraestructura — la decidida en esta fase era «local + nube + offline», y **cambió**: lo que se construyó es una sola aplicación tras un origen único, con la resiliencia puesta en el cliente y sin capa de sincronización con una nube.
+
+</Evidence>
+
+Un servidor en la trastienda protege de una sola de esas causas, el enlace del proveedor: la tablet que pierde el WiFi queda igual de lejos de él que de uno en la nube. Además pedía una capa de sincronización con la nube que nunca escribí. También descarté una API con clientes delgados, que es lo que habría hecho por inercia y que, cuando se cae el enlace, no tiene nada que hacer; y una app nativa por dispositivo, que resolvería lo mismo a cambio de tres bases de código y una tienda de aplicaciones.
 
 </Fragment>
 <Fragment slot="consequence">
 
-El internet deja de ser una dependencia para operar. El costo es grande y hay que decirlo: el despliegue de verdad implica meter una máquina en una cocina, sobre un UPS, y mantenerla ahí. Lo que corre en `loklflow.juank.tech` no es eso: es una excepción de demostración, remota, y por tanto el único despliegue de este sistema que depende del enlace para todo y no sólo para cobrar. Está cerrado por sesión y no publico credenciales de demo.
+Una tablet sin red sigue tomando órdenes, avanzándolas y mostrándolas, y el mismo despliegue sirve en un VPS o en el local. El costo es real y prefiero decirlo yo. Sin red, cada tablet sigue sola: lo que toma el mesero se queda en su dispositivo y llega a cocina cuando vuelve el enlace, con la hora a la que ocurrió y no la del envío. Solo esas tres superficies abren sin red; el resto del panel necesita el servidor, y una tablet recién configurada tiene que visitar cada pantalla una vez con conexión. Y la aplicación queda expuesta a internet, así que ninguna decisión de seguridad puede apoyarse en «desde fuera no se llega».
 
 </Fragment>
 </Decision>
@@ -126,7 +134,7 @@ Un `SELECT … FOR UPDATE` sobre la última orden, que serializa correctamente y
 </Fragment>
 <Fragment slot="consequence">
 
-Ocho creaciones simultáneas producen ocho números distintos, y hay una prueba de integración que lo afirma. La secuencia se declaró a propósito sin `SET DEFAULT` y sin `OWNED BY`, para que la sincronización automática de TypeORM en desarrollo no pelee con ella. El costo es que los números pueden saltar si una transacción aborta: `nextval` no se devuelve. Para un consecutivo operativo eso es aceptable; para un folio fiscal no lo sería.
+Ocho creaciones simultáneas producen ocho números distintos, y hay una prueba de integración que lo afirma. Declaré la secuencia a propósito sin `SET DEFAULT` y sin `OWNED BY`, para que la sincronización automática de TypeORM en desarrollo no pelee con ella. El costo es que los números pueden saltar si una transacción aborta: `nextval` no se devuelve. Para un consecutivo operativo eso es aceptable; para un folio fiscal no lo sería.
 
 </Fragment>
 </Decision>
@@ -139,22 +147,32 @@ Si un dispositivo va a poder reenviar una orden que quizá ya llegó, hace falta
 </Fragment>
 <Fragment slot="choice">
 
-El dispositivo genera el uuid y ese uuid **es** la clave primaria de la orden y de sus renglones. Antes de escribir, el servicio busca si ya existe y, si existe, devuelve la que hay.
+El dispositivo genera el uuid y ese uuid **es** la clave primaria de la orden y de sus renglones. Antes de escribir, el servicio busca si ya existe y, si existe, devuelve la que hay. Esa búsqueda cubre el caso normal: un reenvío que llega después del original.
+
+Queda la carrera entre dos reenvíos simultáneos, que buscan antes de que exista ninguno y los dos insertan. Para esa, y solo para esa, hay un `catch`: si el error es un conflicto de escritura concurrente, relee la fila que ganó y la devuelve.
 
 </Fragment>
 <Fragment slot="rejected">
 
-Un id generado por el servidor más una columna `client_request_id`, que funciona pero obliga a traducir identificadores en el momento de sincronizar. Y —esto es lo importante— descarté **capturar la violación de clave única** y tratarla como «ya existía». Con TypeORM eso no funciona: `save()` sobre una entidad con clave primaria existente no falla, hace un `UPDATE`. Habría sobrescrito la orden en silencio y, por la cascada, también sus renglones. La excepción que esperaba nunca llega.
+Un id generado por el servidor más una columna `client_request_id`, que funciona pero obliga a traducir identificadores en el momento de sincronizar. Y —esto es lo importante— descarté **capturar la violación de clave única como mecanismo** y tratarla como «ya existía». Con TypeORM eso no funciona: `save()` sobre una entidad con clave primaria existente no falla, hace un `UPDATE`. Un reenvío que llega después del original habría sobrescrito la orden en silencio. Para ese caso, la excepción que esperaba nunca llega:
+
+<Evidence source="apps/api/src/orders/orders.service.ts:117-120" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.service.ts#L117-L120">
+
+La comprobación es explícita y no una violación de unicidad capturada, porque `save()` con una clave primaria que ya existe **no falla: hace UPDATE**. Confiar en la excepción sobrescribiría la orden en silencio, y con los ítems en cascada además borraría los que se hubieran añadido después.
+
+</Evidence>
 
 </Fragment>
 <Fragment slot="consequence">
 
-Cinco reenvíos concurrentes del mismo uuid dejan exactamente una fila, y una prueba lo cuenta con `count(*)`. El costo es una lectura extra antes de cada escritura, y aceptar que el cliente decide el identificador — lo cual es correcto aquí y sería inaceptable si el id tuviera que ser secreto o impredecible.
+Cinco reenvíos concurrentes del mismo uuid dejan exactamente una fila, y una prueba lo cuenta con `count(*)`. El `catch` no salió bien a la primera, y lo cazó el CI de forma intermitente: reconocía el choque buscando «unique» o «duplicate» en el texto del error, y Postgres no siempre resuelve esta carrera con una violación de unicidad. Como la inserción arrastra en cascada los ítems y el historial, las dos transacciones toman los cerrojos en distinto orden y una muere con `deadlock detected`. Eso salía como 500, y para la cola sin conexión un 500 es definitivo: la comanda acababa en la bandeja de fallos habiendo sido creada. Ahora [se compara el código del driver](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/common/write-conflict.ts#L23-L30) —`23505`, `40P01` y `40001`— y no el mensaje, que Postgres traduce según el idioma del servidor.
+
+El costo es una lectura extra antes de cada escritura, y aceptar que el cliente decide el identificador — lo cual es correcto aquí y sería inaceptable si el id tuviera que ser secreto o impredecible.
 
 </Fragment>
 </Decision>
 
-<Decision n={4} title="El pago acepta una clave de idempotencia, única pero admitiendo nulos" locale="es" cost="Garantía opcional por cliente, no universal">
+<Decision n={4} title="Cada cobro lleva una clave de idempotencia, y el índice admite nulos" locale="es" cost="La garantía la pone el cliente: la API sigue aceptando un cobro sin clave">
 <Fragment slot="situation">
 
 Un pago parcial se registra varias veces en una misma cuenta: alguien paga 40 de 100, luego 60. Un reenvío no puede convertirse en un cobro extra.
@@ -164,7 +182,7 @@ Un pago parcial se registra varias veces en una misma cuenta: alguien paga 40 de
 
 El comentario de la migración que lo arregló lo dice sin adornos:
 
-<Evidence source="apps/api/src/database/migrations/1785449564000-OrderNumberSequenceAndIdempotency.ts:14-16">
+<Evidence source="apps/api/src/database/migrations/1785449564000-OrderNumberSequenceAndIdempotency.ts:14-16" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/database/migrations/1785449564000-OrderNumberSequenceAndIdempotency.ts#L14-L16">
 
 Hoy un pago *completo* repetido se rechaza de rebote —la cuenta ya está cerrada—, pero **un pago parcial repetido pasa entero y suma**: dos clics dejan 60 cobrados sobre una cuenta de 100. Con una cola de reintentos, sistemático.
 
@@ -175,17 +193,19 @@ La última frase es la que importa para la sección de más abajo: con una cola 
 </Fragment>
 <Fragment slot="choice">
 
-`payments.client_request_id`, con índice único. El cliente que quiera garantía la manda; el que no, no.
+`payments.client_request_id`, con índice único. Desde la interfaz, ningún cobro sale sin clave: si quien llama no trae una, la acuña el cliente de la API. La caja la mantiene estable mientras el cobro sea el mismo, porque en una tablet un doble toque alcanza a disparar dos peticiones antes de que el botón se desactive, y la rehace en cuanto cambian el importe, el método o la referencia, porque entonces es otro cobro. La venta de mostrador deriva la suya del id de la orden.
 
 </Fragment>
 <Fragment slot="rejected">
 
-Hacer la columna obligatoria, que es lo limpio y rompe al punto de venta conectado por cable, que no manda clave porque no la necesita. Y una segunda tabla de claves de idempotencia, que es la solución de manual y añade una escritura y una tabla para un caso que el índice resuelve.
+Hacer la columna obligatoria. Cuando escribí la migración, la caja todavía no mandaba clave, y por eso admite nulos; durante dos días el servidor la aceptaba y la interfaz no la enviaba, así que la defensa estaba construida y sin usar. Desde [`ba94e86`](https://github.com/JuanKsPty/loklflow/commit/ba94e86) cada cobro la lleva, y la columna sigue admitiendo nulos. También descarté una segunda tabla de claves de idempotencia, que es la solución de manual y añade una escritura y una tabla para un caso que el índice resuelve.
 
 </Fragment>
 <Fragment slot="consequence">
 
-El índice es único **pero admite nulos**, porque Postgres permite múltiples nulos en un índice único. Eso da una garantía opcional por cliente sin una segunda tabla. Y hay una prueba que afirma que el caso sin clave sí produce dos cobros distintos, porque ése es el comportamiento correcto y no una fuga: dos pagos parciales de verdad son dos pagos.
+El índice es único **pero admite nulos**, porque Postgres permite múltiples nulos en un índice único. Hay una prueba que afirma que dos pagos iguales sin clave son dos cobros distintos —dos pagos parciales de verdad son dos pagos— y otra que lanza cuatro peticiones simultáneas con la misma clave y cuenta un solo cobro. Esa segunda llegó con el mismo arreglo de la decisión 3: la violación del índice no se traducía, y un doble toque en la caja podía dejar un 500 en pantalla.
+
+El costo es que la garantía la pone el cliente. La API sigue aceptando un cobro sin clave, y un cliente que no la mande vuelve al comportamiento de antes de la migración.
 
 </Fragment>
 </Decision>
@@ -203,7 +223,7 @@ La comprobación vivía en el servicio: leer si hay turno abierto, y si no, crea
 </Fragment>
 <Fragment slot="choice">
 
-Un índice único **parcial**: único sobre el usuario, pero sólo `WHERE status = 'open'`. La violación del índice se traduce al mismo 400 que devolvería la comprobación normal.
+Un índice único **parcial**: único sobre el usuario, pero solo `WHERE status = 'open'`. La violación del índice se traduce al mismo 400 que devolvería la comprobación normal.
 
 </Fragment>
 <Fragment slot="rejected">
@@ -220,53 +240,43 @@ La carrera dejó de existir, y como la violación se traduce, nunca sale a la su
 
 <Diagram
   id="Fig. 1"
-  caption="La trampa está en la banda de abajo: save() con una clave primaria existente no lanza, actualiza. Por eso la búsqueda va antes de la escritura y no en un catch."
-  alt="Diagrama en tres bandas. Arriba, el camino tomado: POST /orders con el uuid del dispositivo entra a findOne por id; si ya existe devuelve la orden existente, si no llama a save. En el medio, tachada en rojo, la alternativa descartada: capturar la violación de clave única, con la anotación de que save() con clave primaria existente no falla sino que hace UPDATE, y sobrescribe la orden y en cascada sus ítems. Abajo, lo que afirman las pruebas: cinco flechas de reenvío del mismo uuid converjen en una sola fila con count(*) = 1, y ocho creaciones simultáneas pasan por nextval y salen como ocho números distintos."
+  caption="La trampa está en la banda del medio: save() con una clave primaria existente no lanza, actualiza. Por eso la búsqueda va primero; el catch solo cubre la carrera entre dos reenvíos."
+  alt="Diagrama en tres bandas. Arriba, el camino tomado: POST /orders con el uuid del dispositivo entra a findOne por id; si ya existe devuelve la orden existente, si no llama a save. En el medio, tachada en rojo, la alternativa descartada: capturar la violación de clave única, con la anotación de que save() con clave primaria existente no falla sino que hace UPDATE, y sobrescribe la orden y en cascada sus ítems. Abajo, lo que afirman las pruebas: cinco flechas de reenvío del mismo uuid convergen en una sola fila con count(*) = 1, y ocho creaciones simultáneas pasan por nextval y salen como ocho números distintos."
 >
   <IdempotentReplay locale="es" />
 </Diagram>
 
 ## Sesiones para un salón, no para una oficina
 
-El control de acceso es de denegación por defecto: `JwtAuthGuard` y `PermissionsGuard` están registrados como guardas globales, así que cada endpoint necesita un `@RequirePermissions('módulo:acción')` explícito o un `@Public()`. Son 30 permisos sobre 5 roles, con topes de descuento por rol de 100, 50, 10, 0 y 0 %.
+El control de acceso es de denegación por defecto: `JwtAuthGuard` y `PermissionsGuard` están registrados como guardas globales, así que ningún endpoint responde sin sesión salvo los marcados con `@Public()`, y cada uno declara con `@RequirePermissions('módulo:acción')` el permiso que exige. Los únicos que solo piden sesión son los personales: `/auth/me`, `/auth/logout` y las notificaciones de cada usuario. Son 30 permisos sobre 5 roles, con topes de descuento por rol de 100, 50, 10, 0 y 0 %.
 
-Hay dos formas de entrar, porque un salón no es una oficina: correo y contraseña para administración, y un PIN de cuatro dígitos para el personal de piso, que no va a teclear una contraseña larga en una tablet cada vez. Las vidas son distintas a propósito — 15 minutos de acceso y 7 días de refresco para el correo, 4 horas y 12 horas para el PIN. Y el refresco propaga el método de login original: fijarlo a `'email'` degradaba una sesión de PIN a 15 minutos **y falseaba el registro de auditoría**, que era el problema más grave de los dos. Cada refresco emite un identificador único, porque dos logins en el mismo segundo producían un token idéntico byte a byte contra una columna única.
+Hay dos formas de entrar, porque un salón no es una oficina: correo y contraseña para administración, y un PIN de cuatro a seis dígitos para el personal de piso, que no va a teclear una contraseña larga en una tablet cada vez. Las vidas son distintas a propósito — 15 minutos de acceso y 7 días de refresco para el correo, 4 horas y 12 horas para el PIN. Y el refresco propaga el método de login original: fijarlo a `'email'` degradaba una sesión de PIN a 15 minutos **y falseaba el registro de auditoría**, que era el problema más grave de los dos. Cada refresco emite un identificador único, porque dos logins en el mismo segundo producían un token idéntico byte a byte contra una columna única.
 
 ## Las dos mitades del modo sin conexión
 
-Un sistema que aguanta perder la red tiene dos mitades. La primera es que el servidor sepa recibir la misma operación dos veces sin cobrarla dos veces. La segunda es que el cliente sepa guardar la operación mientras no hay servidor y reenviarla cuando vuelva. Están construidas en ese orden a propósito, y el orden **es** la decisión.
+Un sistema que aguanta perder la red tiene dos mitades. La primera es que el servidor sepa recibir la misma operación dos veces sin cobrarla dos veces. La segunda es que el cliente sepa guardar la operación mientras no hay servidor y reenviarla cuando vuelva. Las construí en ese orden a propósito, y el orden **es** la decisión.
 
-**La primera mitad es la que no se puede añadir después.** La clave primaria de una orden es el uuid que genera el dispositivo, así que un reenvío no tiene que traducir identificadores: es la misma fila. Los pagos aceptan clave de idempotencia con índice único. El número de orden sale de una secuencia. Ocho creaciones simultáneas producen ocho números distintos; cinco reenvíos del mismo uuid producen una sola fila. Las dos cosas están afirmadas por pruebas de integración que corren contra un PostgreSQL real con las migraciones aplicadas desde cero.
+**La primera mitad es la que no se puede añadir después.** La clave primaria de una orden es el uuid que genera el dispositivo, así que un reenvío no tiene que traducir identificadores: es la misma fila. Los pagos llevan clave de idempotencia con índice único. El número de orden sale de una secuencia. Ocho creaciones simultáneas producen ocho números distintos; cinco reenvíos del mismo uuid producen una sola fila. Las dos cosas están afirmadas por pruebas de integración que corren contra un PostgreSQL real.
 
-**La segunda mitad se construyó encima.** Hay una cola de operaciones en IndexedDB, ordenada por cuenta, con reintentos de espera creciente y un cerrojo entre pestañas para que dos no reenvíen lo mismo. Las tres superficies operativas —salón, comanda y cocina— leen del propio dispositivo y siguen trabajando con la API caída. Lo que **no** entra en la cola es el dinero: cobrar y abrir turno siguen exigiendo red, a propósito. Un cobro encolado se reenvía sin que nadie mire el resultado, y en un turno de caja eso es un arqueo que no cuadra; prefiero que el cajero vea «no hay red» a que crea que cobró.
+**La segunda mitad la construí encima.** Hay una cola de operaciones en IndexedDB, ordenada por cuenta, con reintentos de espera creciente y un cerrojo entre pestañas para que dos no reenvíen lo mismo. Las tres superficies operativas —mesero, cocina y caja— abren desde el Service Worker, leen de su copia en el dispositivo y siguen trabajando con la API caída. Lo que **no** entra en la cola es el dinero: cobrar, la propina, un descuento, abrir o cerrar turno, cerrar o cancelar una cuenta y la venta de mostrador siguen exigiendo red, a propósito. Cobrar exige el total real de la cuenta, que puede haber cambiado desde otro dispositivo mientras este estaba aislado, y cobrar contra un total viejo deja la cuenta abierta con el cajón cuadrado; prefiero que el cajero vea «no hay red» a que crea que cobró.
 
-Una cola de reenvíos montada sobre un servidor que no es idempotente no arregla nada: convierte un doble clic accidental en un doble cobro sistemático. Ese es exactamente el bug que documenta la migración de idempotencia, y el comentario de esa migración lo cierra en seis palabras — «con una cola de reintentos, sistemático». Construir la cola primero habría producido una demo que funciona sin WiFi y cobra de más.
+Una cola de reenvíos montada sobre un servidor que no es idempotente no arregla nada: convierte un doble clic accidental en un doble cobro sistemático. Ese es exactamente el bug que documenta la migración de idempotencia, y el comentario de esa migración lo cierra en seis palabras — «con una cola de reintentos, sistemático». Construir la cola primero habría producido un sistema que funciona sin WiFi y cobra de más.
 
-El contrato del servidor se fijó primero y la cola del cliente se apoyó en él. Al revés no se llega: para cuando quieres el contrato, los cobros dobles ya están en la base.
+Fijé primero el contrato del servidor y apoyé en él la cola del cliente. Al revés no se llega: para cuando quieres el contrato, los cobros dobles ya están en la base.
 
-<Figure
-  src={plano}
-  alt="Editor de distribución de salón en loklflow. Un lienzo con cuadrícula muestra cuarenta y una mesas repartidas en cuatro sectores delimitados con líneas discontinuas y un color por sector: Frente, Interior, Barra y Terraza. Cada mesa lleva su número global y su capacidad de comensales, y un punto de color indica su estado. Arriba, filtros por sector, control de zoom del lienzo y un botón de editar distribución."
-  caption="Cuarenta y una mesas en cuatro sectores. El número de mesa es único de forma global, no por sector: es lo que canta el mesero en la cocina."
-/>
-
-<Figure
-  src={kds}
-  alt="Pantalla de cocina de loklflow en tres columnas: pendientes con tres órdenes, en preparación con dos y listas con una. Cada tarjeta muestra el número de orden, la mesa, el tiempo transcurrido y las líneas del pedido con sus notas —sin cebolla, extra picante, término medio, para compartir—. El tiempo va en gris a los 2, 4 y 7 minutos, en ámbar a los 11 y 18, y en rojo a los 24. Cada columna ofrece la acción que le toca: comenzar, marcar lista o marcar entregada."
-  caption="El temporizador cambia de color solo: gris, ámbar a los diez minutos, rojo a los veinte. Cada columna ofrece sólo la transición que le toca, y el servidor rechaza las demás: de pendiente una orden pasa a en preparación o a cancelada, y a ninguna otra."
-/>
+{/* FIGURA: lámina loklflow (editor de plano / KDS) — Fase 4 */}
 
 ## Cómo se comprueba
 
-Las afirmaciones de concurrencia son las que valen la pena correr, porque son las únicas que no se pueden verificar leyendo. `pnpm --filter=api test:int` levanta la aplicación real contra un PostgreSQL real y aplica las migraciones desde cero en cada ejecución — así se comprueba también que el esquema se construye solo. Dentro hay una prueba que lanza ocho creaciones de orden simultáneas y afirma que los números son distintos, otra que lanza cinco reenvíos del mismo uuid y afirma `count(*) = 1`, y otra que lanza tres aperturas de turno simultáneas y afirma que queda exactamente uno abierto.
+Las afirmaciones de concurrencia son las que vale la pena correr, porque son las únicas que no se pueden verificar leyendo. `pnpm --filter=api test:int` levanta la aplicación real contra un PostgreSQL real. En CI la base parte vacía y se le aplican las 12 migraciones desde cero, así que cada ejecución comprueba también que el esquema se construye solo; en local reutiliza la base de pruebas, aplica las migraciones pendientes y vuelve a sembrar. Dentro hay [una prueba que lanza ocho creaciones de orden simultáneas](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.int-spec.ts#L83-L99) y afirma que los números son distintos, [otra que lanza cinco reenvíos del mismo uuid](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.int-spec.ts#L147-L164) y afirma `count(*) = 1`, [otra que lanza cuatro cobros simultáneos con la misma clave](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/payments/checkout.int-spec.ts#L275-L294) y cuenta uno, y [otra que lanza tres aperturas de turno simultáneas](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/payments/checkout.int-spec.ts#L395-L411) y afirma que queda exactamente uno abierto.
 
-Encima corren dos suites de Playwright en un navegador de verdad —ocho archivos en `apps/web/e2e/`—, y dos de ellas van justo a esto: `offline-sync.spec.ts` y `service-worker.spec.ts`.
+Encima corren pruebas de Playwright en un navegador de verdad, en ocho archivos de `apps/web/e2e/` y dos configuraciones: una prueba el núcleo sin conexión contra el build de producción, con la red interceptada; la otra recorre el servicio completo contra la API y la base reales. Dos de esos archivos van justo a esto: `offline-sync.spec.ts`, que entre otras cosas comprueba que un cobro sin red falla a la vista y no se queda en la cola, y `service-worker.spec.ts`.
 
-Lo demás se lee: los guardas globales están en el módulo raíz, los 30 permisos en un archivo de semillas, y el índice parcial en su migración.
+Lo demás se lee: [los guardas globales](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/app.module.ts#L83-L84) están en el módulo raíz, [los 30 permisos](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/database/seeds/permissions.seed.ts#L4-L35) en un archivo de semillas, [el índice parcial](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/database/migrations/1785458093000-UniqueOpenShiftPerUser.ts#L36-L38) en su migración, y [lo que nunca entra en la cola](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/web/src/lib/offline/queueable.ts#L100-L131) en una tabla, cada operación con el motivo que se le enseña al operario.
 
 <Honest title="El dinero sigue exigiendo red">
 
-La cola sin conexión cubre el servicio —tomar una orden, avanzarla, verla en cocina— y deja fuera el cobro y la apertura de turno. Eso es deliberado y no un pendiente: un cobro encolado se reenvía sin que nadie mire el resultado, y en un turno de caja eso es un arqueo que no cuadra.
+La cola sin conexión cubre el servicio —tomar una orden, avanzarla, verla en cocina— y deja fuera todo lo que mueve dinero: cobrar, la propina, un descuento, abrir o cerrar turno, cerrar o cancelar una cuenta y la venta de mostrador. Eso es deliberado y no un pendiente: cobrar contra un total que pudo cambiar en otro dispositivo deja una cuenta abierta con el cajón cuadrado, y cerrar un turno con operaciones sin enviar es firmar un arqueo falso.
 
 Lo que costaría cerrarlo no es la cola, que ya está. Es decidir qué hace el sistema cuando el cobro encolado falla al reenviarse y el cliente ya se fue: quién asume la diferencia y quién se entera. No tengo esa respuesta, y hasta tenerla el cobro se queda pidiendo red.
 
@@ -274,23 +284,33 @@ Lo que costaría cerrarlo no es la cola, que ya está. Es decidir qué hace el s
 
 <Honest title="Redis está declarado y no se usa">
 
-Es una dependencia en el `package.json`, un servicio en el `docker-compose.yml` y un archivo de configuración que el módulo raíz carga, y **no hay una sola línea que se conecte a él**. El limitador de tasa usa el almacén en memoria, que es lo correcto mientras haya un solo proceso de API dentro del local. Está reservado para el adaptador de Socket.io y para el almacén del limitador el día que haya más de uno.
+Es una dependencia en el `package.json`, un servicio en el `docker-compose.yml` y un archivo de configuración que el módulo raíz carga, y **no hay una sola línea que se conecte a él**. El limitador de tasa usa el almacén en memoria, que es lo correcto mientras haya un solo proceso de API. Está reservado para el adaptador de Socket.io y para el almacén del limitador el día que haya más de uno.
 
 Lo digo porque un compose con Redis dentro insinúa una arquitectura que todavía no existe, y prefiero decirlo yo antes de que lo note alguien leyendo el repositorio.
 
 </Honest>
 
-<Honest title="Es de un solo establecimiento">
+<Honest title="Un solo establecimiento, y nada corre fuera de una petición">
 
-No hay `tenant_id` en ninguna tabla, y la configuración del negocio es una tabla de una sola fila. Un despliegue es un local, y eso encaja con la topología: si el servidor está dentro del restaurante, no hay dos restaurantes en ese servidor. La instancia de `loklflow.juank.tech` no lo contradice, lleva los datos de un solo negocio: es una excepción de demostración, no la topología que este sistema defiende.
+No hay `tenant_id` en ninguna tabla, y la configuración del negocio es una tabla de una sola fila: un despliegue es un negocio, y la instancia de `loklflow.juank.tech` lleva los datos de uno solo. Añadir multi-tenencia después toca las 30 tablas y cada consulta. Es una decisión que no he tomado, no una que haya tomado a favor.
 
-Añadir multi-tenencia después toca las 30 tablas y toca cada consulta. Es una decisión que no he tomado, no una que haya tomado a favor.
+Tampoco hay trabajos en segundo plano. El arqueo del turno y los reportes se calculan cuando alguien los pide: ni cola de trabajos, ni cron, ni proceso aparte. Con un local y un turno por cajero eso es correcto; con veinte locales dejaría de serlo.
 
 </Honest>
 
-<Honest title="No hay trabajos en segundo plano">
+<Honest title="No hay nube ni respaldo automático">
 
-El arqueo del turno y los reportes se calculan cuando alguien los pide. Con un local y un turno por cajero eso es correcto; con veinte locales dejaría de serlo. No hay nada corriendo fuera del ciclo de una petición: ni cola de trabajos, ni cron, ni proceso aparte.
+No hay capa de sincronización con una nube, ni tablero remoto aparte, ni varias sucursales. Con el despliegue de hoy, el panel de métricas se abre desde cualquier sitio porque la aplicación está en internet, no porque exista un tablero separado. Y el repositorio no respalda nada por su cuenta: el respaldo es el de la base de datos y queda a cargo del entorno donde esté desplegada.
+
+Un respaldo programado de PostgreSQL es configuración del entorno, no código. Un tablero aparte o varias sucursales sí serían código, y empiezan por el `tenant_id` que no existe.
+
+</Honest>
+
+<Honest title="Detrás de Traefik, la API ve la IP del proxy">
+
+`main.ts` no configura `trust proxy`, así que la IP que ven el limitador de peticiones y la bitácora de auditoría es la de Traefik, no la del cliente. En el límite cambia poco, porque el de inicio de sesión ya se cuenta por IP y usuario, y el del menú público por IP y mesa. En la bitácora sí importa: la IP que registra una acción no es la de quien la hizo.
+
+Arreglarlo es configurar `trust proxy` en `main.ts` con el número exacto de saltos. Con más de los que hay, cualquiera podría falsificar su IP con una cabecera `X-Forwarded-For`, que es justo lo que la bitácora no puede permitirse. No está hecho.
 
 </Honest>
 

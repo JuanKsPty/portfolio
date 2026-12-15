@@ -9,6 +9,46 @@
       "source": "/proyectos",
       "destination": "/proyectos/",
       "permanent": true
+    },
+    {
+      "source": "/proyectos/corebank",
+      "destination": "/proyectos/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/proyectos/corebank/",
+      "destination": "/proyectos/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/en/work/corebank",
+      "destination": "/en/work/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/en/work/corebank/",
+      "destination": "/en/work/chenchen/",
+      "permanent": true
+    },
+    {
+      "source": "/proyectos/mundial-2026-ml",
+      "destination": "/proyectos/",
+      "permanent": false
+    },
+    {
+      "source": "/proyectos/mundial-2026-ml/",
+      "destination": "/proyectos/",
+      "permanent": false
+    },
+    {
+      "source": "/en/work/mundial-2026-ml",
+      "destination": "/en/work/",
+      "permanent": false
+    },
+    {
+      "source": "/en/work/mundial-2026-ml/",
+      "destination": "/en/work/",
+      "permanent": false
     }
   ],
   "headers": [
