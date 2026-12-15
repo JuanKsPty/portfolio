@@ -1,157 +1,69 @@
 @import 'tailwindcss';
 
 /* ───────────────────────────────────────────────────────────────────────
-   JUEGO DE PLANOS ESTRUCTURALES
+   CAVERNA DE MUSGO
 
-   El argumento del sitio es que la regla que importa la aguanta el
-   sustrato y no un comentario. Un plano estructural es exactamente ese
-   argumento dibujado: el recorrido de la carga no es opinable, y donde
-   el detalle no cumple, el revisor lo encierra en rojo sobre el mismo
-   plano en el que dibujó lo que sí cumple.
+   Un solo tema, oscuro: verde casi negro de fondo, texto verde muy
+   pálido y un único acento lima. Las ilustraciones (el camino de la
+   portada, el robot, el musgo) ponen el ambiente; el resto de la página
+   es sobrio y lo carga el texto.
 
-   Tres movimientos firman el mundo, y ninguno es decorativo:
-
-   · POCHÉ. En un plano, el material que el corte atraviesa se rellena
-     sólido. Aquí eso es masa real en la página —bandas que ocupan
-     regiones enteras— y es lo que impide que el sitio vuelva a leerse
-     como una hoja en blanco.
-   · CAMPO DE ESFUERZO. Donde la carga aterriza, el material trabaja.
-     Es el único lugar donde la paleta se satura, y satura de verdad.
-   · LLAMADA DE DEFICIENCIA. El círculo rojo con guía sobre el detalle
-     que no cumple. Es cómo se declara una brecha sin inventar un
-     vocabulario que el lector tenga que aprender primero.
-
-   Regla dura heredada del build anterior, y la razón por la que ese
-   build falló: LA METÁFORA VIVE EN EL DIBUJO, NUNCA EN LAS PALABRAS.
-   Ninguna etiqueta de este sitio puede exigir que conozcas el mundo
-   para entenderla. «Renglones evaluados» fue exactamente ese error.
-
-   Claro es el modo primario: un plano se lee sobre la mesa, bajo luz de
-   oficina. Oscuro es la sesión de noche y no es un tema por defecto —
-   el poché se hunde por debajo del papel en vez de subir, porque el
-   material cortado siempre es más denso que la hoja que lo rodea.
+   Los nombres de los tokens vienen del sistema anterior y se conservan
+   para no tocar cada componente: `stock` es el fondo, `graphite` el
+   texto, `ink-form` el acento, `judge` lo declarado como no construido.
    ─────────────────────────────────────────────────────────────────────── */
 
 :root {
-  color-scheme: light;
-
-  /* Papel de plano: frío, con un dejo verde. Nunca crema. */
-  --stock: oklch(0.957 0.008 175);
-  --stock-sunk: oklch(0.928 0.01 175);
-  --stock-raised: oklch(0.982 0.005 175);
-
-  /* Capa de anotación: cotas, ejes, guías, lettering de placa.
-     `--ink-form-soft` lleva contenido real (periodos, fechas,
-     identificadores de lámina), así que se queda en 4,5:1 sobre el
-     papel y no baja de ahí. */
-  --ink-form: oklch(0.505 0.085 218);
-  --ink-form-soft: oklch(0.53 0.078 218);
-  --ink-rule: oklch(0.845 0.032 218);
-  --ink-rule-strong: oklch(0.735 0.05 218);
-
-  /* Grafito: la línea dibujada y todo el texto de contenido. */
-  --graphite: oklch(0.245 0.012 205);
-  --graphite-soft: oklch(0.452 0.018 205);
-
-  /* Rojo de revisión: la llamada de deficiencia. Racionado. */
-  --judge: oklch(0.505 0.185 27);
-  --judge-soft: oklch(0.62 0.15 27);
-
-  /* Sello de revisión: sólo el estado comprobable ahora mismo. */
-  --stamp: oklch(0.452 0.13 295);
-
-  /* POCHÉ. El material que el corte atraviesa. En claro es el grafito
-     sólido; en oscuro se hunde por debajo del papel, porque el material
-     cortado nunca puede leerse más ligero que la hoja. */
-  --mass: oklch(0.245 0.012 205);
-  --mass-ink: oklch(0.975 0.005 180);
-  --mass-ink-soft: oklch(0.975 0.005 180 / 0.72);
-  --mass-rule: oklch(0.975 0.005 180 / 0.26);
-  --mass-hatch: oklch(0.975 0.005 180 / 0.075);
-
-  --focus: oklch(0.505 0.085 218);
-
-  /* Pesos de plumilla. Tres, como en una carpeta de planos real:
-     línea fina, línea de contorno, línea de corte. */
-  --w-hair: 1px;
-  --w-med: 1.5px;
-  --w-cut: 2.5px;
-
-  /* Rampa tipográfica: nueve pasos. Los que crecen lo hacen con clamp,
-     así que el par móvil/escritorio no duplica el paso. El nombre de un
-     repositorio no sale de aquí: se compone en mono, con su propio
-     clamp en la página que lo pinta, porque es un identificador y no un
-     paso de la escala de texto. */
-  --fs-plate: 0.6875rem;
-  --fs-micro: 0.75rem;
-  --fs-note: 0.8125rem;
-  --fs-sm: 0.9375rem;
-  --fs-base: 1.0625rem;
-  --fs-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.375rem);
-  --fs-title: clamp(1.25rem, 1.1rem + 0.75vw, 1.75rem);
-  --fs-h2: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
-  --fs-h1: clamp(1.875rem, 1.35rem + 2.6vw, 3rem);
-  --fs-name: clamp(2.75rem, 1.1rem + 8.6vw, 7.5rem);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-
-    --stock: oklch(0.205 0.012 210);
-    --stock-sunk: oklch(0.172 0.012 210);
-    --stock-raised: oklch(0.252 0.013 210);
-
-    --ink-form: oklch(0.735 0.088 210);
-    --ink-form-soft: oklch(0.62 0.07 210);
-    --ink-rule: oklch(0.345 0.032 210);
-    --ink-rule-strong: oklch(0.45 0.045 210);
-
-    --graphite: oklch(0.935 0.008 200);
-    --graphite-soft: oklch(0.735 0.015 200);
-
-    --judge: oklch(0.672 0.17 28);
-    --judge-soft: oklch(0.58 0.15 28);
-
-    --stamp: oklch(0.715 0.125 295);
-
-    --mass: oklch(0.128 0.012 212);
-    --mass-ink: oklch(0.955 0.008 200);
-    --mass-ink-soft: oklch(0.955 0.008 200 / 0.7);
-    --mass-rule: oklch(0.955 0.008 200 / 0.2);
-    --mass-hatch: oklch(0.955 0.008 200 / 0.055);
-
-    --focus: oklch(0.78 0.09 210);
-  }
-}
-
-:root[data-theme='dark'] {
   color-scheme: dark;
 
-  --stock: oklch(0.205 0.012 210);
-  --stock-sunk: oklch(0.172 0.012 210);
-  --stock-raised: oklch(0.252 0.013 210);
+  /* Fondo y superficies. */
+  --stock: #0a130e;
+  --stock-sunk: #070e0a;
+  --stock-raised: #101d15;
 
-  --ink-form: oklch(0.735 0.088 210);
-  --ink-form-soft: oklch(0.62 0.07 210);
-  --ink-rule: oklch(0.345 0.032 210);
-  --ink-rule-strong: oklch(0.45 0.045 210);
+  /* Acento lima y su versión apagada para etiquetas y fechas
+     (las dos pasan 4,5:1 sobre el fondo). */
+  --ink-form: #c5e86c;
+  --ink-form-soft: #9fb394;
+  --ink-rule: #22372a;
+  --ink-rule-strong: #36533c;
 
-  --graphite: oklch(0.935 0.008 200);
-  --graphite-soft: oklch(0.735 0.015 200);
+  /* Texto. */
+  --graphite: #e8f1dc;
+  --graphite-soft: #a9bca0;
+  --bright: #f2f8e6;
 
-  --judge: oklch(0.672 0.17 28);
-  --judge-soft: oklch(0.58 0.15 28);
+  /* Lo que no está construido: ámbar, nunca rojo sobre verde. */
+  --judge: #f4d35e;
+  --judge-soft: #a88f2a;
 
-  --stamp: oklch(0.715 0.125 295);
+  --stamp: #c5e86c;
 
-  --mass: oklch(0.128 0.012 212);
-  --mass-ink: oklch(0.955 0.008 200);
-  --mass-ink-soft: oklch(0.955 0.008 200 / 0.7);
-  --mass-rule: oklch(0.955 0.008 200 / 0.2);
-  --mass-hatch: oklch(0.955 0.008 200 / 0.055);
+  --mass: #070e0a;
+  --mass-ink: #f2f8e6;
+  --mass-ink-soft: #c9d8bf;
+  --mass-rule: #36533c;
+  --mass-hatch: transparent;
 
-  --focus: oklch(0.78 0.09 210);
+  --focus: #c5e86c;
+
+  --w-hair: 1px;
+  --w-med: 1.5px;
+  --w-cut: 1px;
+
+  --radius: 1.25rem;
+  --radius-sm: 0.75rem;
+
+  --fs-plate: 0.75rem;
+  --fs-micro: 0.8125rem;
+  --fs-note: 0.875rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-lead: clamp(1.125rem, 1.02rem + 0.5vw, 1.3125rem);
+  --fs-title: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --fs-h2: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --fs-h1: clamp(2.5rem, 1.5rem + 4.4vw, 5.5rem);
+  --fs-name: clamp(3.25rem, 1.6rem + 6.6vw, 7.5rem);
 }
 
 @theme inline {
@@ -176,12 +88,13 @@
   --color-mass-rule: var(--mass-rule);
 
   /* Astro inyecta --ff-* con las @font-face ya auto-hospedadas. */
-  --font-form: var(--ff-form);
-  --font-label: var(--ff-label);
-  --font-code: var(--ff-code);
+  --color-bright: var(--bright);
 
-  /* Un plano no tiene esquinas redondeadas. */
-  --radius-none: 0;
+  --font-form: var(--ff-form);
+  --font-display: var(--ff-display);
+  /* Las etiquetas en versalitas van en la misma mono que el código. */
+  --font-label: var(--ff-code);
+  --font-code: var(--ff-code);
 }
 
 /* ── Base ─────────────────────────────────────────────────────────── */
@@ -216,6 +129,10 @@ body {
   color: var(--stock);
 }
 
+:where(h1, h2) {
+  font-family: var(--font-display);
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -237,15 +154,9 @@ body {
      `mx-auto max-w-[84rem] px-4 sm:px-6` en cada sección es cómo un
      contenedor termina midiendo distinto en dos páginas. */
   .shell {
-    max-width: 84rem;
+    max-width: 90rem;
     margin-inline: auto;
-    padding-inline: 1rem;
-  }
-
-  @media (min-width: 40rem) {
-    .shell {
-      padding-inline: 1.5rem;
-    }
+    padding-inline: clamp(1.25rem, 6vw, 5.5rem);
   }
 
   /* PLACA. El lettering grabado de un plano: nombra una lámina, una
@@ -254,12 +165,12 @@ body {
      titular es el error que hundió el build anterior. */
   .plate {
     font-family: var(--font-label);
-    font-weight: 700;
+    font-weight: 500;
     font-size: var(--fs-plate);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ink-form);
-    line-height: 1.2;
+    color: var(--ink-form-soft);
+    line-height: 1.3;
   }
 
   .plate-judge {
@@ -281,7 +192,7 @@ body {
 
   /* Línea de corte: la más pesada del plano. Abre una sección. */
   .rule-cut {
-    border-block-start: var(--w-cut) solid var(--graphite);
+    border-block-start: var(--w-cut) solid var(--ink-rule-strong);
   }
 
   /* POCHÉ. El material que el corte atraviesa, relleno sólido, con la
@@ -311,19 +222,7 @@ body {
      El único lugar del sistema donde el color se satura de verdad, y
      por eso está limitado a una aparición por página. */
   .stress::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(
-      58% 130% at 22% -10%,
-      oklch(0.505 0.185 27 / 0.92) 0%,
-      oklch(0.48 0.15 45 / 0.6) 26%,
-      oklch(0.452 0.13 295 / 0.36) 48%,
-      oklch(0.505 0.085 218 / 0.28) 68%,
-      transparent 88%
-    );
+    content: none;
   }
 
   /* Cifra tabular. La tipografía del plano, nunca mono. */
@@ -352,8 +251,9 @@ body {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--stamp);
-    border: var(--w-med) solid var(--stamp);
-    padding: 0.22rem 0.5rem;
+    border: var(--w-hair) solid var(--stamp);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
     box-decoration-break: clone;
   }
 
@@ -366,9 +266,11 @@ body {
 
   /* MARCO DE DETALLE. Un dibujo anexado se lee dentro de su marco. */
   .detail-frame {
-    border: var(--w-hair) solid var(--ink-rule-strong);
+    border: var(--w-hair) solid var(--ink-rule);
+    border-radius: var(--radius-sm);
     background: var(--stock-raised);
     padding: 0.45rem;
+    overflow: hidden;
   }
 
   .detail-frame svg {
@@ -386,7 +288,7 @@ body {
    caso, porque el sitio dejó de estar hecho de cajas y pasó a estar hecho
    de reglas. El marcado no cambió: las clases siguen nombrando lo mismo. */
 .titleblock {
-  border-block-start: var(--w-med) solid var(--graphite);
+  border-block-start: var(--w-hair) solid var(--ink-rule-strong);
 }
 
 .titleblock__row {
@@ -418,33 +320,36 @@ body {
 /* ── Controles ────────────────────────────────────────────────────── */
 
 .btn {
-  display: inline-block;
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: var(--fs-note);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-family: var(--font-form);
+  font-weight: 600;
+  font-size: var(--fs-base);
   text-decoration: none;
-  padding: 0.72rem 1.15rem;
-  border: var(--w-med) solid var(--graphite);
-  background: var(--graphite);
+  border: var(--w-hair) solid var(--ink-form);
+  border-radius: 999px;
+  background: var(--ink-form);
   color: var(--stock);
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .btn:hover {
-  background: transparent;
-  color: var(--graphite);
+  background: var(--bright);
+  border-color: var(--bright);
 }
 
 .btn-ghost {
-  background: transparent;
+  background: rgb(10 19 14 / 0.55);
+  border-color: #7f9870;
   color: var(--graphite);
 }
 
 .btn-ghost:hover {
-  background: var(--graphite);
-  color: var(--stock);
+  background: var(--stock-raised);
+  border-color: var(--ink-form);
+  color: var(--bright);
 }
 
 /* Un enlace de contenido lleva su subrayado en reposo: sin él, el
@@ -526,9 +431,11 @@ figcaption {
 .prose-sheet :not(pre) > code {
   font-family: var(--font-code);
   font-size: 0.875em;
-  background: var(--stock-sunk);
+  background: var(--stock-raised);
   border: var(--w-hair) solid var(--ink-rule);
-  padding: 0.05em 0.3em;
+  border-radius: 0.3em;
+  color: var(--ink-form);
+  padding: 0.05em 0.35em;
 }
 
 .prose-sheet strong {
@@ -614,29 +521,17 @@ figcaption {
 
 /* ── Código ───────────────────────────────────────────────────────── */
 
-/* Shiki emite los dos temas; el CSS elige. Ninguna clase .dark, así que
-   funciona sin JavaScript. */
+/* Un solo tema, así que Shiki pinta siempre el oscuro. */
 .astro-code,
 .astro-code span {
-  color: var(--shiki-light);
-  background-color: transparent;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .astro-code,
-  :root:not([data-theme='light']) .astro-code span {
-    color: var(--shiki-dark);
-  }
-}
-
-:root[data-theme='dark'] .astro-code,
-:root[data-theme='dark'] .astro-code span {
   color: var(--shiki-dark);
+  background-color: transparent;
 }
 
 pre.astro-code {
   background: var(--stock-sunk);
   border: var(--w-hair) solid var(--ink-rule);
+  border-radius: var(--radius-sm);
   padding: 0.9rem 1rem;
   /* El bloque hace scroll dentro de su contenedor; el body nunca
      scrollea en horizontal. */
@@ -662,10 +557,6 @@ pre.astro-code code {
    la animación nunca corre, la página se ve exactamente igual de
    completa — la animación sólo puede quitar cosas que ya están. */
 @media (prefers-reduced-motion: no-preference) {
-  .stress::before {
-    animation: stress-bloom 900ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
-  }
-
   .settle {
     animation: settle 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }

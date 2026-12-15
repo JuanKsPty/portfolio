@@ -17,8 +17,8 @@ interface Profile {
   name: string;
   role: string;
   place: string;
-  /** La tesis. `code` marca el fragmento que va en tipografía de código:
-   *  dice en un glifo qué clase de escritura sigue. */
+  /** La tesis. `code` marca un fragmento opcional en tipografía de
+   *  código; vacío, la frase va entera en `thesisBefore`. */
   thesisBefore: string;
   thesisCode: string;
   thesisAfter: string;
@@ -47,21 +47,22 @@ const es: Profile = {
   role: 'Desarrollador fullstack',
   place: 'Ciudad de Panamá',
 
-  thesisBefore: 'La regla que importa la hace cumplir la base de datos, no un ',
-  thesisCode: 'if',
-  thesisAfter:
-    ' que alguien olvida al añadir la ruta siguiente. Escribo el backend y la pantalla que lo usa.',
+  thesisBefore:
+    'Diseño, construyo y despliego sistemas de principio a fin.',
+  thesisCode: '',
+  thesisAfter: '',
 
   byDayLine:
-    'Microfrontends con Nx y Module Federation —catorce remotos sobre dos shells— contra una API .NET 8 con unos veintidós módulos. Asigno tareas, reviso los PR y superviso los despliegues.',
+    'Microfrontends con Nx y Module Federation (catorce remotos sobre dos shells) contra una API .NET 8 con unos veintidós módulos. Asigno tareas, reviso los PR y superviso los despliegues.',
 
   roboticsLine:
-    'Competí en robótica por Panamá en 2017, 2019 y 2023. En RoboCupJunior 2023 quedamos segundos del mundo en RescueLine SuperTeam, con un aliado que nos asignaron el mismo día de la carrera.',
+    'Practiqué y competí en robótica desde quinto hasta duodécimo grado. Mi mayor logro: segundo lugar mundial en RoboCupJunior 2023, en RescueLine SuperTeam. Hoy sigo compitiendo, ahora en hackatones.',
 
-  roboticsTitle: 'Siete años antes de esto ya depuraba contra un cronómetro',
+  roboticsTitle: 'Desde quinto grado, compitiendo y construyendo',
   roboticsBody: [
-    'Competí tres veces representando a Panamá: Olimpiadas de Robótica STEAM 2017, WRO Regular B 2019 en Hungría, y RoboCupJunior 2023 en Francia. En 2023 fuimos campeones nacionales y, en la modalidad SuperTeam de RescueLine, quedamos segundos del mundo junto al equipo de Japón.',
-    'Lo que me quedó de eso no es el puesto. SuperTeam funciona así: te asignan un aliado de otro país el mismo día de la competencia, y los dos robots tienen que resolver la pista juntos. No eliges con quién trabajas, no acordaste nada por adelantado, y tienes unas horas para entender el diseño de alguien con quien no compartes idioma y decidir qué parte del tuyo cede. Fue la primera vez que trabajé contra una interfaz que no diseñé yo, con un plazo que no se movía. Es la misma habilidad que uso ahora leyendo el ERP de un cliente.',
+    'Desde pequeño me ha fascinado competir y construir cosas, y la robótica me dio las dos. Practiqué y competí en robótica desde quinto hasta duodécimo grado.',
+    'Representé a Panamá tres veces: Olimpiadas de Robótica STEAM 2017, WRO Regular B 2019 en Hungría y RoboCupJunior 2023 en Francia. Mi mayor logro llegó en 2023: fuimos campeones nacionales y quedamos segundos del mundo en RescueLine SuperTeam, junto al equipo de Japón.',
+    'Hoy esas ganas las llevo a los hackatones: sigo compitiendo, ahora con software.',
   ],
 
   // Ninguna tecnología aparece sin decir cuánto la uso de verdad. Una
@@ -118,11 +119,6 @@ const es: Profile = {
       ],
       evidence: 'Los dos casos de este sitio. Cada uno enlaza a su repositorio.',
     },
-    {
-      level: 'Estudiado y certificado, sin producción todavía',
-      items: ['AWS Cloud Foundations', 'AWS Cloud Developing', 'Samsung Innovation Campus'],
-      evidence: 'Credenciales verificables en Credly; 200 horas en el programa de Samsung.',
-    },
   ],
 
   jobs: [
@@ -154,7 +150,7 @@ const es: Profile = {
 
   aboutBody: [
     'Estudio Ingeniería de Sistemas de Información Gerencial en la Universidad Tecnológica de Panamá, y en paralelo cursé el Técnico en Desarrollo Web en la Universidad Católica Santa María La Antigua.',
-    'Cada proyecto abre diciendo qué es, cómo está construido y con qué. Debajo, a un clic, está el caso completo: la alternativa que descarté con la razón concreta por la que perdió, y lo que todavía no está construido, dicho antes de que lo encuentres tú. Cada cifra se rastrea a un archivo y una línea.',
+    'Cada proyecto de este sitio dice qué es, para qué sirve, cómo está construido y con qué, y enlaza a su código.',
   ],
 };
 
@@ -163,21 +159,22 @@ const en: Profile = {
   role: 'Fullstack developer',
   place: 'Panama City',
 
-  thesisBefore: 'The rule that matters is enforced by the database, not by an ',
-  thesisCode: 'if',
-  thesisAfter:
-    ' that someone forgets when they add the next route. I write the backend and the screen that uses it.',
+  thesisBefore:
+    'I design, build and deploy systems end to end.',
+  thesisCode: '',
+  thesisAfter: '',
 
   byDayLine:
-    'Microfrontends on Nx and Module Federation — fourteen remotes across two shells — against a .NET 8 API with around twenty-two modules. I hand out the work, review the PRs and oversee what ships.',
+    'Microfrontends on Nx and Module Federation (fourteen remotes across two shells) against a .NET 8 API with around twenty-two modules. I hand out the work, review the PRs and oversee what ships.',
 
   roboticsLine:
-    'I competed in robotics for Panama in 2017, 2019 and 2023. At RoboCupJunior 2023 we placed second in the world in RescueLine SuperTeam, with an ally assigned to us on the morning of the run.',
+    'I trained and competed in robotics from fifth to twelfth grade. My biggest result: second in the world at RoboCupJunior 2023, in RescueLine SuperTeam. I still compete today, now at hackathons.',
 
-  roboticsTitle: 'Seven years before this I was already debugging against a stopwatch',
+  roboticsTitle: 'Since fifth grade, competing and building',
   roboticsBody: [
-    'I competed three times representing Panama: STEAM Robotics Olympics 2017, WRO Regular B 2019 in Hungary, and RoboCupJunior 2023 in France. In 2023 we won the national and, in the RescueLine SuperTeam category, placed second in the world alongside the team from Japan.',
-    'What stayed with me is not the placing. SuperTeam works like this: you are assigned an ally from another country on the day of the competition, and both robots have to solve the course together. You do not choose who you work with, nothing was agreed in advance, and you have a few hours to understand the design of someone you share no language with and decide which part of yours gives way. It was the first time I worked against an interface I did not design, on a deadline that would not move. It is the same skill I use now reading a client ERP.',
+    'Since I was a kid I have been fascinated by competing and by building things, and robotics gave me both. I trained and competed in robotics from fifth to twelfth grade.',
+    'I represented Panama three times: STEAM Robotics Olympics 2017, WRO Regular B 2019 in Hungary and RoboCupJunior 2023 in France. My biggest result came in 2023: we won the national and placed second in the world in RescueLine SuperTeam, alongside the team from Japan.',
+    'Today I take that drive to hackathons: I still compete, now with software.',
   ],
 
   stack: [
@@ -231,11 +228,6 @@ const en: Profile = {
       ],
       evidence: 'The two cases on this site. Each one links to its repository.',
     },
-    {
-      level: 'Studied and certified, not in production yet',
-      items: ['AWS Cloud Foundations', 'AWS Cloud Developing', 'Samsung Innovation Campus'],
-      evidence: 'Credentials verifiable on Credly; 200 hours in the Samsung program.',
-    },
   ],
 
   jobs: [
@@ -267,7 +259,7 @@ const en: Profile = {
 
   aboutBody: [
     'I study Management Information Systems Engineering at Universidad Tecnológica de Panamá, and alongside it I took a Technical Certificate in Web Development at Universidad Católica Santa María La Antigua.',
-    'Every project opens by saying what it is, how it is built and with what. One click below sits the full case: the alternative I rejected with the concrete reason it lost, and what is not built yet, said before you find it yourself. Every figure traces back to a file and a line.',
+    'Each project on this site says what it is, what it is for, how it is built and with what, and links to its code.',
   ],
 };
 

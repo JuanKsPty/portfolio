@@ -2,10 +2,10 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 
+import { bannerFor } from '../data/banners';
 import BaseLayout from './BaseLayout.astro';
 import Architecture from '../components/Architecture.astro';
 import StackLine from '../components/StackLine.astro';
-import SheetTable from '../components/SheetTable.astro';
 import type { Locale } from '../i18n/config';
 import { routePath } from '../i18n/routes';
 import { useT } from '../i18n/ui';
@@ -19,6 +19,8 @@ interface Props {
 const { entry, locale, alternates } = Astro.props;
 const d = entry.data;
 const t = useT(locale);
+
+const banner = bannerFor(d.translationKey);
 
 /* LA PÁGINA DE CASO.
 
@@ -40,30 +42,53 @@ const t = useT(locale);
   title={`${d.name} — ${d.tagline} · Juan Castillo`}
   description={d.summary}
   alternates={alternates}
+  bleed
 >
-  <article class="shell pt-7 sm:pt-9">
-    <header>
-      <a href={routePath(locale, 'work')} class="backlink">← {t('link.back')}</a>
+  <article>
+    <header class="top">
+      <Image
+        src={banner}
+        alt=""
+        widths={[768, 1280, 1920, 2400]}
+        sizes="100vw"
+        loading="eager"
+        class="top__art"
+      />
+      <div class="top__veil" aria-hidden="true"></div>
 
-      <h1 class="projname">{d.name}</h1>
-      <p class="projsay">{d.summary}</p>
+      <div class="shell top__inner">
+        <a href={`${routePath(locale, 'home')}#sistemas`} class="backlink">← {t('link.back')}</a>
 
+        <h1 class="projname">{d.name}</h1>
+        <p class="projsay">{d.summary}</p>
+
+        {
+          (d.repoUrl || d.demoUrl) && (
+            <p class="top__actions">
+              {d.repoUrl && (
+                <a class="btn" href={d.repoUrl} target="_blank" rel="noopener noreferrer">
+                  {t('link.repo')} ↗
+                </a>
+              )}
+              {d.demoUrl && (
+                <a class="btn btn-ghost" href={d.demoUrl} target="_blank" rel="noopener noreferrer">
+                  {d.stamp === 'restricted' ? t('link.demoLocked') : t('link.demo')} ↗
+                </a>
+              )}
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="shell">
       <dl class="meta">
-        <div class="meta__state">
-          <dt class="sr-only">{t('field.state')}</dt>
+        <div>
+          <dt class="plate">{t('field.state')}</dt>
           <dd>
-            {
-              d.stamp === 'live' ? (
-                <span class="stamp">{t('state.live')}</span>
-              ) : d.stamp === 'restricted' ? (
-                <>
-                  <span class="stamp stamp-muted">{t('state.restricted')}</span>
-                  <span class="meta__say">{d.status}</span>
-                </>
-              ) : (
-                <span class="meta__say">{d.status}</span>
-              )
-            }
+            {d.stamp === 'live' && <span class="stamp">{t('state.live')}</span>}
+            {d.stamp === 'restricted' && <span class="stamp stamp-muted">{t('state.restricted')}</span>}
+            <span>{d.status}</span>
           </dd>
         </div>
         <div>
@@ -75,7 +100,6 @@ const t = useT(locale);
           <dd>{d.role}</dd>
         </div>
       </dl>
-    </header>
 
     <div class="body">
       <div class="body__main">
@@ -90,26 +114,9 @@ const t = useT(locale);
         </div>
 
         <div class="take">
-          <p class="plate">{t('case.takeaway')}</p>
+          <p class="plate take__label">{t('case.takeaway')}</p>
           <p class="take__body">{d.takeaway}</p>
         </div>
-
-        {
-          (d.repoUrl || d.demoUrl) && (
-            <p class="links">
-              {d.repoUrl && (
-                <a class="link" href={d.repoUrl} target="_blank" rel="noopener noreferrer">
-                  {t('link.repo')} ↗
-                </a>
-              )}
-              {d.demoUrl && (
-                <a class="link" href={d.demoUrl} target="_blank" rel="noopener noreferrer">
-                  {d.stamp === 'restricted' ? t('link.demoLocked') : t('link.demo')} ↗
-                </a>
-              )}
-            </p>
-          )
-        }
       </div>
 
       <aside class="body__side">
@@ -120,8 +127,8 @@ const t = useT(locale);
                 <Image
                   src={d.cover}
                   alt={d.coverAlt ?? ''}
-                  widths={[320, 640, 960]}
-                  sizes="(min-width: 52rem) 17rem, calc(100vw - 2rem)"
+                  widths={[480, 960, 1440]}
+                  sizes="(min-width: 60rem) 32rem, calc(100vw - 2.5rem)"
                   loading="lazy"
                 />
               </div>
@@ -129,141 +136,173 @@ const t = useT(locale);
           )
         }
 
-        <SheetTable rows={d.sheet} heading={t('case.sheet')} />
       </aside>
     </div>
 
-    {/* El caso completo. Va a todo el ancho de la lámina y no dentro de la
-        columna de la izquierda, porque lleva figuras y diagramas y una
-        captura de interfaz a 620px es ilegible. */}
-    <slot />
+    </div>
   </article>
 </BaseLayout>
 
 <style>
+  /* La cabecera del caso lleva la roca con musgo de fondo: es textura, no
+     escena, para que el nombre del repositorio mande. */
+  .top {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .top__art {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+
+  .top__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(0deg, var(--stock) 0%, rgb(10 19 14 / 0) 32%),
+      linear-gradient(90deg, rgb(6 12 8 / 0.92) 0%, rgb(6 12 8 / 0.68) 55%, rgb(6 12 8 / 0.3) 100%);
+  }
+
+  /* Las ilustraciones ya traen la mitad izquierda oscura para el texto:
+     con sitio de sobra, el velo se retira de la derecha y deja el dibujo
+     limpio. */
+  @media (min-width: 60rem) {
+    .top__veil {
+      background:
+        linear-gradient(0deg, var(--stock) 0%, rgb(10 19 14 / 0) 26%),
+        linear-gradient(90deg, rgb(6 12 8 / 0.8) 0%, rgb(6 12 8 / 0.35) 45%, rgb(6 12 8 / 0) 64%);
+    }
+  }
+
+  .top__inner {
+    padding-block: 8.5rem clamp(3rem, 6vw, 4.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.35rem;
+  }
+
   .backlink {
-    font-family: var(--font-label);
-    font-weight: 700;
-    font-size: var(--fs-plate);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--graphite-soft);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--ink-form);
     text-decoration: none;
   }
   .backlink:hover {
-    color: var(--ink-form);
+    color: var(--bright);
     text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   /* El nombre del repositorio, en la tipografía del código y al tamaño
      mayor de la página. Es un identificador: no se balancea ni se parte. */
   .projname {
-    margin-block-start: 1.25rem;
     font-family: var(--font-code);
-    font-size: clamp(2.25rem, 1.2rem + 4.4vw, 3.75rem);
+    font-size: clamp(3rem, 1.4rem + 6.4vw, 7rem);
     font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 0.98;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    color: var(--bright);
     overflow-wrap: break-word;
   }
 
   .projsay {
-    margin-block-start: 1.35rem;
-    max-width: 50ch;
+    max-width: 46ch;
     font-size: var(--fs-lead);
-    line-height: 1.42;
-    letter-spacing: -0.014em;
+    line-height: 1.45;
+    color: #dbe7cf;
     text-wrap: pretty;
   }
 
-  .meta {
-    margin-block-start: 1.5rem;
+  .top__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.75rem 2rem;
+    gap: 0.75rem;
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0 2rem;
+  }
+
+  .meta > div {
+    padding-block: 1.35rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule-strong);
   }
 
   .meta dd {
-    margin-block-start: 0.2rem;
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-  }
-
-  .meta .plate {
-    display: block;
-  }
-
-  .meta__state dd {
+    margin-block-start: 0.4rem;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem 0.75rem;
-    margin-block-start: 0;
-  }
-
-  .meta__say {
-    color: var(--graphite-soft);
-    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.45;
   }
 
   .body {
-    margin-block-start: clamp(2.5rem, 6vw, 3.5rem);
+    margin-block-start: clamp(2.5rem, 6vw, 4rem);
     display: grid;
-    gap: 2.5rem;
+    gap: 3rem;
   }
 
-  @media (min-width: 52rem) {
+  @media (min-width: 60rem) {
     .body {
-      /* La columna de texto se ceñe a su propia medida en vez de
-         estirarse a los 84rem de la lámina: con minmax(0, 1fr) el
-         párrafo quedaba a 64ch dentro de un carril de 1.050px y se leía
-         como una isla. */
-      grid-template-columns: minmax(0, 44rem) 17rem;
-      justify-content: space-between;
-      gap: 3.5rem;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 4rem;
       align-items: start;
     }
   }
 
   .stack {
-    margin-block-start: 1.85rem;
-    padding-block-start: 1rem;
+    margin-block-start: 2rem;
+    padding-block-start: 1.1rem;
     border-block-start: var(--w-hair) solid var(--ink-rule);
   }
 
   .take {
-    margin-block-start: 2rem;
+    margin-block-start: 2.5rem;
+    padding: clamp(1.35rem, 3vw, 2rem);
+    background: var(--stock-raised);
+    border: var(--w-hair) solid var(--ink-rule);
+    border-radius: var(--radius);
+  }
+
+  .take__label {
+    color: var(--ink-form);
   }
 
   .take__body {
-    margin-block-start: 0.5rem;
-    max-width: 66ch;
-    font-size: var(--fs-base);
-    line-height: 1.6;
+    margin-block-start: 0.75rem;
+    max-width: 62ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.4;
+    color: var(--bright);
     text-wrap: pretty;
   }
 
-  .links {
-    margin-block-start: 1.85rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1.75rem;
-    font-size: var(--fs-sm);
-  }
-
-  /* La captura, dentro de su marco y con la proporción que trae. Ver la
-     regla del montaje: recortarla a una ratio común se come la mitad
-     derecha de las dos capturas anchas. */
+  /* La captura, con la proporción que trae: recortarla a una ratio común
+     se come parte de la pantalla que describe. */
   .shot {
-    margin: 0 0 2.25rem;
+    margin: 0;
   }
 
   .shot__frame {
     border: var(--w-hair) solid var(--ink-rule-strong);
-    background: var(--stock-raised);
-    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
     line-height: 0;
   }
 
@@ -272,4 +311,5 @@ const t = useT(locale);
     width: 100%;
     height: auto;
   }
+
 </style>
