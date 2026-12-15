@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+
+import robot from '../../assets/art/robot.jpg';
 import type { Locale } from '../../i18n/config';
 import { CV_PATH, HREFLANG } from '../../i18n/config';
 import { useT } from '../../i18n/ui';
@@ -60,6 +63,11 @@ const CERTS: Record<Locale, Array<{ title: string; org: string; period: string }
   ],
 };
 
+const roboticsKicker =
+  locale === 'es'
+    ? 'Robótica · de quinto a duodécimo grado'
+    : 'Robotics · fifth to twelfth grade';
+
 /* SOBRE MÍ.
 
    Recibe la experiencia profesional y el stack completo, que antes vivían
@@ -68,20 +76,22 @@ const CERTS: Record<Locale, Array<{ title: string; org: string; period: string }
    pantalla se convierta en un currículum. */
 ---
 
-<div class="shell pt-9 sm:pt-12">
-  <h1 class="pagetitle">{t('nav.about')}</h1>
-
-  <div class="prose-sheet mt-6">
-    {p.aboutBody.map((para) => <p>{para}</p>)}
+<div>
+  <div class="shell intro">
+    <h1 class="pagetitle">{t('nav.about')}</h1>
+    <p class="intro__lead">{p.aboutBody[0]}</p>
+    {p.aboutBody.slice(1).map((para) => <p class="intro__body">{para}</p>)}
+    <p>
+      <a class="btn" href={CV_PATH[locale]} download hreflang={HREFLANG[locale]} type="application/pdf">
+        {t('cv.download')} (PDF)
+      </a>
+    </p>
   </div>
 
   {/* ── Experiencia ──────────────────────────────────────────────── */}
-  <section class="sect" aria-labelledby="experiencia">
-    <div class="rule-cut pt-3">
-      <h2 id="experiencia" class="sechead">{t('section.experience')}</h2>
-    </div>
-
-    <div class="mt-6">
+  <section class="shell sect" aria-labelledby="experiencia">
+    <h2 id="experiencia" class="sechead">{t('section.experience')}</h2>
+    <div class="mt-8">
       {
         p.jobs.map((job) => (
           <article class="job">
@@ -99,212 +109,276 @@ const CERTS: Record<Locale, Array<{ title: string; org: string; period: string }
         ))
       }
     </div>
-
-    <p class="note">{p.clientNote}</p>
   </section>
 
   {/* ── Stack, con la evidencia de cada nivel ────────────────────── */}
-  <section class="sect" aria-labelledby="stack">
-    <div class="rule-cut pt-3">
-      <h2 id="stack" class="sechead">{t('section.stack')}</h2>
-    </div>
-
-    <div class="mt-6">
+  <section class="shell sect" aria-labelledby="stack">
+    <h2 id="stack" class="sechead">{t('section.stack')}</h2>
+    <div class="mt-8">
       <StackLevels levels={p.stack} evidence />
     </div>
   </section>
 
   {/* ── Robótica: una sola vez, con detalle, y en pasado ─────────── */}
-  <section class="sect" aria-labelledby="robotica">
-    <div class="rule-cut pt-3">
-      <h2 id="robotica" class="robotitle">{p.roboticsTitle}</h2>
-    </div>
-    <div class="prose-sheet mt-4">
-      {p.roboticsBody.map((para) => <p>{para}</p>)}
+  <section id="robotica" class="robo" aria-labelledby="robotica-t">
+    <Image
+      src={robot}
+      alt=""
+      widths={[768, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="lazy"
+      class="robo__art"
+    />
+    <div class="robo__veil" aria-hidden="true"></div>
+    <div class="shell robo__inner">
+      <p class="kicker">{roboticsKicker}</p>
+      <h2 id="robotica-t" class="robotitle">{p.roboticsTitle}</h2>
+      {p.roboticsBody.map((para) => <p class="robo__body">{para}</p>)}
     </div>
   </section>
 
   {/* ── Estudios y credenciales ──────────────────────────────────── */}
-  <section class="sect" aria-labelledby="estudios">
-    <div class="rule-cut pt-3">
-      <h2 id="estudios" class="sechead">{t('section.education')}</h2>
-    </div>
-    <dl class="mt-5">
-      {
-        EDUCATION[locale].map((e) => (
-          <div class="entry">
-            <dt>
-              <span class="entry__title">{e.title}</span>
-              <span class="entry__org">{e.org}</span>
-            </dt>
-            <dd class="entry__period tnum">{e.period}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
+  <div class="shell sect pair">
+    <section aria-labelledby="estudios">
+      <h2 id="estudios" class="subhead">{t('section.education')}</h2>
+      <dl class="mt-4">
+        {
+          EDUCATION[locale].map((e) => (
+            <div class="entry">
+              <dt>
+                <span class="entry__title">{e.title}</span>
+                <span class="entry__org">{e.org}</span>
+              </dt>
+              <dd class="entry__period tnum">{e.period}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
 
-  <section class="sect" aria-labelledby="credenciales">
-    <div class="rule-cut pt-3">
-      <h2 id="credenciales" class="sechead">{t('section.credentials')}</h2>
-    </div>
-    <dl class="mt-5">
-      {
-        CERTS[locale].map((c) => (
-          <div class="entry">
-            <dt>
-              <span class="entry__title">{c.title}</span>
-              <span class="entry__org">{c.org}</span>
-            </dt>
-            <dd class="entry__period tnum">{c.period}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
-
-  <p class="mt-10">
-    <a class="btn" href={CV_PATH[locale]} download hreflang={HREFLANG[locale]} type="application/pdf">
-      {t('cv.download')} (PDF)
-    </a>
-  </p>
+    <section aria-labelledby="credenciales">
+      <h2 id="credenciales" class="subhead">{t('section.credentials')}</h2>
+      <dl class="mt-4">
+        {
+          CERTS[locale].map((c) => (
+            <div class="entry">
+              <dt>
+                <span class="entry__title">{c.title}</span>
+                <span class="entry__org">{c.org}</span>
+              </dt>
+              <dd class="entry__period tnum">{c.period}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
 </div>
 
 <style>
+  .intro {
+    padding-block-start: clamp(3rem, 7vw, 4.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.35rem;
+  }
+
   .pagetitle {
-    font-size: var(--fs-h1);
-    font-weight: 700;
-    letter-spacing: -0.038em;
-    line-height: 1.02;
-    text-wrap: balance;
+    font-size: var(--fs-name);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    color: var(--bright);
+  }
+
+  .intro__lead {
+    max-width: 60ch;
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    color: #dbe7cf;
+    text-wrap: pretty;
+  }
+
+  .intro__body {
+    max-width: 62ch;
+    line-height: 1.6;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
   }
 
   .sect {
-    margin-block-start: clamp(3rem, 7vw, 4.5rem);
+    margin-block-start: clamp(4rem, 8vw, 6rem);
   }
 
   .sechead {
     font-size: var(--fs-h2);
-    font-weight: 700;
-    letter-spacing: -0.032em;
-    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
     text-wrap: balance;
   }
 
-  .robotitle {
-    max-width: 34ch;
+  .subhead {
     font-size: var(--fs-title);
-    font-weight: 700;
-    letter-spacing: -0.028em;
-    line-height: 1.15;
-    text-wrap: balance;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
   }
 
-  /* Un puesto: la identificación a la izquierda, lo que hice a la
-     derecha. Filas separadas por línea fina, sin tarjetas. */
   .job {
     display: grid;
-    gap: 0.75rem;
-    padding-block: 1.4rem;
-    border-block-end: var(--w-hair) solid var(--ink-rule-strong);
+    gap: 1rem;
+    padding-block: 1.75rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule-strong);
   }
 
   @media (min-width: 52rem) {
     .job {
-      grid-template-columns: 16rem minmax(0, 1fr);
+      grid-template-columns: 19rem minmax(0, 1fr);
       gap: 2.5rem;
       align-items: start;
-      padding-block: 1.75rem;
     }
   }
 
   .job__org {
-    font-size: var(--fs-base);
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: var(--fs-title);
+    font-weight: 600;
     letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
   .job__role {
-    margin-block-start: 0.15rem;
-    font-size: var(--fs-sm);
-    color: var(--graphite-soft);
+    margin-block-start: 0.3rem;
+    font-weight: 600;
   }
 
   .job__period {
-    margin-block-start: 0.15rem;
-    font-size: var(--fs-note);
-    color: var(--ink-form-soft);
+    margin-block-start: 0.35rem;
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    color: var(--ink-form);
   }
 
   .job__bullets {
     display: grid;
-    gap: 0.6rem;
-    list-style: none;
+    gap: 0.65rem;
     margin: 0;
-    padding: 0;
+    padding-inline-start: 1.25rem;
+    list-style: disc;
   }
 
   .job__bullets li {
-    position: relative;
-    padding-inline-start: 1.15rem;
-    max-width: 66ch;
-    font-size: var(--fs-sm);
+    max-width: 70ch;
     line-height: 1.6;
+    color: #dbe7cf;
     text-wrap: pretty;
   }
+  .job__bullets li::marker {
+    color: var(--ink-rule-strong);
+  }
 
-  /* La viñeta es una marca de eje, igual que en el cuerpo de un caso. */
-  .job__bullets li::before {
-    content: '';
+  /* La robótica lleva la ilustración del robot siguiendo la línea. El
+     texto va a la izquierda, sobre la zona oscura de la imagen; en
+     pantallas angostas el velo cubre todo para que se lea igual. */
+  .robo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-block-start: clamp(4rem, 8vw, 6rem);
+  }
+
+  .robo__art {
     position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 0.62em;
-    width: 0.55rem;
-    height: 0;
-    border-block-start: var(--w-med) solid var(--ink-form-soft);
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 80% center;
   }
 
-  .note {
-    margin-block-start: 1.25rem;
-    max-width: 64ch;
-    font-size: var(--fs-note);
-    line-height: 1.65;
-    color: var(--graphite-soft);
+  .robo__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, var(--stock) 0%, rgb(10 19 14 / 0) 14%, rgb(10 19 14 / 0) 86%, var(--stock) 100%),
+      rgb(6 12 8 / 0.82);
+  }
+
+  @media (min-width: 64rem) {
+    .robo__art {
+      object-position: right center;
+    }
+    .robo__veil {
+      background:
+        linear-gradient(180deg, var(--stock) 0%, rgb(10 19 14 / 0) 14%, rgb(10 19 14 / 0) 86%, var(--stock) 100%),
+        linear-gradient(90deg, rgb(6 12 8 / 0.92) 0%, rgb(6 12 8 / 0.8) 46%, rgb(6 12 8 / 0) 70%);
+    }
+  }
+
+  .robo__inner {
+    padding-block: clamp(5rem, 10vw, 7.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .kicker {
+    font-family: var(--font-code);
+    font-size: var(--fs-plate);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-form);
+  }
+
+  .robotitle {
+    max-width: 18ch;
+    font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3.125rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    color: var(--bright);
+    text-wrap: balance;
+  }
+
+  .robo__body {
+    max-width: 60ch;
+    line-height: 1.6;
+    color: #dbe7cf;
     text-wrap: pretty;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 3.5rem 4.5rem;
   }
 
   .entry {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1.5rem;
-    padding-block: 0.85rem;
-    border-block-end: var(--w-hair) solid var(--ink-rule);
-  }
-
-  .entry dt {
-    flex: 1 1 18rem;
-    min-width: 0;
+    padding-block: 1.1rem;
+    border-block-start: var(--w-hair) solid var(--ink-rule-strong);
   }
 
   .entry__title {
     display: block;
-    font-size: var(--fs-base);
     font-weight: 600;
-    letter-spacing: -0.015em;
     text-wrap: pretty;
   }
 
   .entry__org {
     display: block;
-    margin-block-start: 0.15rem;
-    font-size: var(--fs-note);
+    margin-block-start: 0.25rem;
+    font-size: var(--fs-sm);
     color: var(--graphite-soft);
   }
 
   .entry__period {
-    font-size: var(--fs-note);
-    color: var(--ink-form-soft);
+    margin-block-start: 0.25rem;
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    color: var(--ink-form);
   }
 </style>

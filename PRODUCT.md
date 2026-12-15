@@ -81,7 +81,7 @@ Identidad (en curso): monograma **JC** + wordmark «Juan Castillo». Sustituye a
 
 **Trabajo profesional:** ERP ISJUP (Nx 21.6.4, Module Federation, 14 remotes en 2 shells, Next 15.2.9 / React 19; API .NET 8 Clean Architecture, EF Core 8, SQL Server, Hangfire, MediatR, SignalR, ~22 módulos). Plataforma ECO-LDC (Turborepo 2.8, Next 16.2.4). Microservicios en Go 1.24 con gRPC. Microservicios en Java/Quarkus. Todo código privado de cliente.
 
-**Fuente del CV:** documento LaTeX en español provisto por el usuario. La versión en inglés se produce traduciendo los bloques de contenido sobre el mismo preámbulo.
+**Fuente del CV:** los dos PDF (ES y EN) los mantiene el usuario en Google Drive. El sitio no los aloja: `/cv/juan-castillo-cv-{es,en}.pdf` son redirecciones de `vercel.json` a esos archivos.
 
 **Ausencias que el trabajo futuro no debe fabricar:** no hay medidas de rendimiento ni Lighthouse en ningún proyecto, no hay benchmarks de latencia o throughput, no hay mediciones de memoria (las cifras de chenchén son reservas y límites), no hay testimonios ni clientes citables, no hay cifra medida para la reducción de costos de infraestructura mencionada en el CV, y no hay datos de demostración públicos en chenchén. Las pruebas end-to-end existen solo en loklflow (44 de Playwright); chenchén no tiene.
 

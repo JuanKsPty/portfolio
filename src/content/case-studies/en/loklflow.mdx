@@ -6,12 +6,12 @@ name: loklflow
 summary: 'A system for running a whole restaurant: order taking, kitchen display, floor plan, counter sales, inventory, cash close-out and per-role permissions.'
 tagline: system for running a restaurant
 architecture:
-  line: 'A NestJS API on PostgreSQL and a Next.js interface, served from a single origin; when the network drops, what holds up is the device — a Service Worker and a queue in IndexedDB — not the place where the server runs.'
+  line: 'A NestJS API on PostgreSQL and a Next.js interface, served from a single origin; when the network drops, what holds up is the device (a Service Worker and a queue in IndexedDB), not the place where the server runs.'
   notes:
     - 'One monorepo with two applications, the API in NestJS and the interface in Next.js, behind a single origin: /api and /socket.io go to the API and everything else to Next.'
     - 'Orders and table state travel live over WebSocket, with no screen reload.'
     - 'The uuid the device generates is the primary key of the order and of its lines, so replaying an operation returns the state instead of duplicating the bill.'
-    - 'Without a network, the three operating surfaces — waiter, kitchen and till — open from the Service Worker and keep working against a queue on the device itself. Money still requires the network, on purpose.'
+    - 'Without a network, the three operating surfaces (waiter, kitchen and till) open from the Service Worker and keep working against a queue on the device itself. Money still requires the network, on purpose.'
     - 'Where it runs is a deployment decision, not a code one: the same two Docker images serve on a VPS or on a machine inside the venue. Today it runs on Dokploy, behind Traefik.'
 takeaway: 'In a system that has to survive without a network, the half you cannot add afterwards is the server half. Having a replayed operation return the state instead of duplicating the charge had to exist before the queue on the device did: you cannot get there in the other order, because by then the double charges are already in the database.'
 role: Design, backend, frontend, database and infrastructure
@@ -22,8 +22,8 @@ demoUrl: https://loklflow.juank.tech
 repoUrl: https://github.com/JuanKsPty/loklflow
 limits:
   - 'Money still requires the network: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale do not enter the offline queue.'
-  - 'Redis is declared — ioredis is a production dependency and the compose file starts the service — and nothing connects to it.'
-  - 'It is single-establishment — there is no tenant_id in any of the 30 tables — and there are no background jobs: the cash count and the reports are computed when someone asks.'
+  - 'Redis is declared (ioredis is a production dependency and the compose file starts the service) and nothing connects to it.'
+  - 'It is single-establishment (there is no tenant_id in any of the 30 tables) and there are no background jobs: the cash count and the reports are computed when someone asks.'
   - 'There is no cloud sync and no automatic backup: the backup is the database''s own, and it is up to the environment where it is deployed.'
 stack:
   - layer: Backend
@@ -36,6 +36,8 @@ stack:
     items: [Jest, Vitest, supertest, Playwright]
   - layer: Infrastructure
     items: [Docker, 'GitHub Actions']
+cover: ../../../assets/case-studies/loklflow/salon.png
+coverAlt: 'The loklflow floor in the waiter view, in dark theme: the table map split into four sections (Frente, Interior, Barra and Terraza), with each table in the colour of its status and the open-shift button at the top.'
 sheet:
   - value: '57,601'
     label: Lines of TypeScript
@@ -86,7 +88,7 @@ Taking an order cannot depend on the internet provider having a good day. And th
 </Fragment>
 <Fragment slot="choice">
 
-Each tablet keeps the application shell in a Service Worker and a copy of the floor in IndexedDB, queues whatever it could not send and resends it on its own when the route comes back. The three operating surfaces — waiter (`/waiter`), kitchen (`/kitchen`) and till (`/pos`) — open without a server. The server accepts those resends without duplicating anything, and that is what decisions 2, 3 and 4 are about.
+Each tablet keeps the application shell in a Service Worker and a copy of the floor in IndexedDB, queues whatever it could not send and resends it on its own when the route comes back. The three operating surfaces open without a server: waiter (`/waiter`), kitchen (`/kitchen`) and till (`/pos`). The server accepts those resends without duplicating anything, and that is what decisions 2, 3 and 4 are about.
 
 With that, where the server runs stops being part of the architecture: the same two Docker images serve on a VPS or on a machine inside the venue, and the only thing that changes is who resolves the domain.
 
@@ -129,7 +131,7 @@ A Postgres sequence queried with `nextval`. Numbering is atomic and there is no 
 </Fragment>
 <Fragment slot="rejected">
 
-A `SELECT … FOR UPDATE` over the last order, which serialises correctly and would turn every order creation into a wait behind the previous one — precisely at peak hour, which is when the problem shows up. I did not measure it: I rejected it for what I expect it to do, not for a number. And a retry with random backoff over the `MAX`, which lowers the probability without removing it.
+A `SELECT … FOR UPDATE` over the last order, which serialises correctly and would turn every order creation into a wait behind the previous one, precisely at peak hour, which is when the problem shows up. I did not measure it: I rejected it for what I expect it to do, not for a number. And a retry with random backoff over the `MAX`, which lowers the probability without removing it.
 
 </Fragment>
 <Fragment slot="consequence">
@@ -154,7 +156,7 @@ What is left is the race between two simultaneous replays, which both look befor
 </Fragment>
 <Fragment slot="rejected">
 
-A server-generated id plus a `client_request_id` column, which works but forces id translation at sync time. And — this is the important one — I rejected **catching the unique-key violation as the mechanism** and treating it as "already existed". With TypeORM that does not work: `save()` on an entity with an existing primary key does not fail, it does an `UPDATE`. A replay arriving after the original would have silently overwritten the order. For that case, the exception I was waiting for never arrives:
+A server-generated id plus a `client_request_id` column, which works but forces id translation at sync time. And (this is the important one) I rejected **catching the unique-key violation as the mechanism** and treating it as "already existed". With TypeORM that does not work: `save()` on an entity with an existing primary key does not fail, it does an `UPDATE`. A replay arriving after the original would have silently overwritten the order. For that case, the exception I was waiting for never arrives:
 
 <Evidence source="apps/api/src/orders/orders.service.ts:117-120" href="https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/orders/orders.service.ts#L117-L120">
 
@@ -167,9 +169,9 @@ In English: the check is explicit rather than a caught uniqueness violation, bec
 </Fragment>
 <Fragment slot="consequence">
 
-Five concurrent replays of the same uuid leave exactly one row, and a test counts it with `count(*)`. The `catch` was not right the first time, and CI caught it intermittently: it recognised the clash by looking for "unique" or "duplicate" in the error text, and Postgres does not always settle this race with a uniqueness violation. Because the insert cascades into the items and the history, the two transactions take their locks in different orders and one dies with `deadlock detected`. That came out as a 500, and for the offline queue a 500 is final: the order ended up in the failure tray having been created. Now [it compares the driver's code](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/common/write-conflict.ts#L23-L30) — `23505`, `40P01` and `40001` — and not the message, which Postgres translates according to the server's language.
+Five concurrent replays of the same uuid leave exactly one row, and a test counts it with `count(*)`. The `catch` was not right the first time, and CI caught it intermittently: it recognised the clash by looking for "unique" or "duplicate" in the error text, and Postgres does not always settle this race with a uniqueness violation. Because the insert cascades into the items and the history, the two transactions take their locks in different orders and one dies with `deadlock detected`. That came out as a 500, and for the offline queue a 500 is final: the order ended up in the failure tray having been created. Now [it compares the driver's code](https://github.com/JuanKsPty/loklflow/blob/0fd6ac2/apps/api/src/common/write-conflict.ts#L23-L30) (`23505`, `40P01` and `40001`) and not the message, which Postgres translates according to the server's language.
 
-The cost is an extra read before every write, and accepting that the client decides the identifier — which is right here and would be unacceptable if the id had to be secret or unpredictable.
+The cost is an extra read before every write, and accepting that the client decides the identifier, which is right here and would be unacceptable if the id had to be secret or unpredictable.
 
 </Fragment>
 </Decision>
@@ -205,7 +207,7 @@ Making the column mandatory. When I wrote the migration, the till did not send a
 </Fragment>
 <Fragment slot="consequence">
 
-The index is unique **but allows nulls**, because Postgres permits multiple nulls in a unique index. One test asserts that two identical payments with no key are two distinct charges — two genuine partial payments are two payments — and another fires four simultaneous requests with the same key and counts one charge. That second one came with the same fix as decision 3: the index violation was not being translated, and a double tap at the till could leave a 500 on screen.
+The index is unique **but allows nulls**, because Postgres permits multiple nulls in a unique index. One test asserts that two identical payments with no key are two distinct charges (two genuine partial payments are two payments) and another fires four simultaneous requests with the same key and counts one charge. That second one came with the same fix as decision 3: the index violation was not being translated, and a double tap at the till could leave a 500 on screen.
 
 The cost is that the client provides the guarantee. The API still accepts a charge with no key, and a client that does not send one goes back to the behaviour from before the migration.
 
@@ -235,7 +237,7 @@ Leaving it in the service with a transaction and a row lock on the user, which w
 </Fragment>
 <Fragment slot="consequence">
 
-The race stopped existing, and because the violation is translated it never surfaces as a 500 — the cashier sees the same clear message as before. The service check stays for the normal case; the index is the net underneath. The cost is that the rule now lives in two places and you have to remember that the lower one is authoritative.
+The race stopped existing, and because the violation is translated it never surfaces as a 500: the cashier sees the same clear message as before. The service check stays for the normal case; the index is the net underneath. The cost is that the rule now lives in two places and you have to remember that the lower one is authoritative.
 
 </Fragment>
 </Decision>
@@ -252,7 +254,7 @@ The race stopped existing, and because the violation is translated it never surf
 
 Access control is deny-by-default: `JwtAuthGuard` and `PermissionsGuard` are registered as global guards, so no endpoint answers without a session unless it is marked `@Public()`, and each one declares the permission it requires with `@RequirePermissions('module:action')`. The only ones that ask for nothing beyond a session are the personal ones: `/auth/me`, `/auth/logout` and each user's own notifications. That is 30 permissions across 5 roles, with per-role discount ceilings of 100, 50, 10, 0 and 0%.
 
-There are two ways in, because a dining room is not an office: email and password for administration, and a four-to-six-digit PIN for floor staff, who are not going to type a long password into a tablet every time. The lifetimes differ on purpose — 15 minutes of access and 7 days of refresh for email, 4 hours and 12 hours for the PIN. And refresh propagates the original login method: pinning it to `'email'` downgraded a PIN session to 15 minutes **and falsified the audit log**, which was the more serious of the two problems. Every refresh issues a unique identifier, because two logins in the same second produced a byte-identical token against a unique column.
+There are two ways in, because a dining room is not an office: email and password for administration, and a four-to-six-digit PIN for floor staff, who are not going to type a long password into a tablet every time. The lifetimes differ on purpose: 15 minutes of access and 7 days of refresh for email, 4 hours and 12 hours for the PIN. And refresh propagates the original login method: pinning it to `'email'` downgraded a PIN session to 15 minutes **and falsified the audit log**, which was the more serious of the two problems. Every refresh issues a unique identifier, because two logins in the same second produced a byte-identical token against a unique column.
 
 ## The two halves of offline
 
@@ -260,9 +262,9 @@ A system that survives losing the network has two halves. The first is that the 
 
 **The first half is the one you cannot add later.** An order's primary key is the uuid the device generates, so a resend does not have to translate identifiers: it is the same row. Payments carry an idempotency key with a unique index. The order number comes from a sequence. Eight simultaneous creations produce eight distinct numbers; five replays of the same uuid produce one single row. Both are asserted by integration tests that run against a real PostgreSQL.
 
-**I built the second half on top of it.** There is a queue of operations in IndexedDB, ordered per bill, with backing-off retries and a cross-tab lock so two tabs never resend the same thing. The three operating surfaces — waiter, kitchen and till — open from the Service Worker, read from their copy on the device and keep working with the API down. What does **not** enter the queue is money: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale still require the network, on purpose. Taking payment needs the bill's real total, which may have changed on another device while this one was cut off, and charging against a stale total leaves the bill open with the cash drawer balanced; I would rather the cashier sees "no network" than believes the charge went through.
+**I built the second half on top of it.** There is a queue of operations in IndexedDB, ordered per bill, with backing-off retries and a cross-tab lock so two tabs never resend the same thing. The three operating surfaces (waiter, kitchen and till) open from the Service Worker, read from their copy on the device and keep working with the API down. What does **not** enter the queue is money: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale still require the network, on purpose. Taking payment needs the bill's real total, which may have changed on another device while this one was cut off, and charging against a stale total leaves the bill open with the cash drawer balanced; I would rather the cashier sees "no network" than believes the charge went through.
 
-A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words — *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a system that works without WiFi and overcharges.
+A resend queue built on top of a server that is not idempotent fixes nothing: it turns an accidental double click into a systematic double charge. That is exactly the bug the idempotency migration documents, and that migration's comment closes it in six words: *«con una cola de reintentos, sistemático»*. Building the queue first would have produced a system that works without WiFi and overcharges.
 
 I fixed the server contract first and built the client queue on top of it. You cannot get there in the other order: by the time you want the contract, the double charges are already in the database.
 
@@ -278,7 +280,7 @@ The rest is readable: [the global guards](https://github.com/JuanKsPty/loklflow/
 
 <Honest title="Money still requires the network">
 
-The offline queue covers service — taking an order, advancing it, seeing it in the kitchen — and leaves out everything that moves money: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale. That is deliberate and not an outstanding item: charging against a total that may have changed on another device leaves a bill open with the drawer balanced, and closing a shift with unsent operations means signing off a false cash count.
+The offline queue covers service (taking an order, advancing it, seeing it in the kitchen) and leaves out everything that moves money: taking payment, a tip, a discount, opening or closing a till shift, closing or cancelling a bill and a counter sale. That is deliberate and not an outstanding item: charging against a total that may have changed on another device leaves a bill open with the drawer balanced, and closing a shift with unsent operations means signing off a false cash count.
 
 What it would cost to close is not the queue, which already exists. It is deciding what the system does when a queued charge fails on resend and the customer has already left: who absorbs the difference and who finds out. I do not have that answer, and until I do, taking payment keeps asking for the network.
 

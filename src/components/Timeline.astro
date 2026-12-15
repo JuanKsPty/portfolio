@@ -1,0 +1,377 @@
+---
+/* LA TRAYECTORIA, COMO UN HISTORIAL DE GIT.
+ *
+ *  Se lee como `git log --graph`: lo más reciente arriba, lo más antiguo
+ *  abajo. Tres carriles:
+ *
+ *    0 · main         la robótica y el técnico, que ya están cerrados.
+ *    1 · universidad  se abre al empezar la ingeniería y sigue abierta
+ *                     hasta arriba: no se ha fusionado porque no ha
+ *                     terminado.
+ *    2 · edupan       se abre con la pasantía y es donde está HEAD.
+ *
+ *  El grafo es decorativo (aria-hidden): la lista ordenada ya dice lo
+ *  mismo en texto, con su fecha y su etiqueta, para quien no lo ve.
+ */
+import type { Locale } from '../i18n/config';
+import { routePath } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useT(locale);
+
+/** Qué dibuja un carril en una fila. */
+type Lane =
+  | 'none'
+  | 'pass' // la línea atraviesa la fila
+  | 'commit' // punto, con línea arriba y abajo
+  | 'tip' // punto, con línea solo hacia abajo (la punta de la rama)
+  | 'root' // punto, con línea solo hacia arriba (el primer commit)
+  | 'fork' // punto que nace de main: línea arriba y codo hacia el carril 0
+  | 'open'; // la línea atraviesa y sigue abierta por arriba
+
+interface Row {
+  when: string;
+  title: string;
+  body: string;
+  tag?: string;
+  /** El carril donde vive el commit de esta fila: decide su color. */
+  on: 0 | 1 | 2;
+  lanes: [Lane, Lane, Lane];
+}
+
+const ROWS: Record<Locale, Row[]> = {
+  es: [
+    {
+      when: 'Mar 2025 — hoy',
+      title: 'EduPan S.A. · Desarrollador de Software',
+      body: 'Microfrontends con Nx contra una API .NET 8. Reparto el trabajo, reviso los PR y superviso los despliegues.',
+      tag: 'HEAD',
+      on: 2,
+      lanes: ['none', 'open', 'tip'],
+    },
+    {
+      when: 'Ene — Mar 2025',
+      title: 'EduPan S.A. · Pasantía',
+      body: 'Scripts ETL en Python, tableros con Apache Superset y una API interna con FastAPI.',
+      tag: 'rama: edupan',
+      on: 2,
+      lanes: ['none', 'pass', 'fork'],
+    },
+    {
+      when: 'Sep 2024 — Mar 2025',
+      title: 'Técnico en Desarrollo Web',
+      body: 'Universidad Católica Santa María La Antigua. Front end y back end.',
+      on: 0,
+      lanes: ['commit', 'pass', 'none'],
+    },
+    {
+      when: 'Mar 2024 — en curso',
+      title: 'Ingeniería de Sistemas de Información Gerencial',
+      body: 'Universidad Tecnológica de Panamá. Sigue abierta: termina en 2028.',
+      tag: 'rama: universidad',
+      on: 1,
+      lanes: ['pass', 'fork', 'none'],
+    },
+    {
+      when: '2023',
+      title: 'Segundo del mundo en RoboCupJunior',
+      body: 'Campeones nacionales y segundo lugar mundial en RescueLine SuperTeam, en Francia.',
+      on: 0,
+      lanes: ['commit', 'none', 'none'],
+    },
+    {
+      when: '2019',
+      title: 'WRO Regular B, Hungría',
+      body: 'Segunda vez representando a Panamá en una competencia internacional de robótica.',
+      on: 0,
+      lanes: ['commit', 'none', 'none'],
+    },
+    {
+      when: '2017',
+      title: 'Olimpiadas de Robótica STEAM',
+      body: 'El primer commit: compito en robótica desde quinto grado.',
+      on: 0,
+      lanes: ['root', 'none', 'none'],
+    },
+  ],
+  en: [
+    {
+      when: 'Mar 2025 — today',
+      title: 'EduPan S.A. · Software Developer',
+      body: 'Microfrontends on Nx against a .NET 8 API. I hand out the work, review the PRs and oversee the deploys.',
+      tag: 'HEAD',
+      on: 2,
+      lanes: ['none', 'open', 'tip'],
+    },
+    {
+      when: 'Jan — Mar 2025',
+      title: 'EduPan S.A. · Internship',
+      body: 'ETL scripts in Python, dashboards with Apache Superset and an internal API with FastAPI.',
+      tag: 'branch: edupan',
+      on: 2,
+      lanes: ['none', 'pass', 'fork'],
+    },
+    {
+      when: 'Sep 2024 — Mar 2025',
+      title: 'Technical Certificate in Web Development',
+      body: 'Universidad Católica Santa María La Antigua. Front end and back end.',
+      on: 0,
+      lanes: ['commit', 'pass', 'none'],
+    },
+    {
+      when: 'Mar 2024 — ongoing',
+      title: 'Management Information Systems Engineering',
+      body: 'Universidad Tecnológica de Panamá. Still open: it finishes in 2028.',
+      tag: 'branch: university',
+      on: 1,
+      lanes: ['pass', 'fork', 'none'],
+    },
+    {
+      when: '2023',
+      title: 'Second in the world at RoboCupJunior',
+      body: 'National champions and second place worldwide in RescueLine SuperTeam, in France.',
+      on: 0,
+      lanes: ['commit', 'none', 'none'],
+    },
+    {
+      when: '2019',
+      title: 'WRO Regular B, Hungary',
+      body: 'Second time representing Panama at an international robotics competition.',
+      on: 0,
+      lanes: ['commit', 'none', 'none'],
+    },
+    {
+      when: '2017',
+      title: 'STEAM Robotics Olympics',
+      body: 'The first commit: I have competed in robotics since fifth grade.',
+      on: 0,
+      lanes: ['root', 'none', 'none'],
+    },
+  ],
+};
+
+const heading = locale === 'es' ? 'Trayectoria' : 'Path so far';
+const rows = ROWS[locale];
+---
+
+<section class="shell tl" aria-labelledby="trayectoria">
+  <h2 id="trayectoria" class="tl__head">{heading}</h2>
+
+  <ol class="tl__rows">
+    {
+      rows.map((row) => (
+        <li class:list={['tl__row', `tl__row--l${row.on}`]}>
+          <span class="tl__graph" aria-hidden="true">
+            {row.lanes.map((lane, i) => (
+              <span class:list={['tl__lane', `tl__lane--${i}`, `is-${lane}`]}>
+                {lane !== 'none' && lane !== 'pass' && lane !== 'open' && <i class="tl__dot" />}
+              </span>
+            ))}
+          </span>
+
+          <div class="tl__text">
+            <p class="tl__when">
+              <span class="tnum">{row.when}</span>
+              {row.tag && <span class="tl__tag">{row.tag}</span>}
+            </p>
+            <h3 class="tl__title">{row.title}</h3>
+            <p class="tl__body">{row.body}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <a class="tl__more" href={routePath(locale, 'about')}>{t('link.moreExperience')} →</a>
+</section>
+
+<style>
+  .tl {
+    /* Geometría del grafo: ancho de carril, grosor de línea y a qué
+       altura de la fila cae el punto (alineado con la línea de la fecha). */
+    --lane: 1.75rem;
+    --line: 2px;
+    --dot-y: 0.6rem;
+    --c0: #7f9870;
+    --c1: #9fb394;
+    --c2: var(--ink-form);
+    margin-block-start: clamp(3.5rem, 7vw, 5rem);
+  }
+
+  .tl__head {
+    font-size: var(--fs-h2);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .tl__rows {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+  }
+
+  .tl__row {
+    display: grid;
+    grid-template-columns: calc(var(--lane) * 3) minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+
+  .tl__graph {
+    display: grid;
+    grid-template-columns: repeat(3, var(--lane));
+  }
+
+  .tl__lane {
+    position: relative;
+  }
+  .tl__lane--0 {
+    --c: var(--c0);
+  }
+  .tl__lane--1 {
+    --c: var(--c1);
+  }
+  .tl__lane--2 {
+    --c: var(--c2);
+  }
+
+  /* La línea vertical de cada carril, por tramos. */
+  .tl__lane::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(50% - var(--line) / 2);
+    width: var(--line);
+    background: var(--c);
+  }
+  .tl__lane.is-none::before {
+    content: none;
+  }
+  .tl__lane.is-pass::before,
+  .tl__lane.is-commit::before {
+    inset-block: 0;
+  }
+  .tl__lane.is-tip::before {
+    inset-block: var(--dot-y) 0;
+  }
+  .tl__lane.is-root::before,
+  .tl__lane.is-fork::before {
+    inset-block: 0 calc(100% - var(--dot-y));
+  }
+
+  /* Rama abierta: la línea sigue hacia arriba y se desvanece, porque
+     todavía no termina. */
+  .tl__lane.is-open::before {
+    inset-block: 0;
+    background: linear-gradient(180deg, transparent 0%, var(--c) 70%);
+  }
+
+  /* El codo: del punto baja por su carril y gira hasta el carril 0, que
+     es de donde nace la rama. */
+  .tl__lane.is-fork::after {
+    content: '';
+    position: absolute;
+    inset-block: var(--dot-y) 0;
+    inset-inline-end: calc(50% - var(--line) / 2);
+    border-inline-end: var(--line) solid var(--c);
+    border-block-end: var(--line) solid var(--c);
+    border-end-end-radius: 0.9rem;
+  }
+  .tl__lane--1.is-fork::after {
+    width: var(--lane);
+  }
+  .tl__lane--2.is-fork::after {
+    width: calc(var(--lane) * 2);
+  }
+
+  .tl__dot {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(var(--dot-y) - 0.4rem);
+    inset-inline-start: calc(50% - 0.4rem);
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--stock);
+    border: var(--line) solid var(--c);
+  }
+  /* El commit donde está HEAD va relleno. */
+  .tl__lane.is-tip .tl__dot {
+    background: var(--c);
+    box-shadow: 0 0 0 0.25rem rgb(197 232 108 / 0.18);
+  }
+
+  .tl__text {
+    padding-block-end: 1.9rem;
+    min-width: 0;
+  }
+  .tl__row:last-child .tl__text {
+    padding-block-end: 0;
+  }
+
+  .tl__when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    line-height: 1.2rem;
+    color: var(--ink-form-soft);
+  }
+  .tl__row--l2 .tl__when {
+    color: var(--ink-form);
+  }
+
+  .tl__tag {
+    padding: 0.05rem 0.55rem;
+    border: var(--w-hair) solid var(--ink-rule-strong);
+    border-radius: 999px;
+    font-size: var(--fs-plate);
+    color: var(--graphite-soft);
+    background: var(--stock-raised);
+  }
+  .tl__row--l2 .tl__tag {
+    border-color: #5d7a3a;
+    color: var(--ink-form);
+  }
+
+  .tl__title {
+    margin-block-start: 0.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--bright);
+    text-wrap: balance;
+  }
+
+  .tl__body {
+    margin-block-start: 0.35rem;
+    max-width: 62ch;
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    color: var(--graphite-soft);
+    text-wrap: pretty;
+  }
+
+  .tl__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block-start: 1.75rem;
+    font-weight: 600;
+    color: var(--ink-form);
+    text-decoration: none;
+  }
+  .tl__more:hover {
+    color: var(--bright);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -35,6 +35,8 @@ stack:
     items: [MCP, OAuth 2.1, SDK de Anthropic para Go]
   - layer: Infraestructura
     items: [Docker Compose, nginx, GitHub Actions, Dokploy, Traefik]
+cover: ../../../assets/case-studies/chenchen/inicio.jpg
+coverAlt: 'La pantalla de inicio de chenchén: una tarjeta con cuánto tienes, la curva del patrimonio y lo que debes, junto al aviso de cuándo las cuentas quedarían en rojo y el plan del mes.'
 sheet:
   - value: '58.530'
     label: Líneas de Go
@@ -66,7 +68,7 @@ sheet:
 
 <FullCase locale="es">
 
-chenchén no mueve dinero. Lee los estados de cuenta que tus bancos ya imprimieron —cuentas y tarjetas de crédito— y tu cuenta de Interactive Brokers, y te dice cuánto tienes, cuánto debes, en qué se te va y dónde deja de cuadrar una cuenta con su banco. Desde noviembre también lleva un plan del mes: lo que esperas que entre, los pagos fijos, lo que apartas y cuánto te queda libre. La verdad sobre cuánto hay la tiene el banco. El trabajo de esta app es reflejarla sin corregirla y señalar, al centavo, la línea donde se separa.
+chenchén no mueve dinero. Lee los estados de cuenta que tus bancos ya imprimieron (cuentas y tarjetas de crédito) y tu cuenta de Interactive Brokers, y te dice cuánto tienes, cuánto debes, en qué se te va y dónde deja de cuadrar una cuenta con su banco. Desde noviembre también lleva un plan del mes: lo que esperas que entre, los pagos fijos, lo que apartas y cuánto te queda libre. La verdad sobre cuánto hay la tiene el banco. El trabajo de esta app es reflejarla sin corregirla y señalar, al centavo, la línea donde se separa.
 
 Antes de que abras el enlace: `chenchen.juank.tech` es la instancia que uso con mis propias cuentas. El registro está abierto, pero no hay datos de ejemplo, así que quien entra empieza sin cuentas ni movimientos. Para probarla sin dejar nada en una instancia ajena, el repositorio la levanta entera con `docker compose up` y los valores por defecto del `.env.example`, y la clave de IA puede quedar vacía. En los dos casos hacen falta estados de cuenta para importar: el repositorio no trae un conjunto de ejemplo.
 
@@ -80,7 +82,7 @@ chenchén no origina dinero: cada línea que suma en un saldo sale de un estado 
 </Fragment>
 <Fragment slot="choice">
 
-Guardo una fila por cada línea que imprimió un estado de cuenta, en `entries`, con el monto con signo desde el punto de vista del titular —un cargo de tarjeta es negativo— y el saldo que el banco imprimió al lado. El saldo inicial no se guarda: lo derivo de un ancla en `balance_checkpoints`, y el saldo y el descuadre se calculan al leer.
+Guardo una fila por cada línea que imprimió un estado de cuenta, en `entries`, con el monto con signo desde el punto de vista del titular (un cargo de tarjeta es negativo) y el saldo que el banco imprimió al lado. El saldo inicial no se guarda: lo derivo de un ancla en `balance_checkpoints`, y el saldo y el descuadre se calculan al leer.
 
 Un trigger `BEFORE UPDATE` rechaza cualquier cambio al monto, a las dos fechas, a la cuenta o a la identidad de una línea importada, que son su clave de deduplicación y la clasificación del importador. Lo que sí puedes cambiar es lo que no toca un saldo: la categoría, la nota y la marca de transferencia. Es un trigger de `UPDATE`, no de `DELETE`: si borras una cuenta, sus líneas se van con ella. Si un parser leyó mal una línea, no la edito: arreglo el parser y reimporto.
 
@@ -97,12 +99,12 @@ La regla de no sobregiro obligaba a **inventar un saldo inicial**: lo mínimo pa
 
 El ledger no estaba roto: cumplía su regla, y la regla era la equivocada para esta app. Además, una línea que el ledger rechazaba ya figuraba como importada, así que se perdía para siempre y el siguiente import la contaba como duplicada. Y una tarjeta, que es un pasivo, o llevaba el signo al revés o quedaba fuera del patrimonio. Operarlo pedía unos 2,3 GiB de RAM reservados en un VPS compartido, `seccomp=unconfined` en la API expuesta, una IP fija y cgo con glibc. Esas cifras son las reservas y los requisitos de despliegue que anota el ADR, no un consumo que yo haya medido.
 
-También descarté una doble entrada sobre PostgreSQL, que conserva la contabilidad sin el segundo almacén. Añade un join a cada consulta y, según mi estimación —no una medida—, entre un 25 y un 35 % más de código. Y aleja cada fila de la línea del estado de cuenta que la originó, que es justo lo que miro al depurar un descuadre.
+También descarté una doble entrada sobre PostgreSQL, que conserva la contabilidad sin el segundo almacén. Añade un join a cada consulta y, según mi estimación, no una medida, entre un 25 y un 35 % más de código. Y aleja cada fila de la línea del estado de cuenta que la originó, que es justo lo que miro al depurar un descuadre.
 
 </Fragment>
 <Fragment slot="consequence">
 
-Depurar una cuenta es un `SELECT … ORDER BY balance_on` que leo junto al PDF del banco, y no hay columna de saldo que pueda discrepar de los movimientos. La API compila estática, corre con el perfil de seguridad por defecto y tiene un límite de 160 MiB de memoria en el compose, que es un límite y no una medición. Ninguna regla impide un saldo negativo: si el banco imprimió un sobregiro, chenchén lo refleja. El costo es que nada que escribas a mano puede entrar en un saldo —una compra anotada vive aparte, y esa es la sexta decisión— y que corregir una línea mal leída ya no es editarla: es arreglar el parser y reimportar.
+Depurar una cuenta es un `SELECT … ORDER BY balance_on` que leo junto al PDF del banco, y no hay columna de saldo que pueda discrepar de los movimientos. La API compila estática, corre con el perfil de seguridad por defecto y tiene un límite de 160 MiB de memoria en el compose, que es un límite y no una medición. Ninguna regla impide un saldo negativo: si el banco imprimió un sobregiro, chenchén lo refleja. El costo es que nada que escribas a mano puede entrar en un saldo (una compra anotada vive aparte, y esa es la sexta decisión) y que corregir una línea mal leída ya no es editarla: es arreglar el parser y reimportar.
 
 </Fragment>
 </Decision>
@@ -122,7 +124,7 @@ También marca los huecos: un estado de cuenta que empieza más de un día despu
 </Fragment>
 <Fragment slot="rejected">
 
-Mostrar solo el descuadre total, que el modelo ya da gratis —saldo declarado menos calculado—. Responde «¿cuadra?» y deja la búsqueda de la línea a mano, contra el PDF. Y un movimiento de ajuste que deje la cuenta en cero, que es lo cómodo: escondería justo la línea que hay que encontrar, y sería la única fila del sistema que no salió de un estado de cuenta.
+Mostrar solo el descuadre total, que el modelo ya da gratis (saldo declarado menos calculado). Responde «¿cuadra?» y deja la búsqueda de la línea a mano, contra el PDF. Y un movimiento de ajuste que deje la cuenta en cero, que es lo cómodo: escondería justo la línea que hay que encontrar, y sería la única fila del sistema que no salió de un estado de cuenta.
 
 </Fragment>
 <Fragment slot="consequence">
@@ -150,7 +152,7 @@ Los montos llegan de tres formas: como texto en las exportaciones .csv y .txt, c
 </Fragment>
 <Fragment slot="choice">
 
-El tipo es un entero de 64 bits en centavos, `BIGINT` en PostgreSQL. Fuera de IBKR, todo monto escrito como texto se parsea sobre sus dígitos, nunca pasando por un flotante: el que imprime un estado, el que anoto a mano —el `UnmarshalJSON` se queda con el texto crudo que llegó en el JSON— y hasta los topes de gasto de la configuración. La celda de .xlsx, que ya trae un flotante, se redondea solo cuando la diferencia es ruido: `8.8699999999999992` son 887 centavos. Si el valor es de verdad más fino que un centavo, se rechaza. En IBKR, los precios, las comisiones, el efectivo de cada operación y el saldo del Cash Report pueden traer fracciones de centavo: esos pasan por un flotante y se redondean al centavo.
+El tipo es un entero de 64 bits en centavos, `BIGINT` en PostgreSQL. Fuera de IBKR, todo monto escrito como texto se parsea sobre sus dígitos, nunca pasando por un flotante: el que imprime un estado, el que anoto a mano (el `UnmarshalJSON` se queda con el texto crudo que llegó en el JSON) y hasta los topes de gasto de la configuración. La celda de .xlsx, que ya trae un flotante, se redondea solo cuando la diferencia es ruido: `8.8699999999999992` son 887 centavos. Si el valor es de verdad más fino que un centavo, se rechaza. En IBKR, los precios, las comisiones, el efectivo de cada operación y el saldo del Cash Report pueden traer fracciones de centavo: esos pasan por un flotante y se redondean al centavo.
 
 </Fragment>
 <Fragment slot="rejected">
@@ -160,7 +162,7 @@ Decodificar a `float64` y multiplicar por 100, que es el camino por defecto de c
 </Fragment>
 <Fragment slot="consequence">
 
-Comparar el saldo calculado con el que imprimió el banco es comparar dos enteros, así que, fuera de IBKR, una diferencia de un centavo en la conciliación es real y nunca ruido de redondeo. En IBKR sí puede serlo, porque lleva el efectivo en fracciones de centavo y cada movimiento llega redondeado: ahí, y solo ahí, un saldo que declara el bróker cuadra con un centavo de margen, y la diferencia se sigue mostrando. El costo es un parser propio que rechaza en vez de adivinar —miles solo con coma y en grupos de tres, nada más fino que un centavo—, y una prueba que fija la diferencia entre 886 y 887 para que nadie lo «simplifique» después. Esa prueba se salta a sí misma en una plataforma donde la conversión ingenua no pierde el centavo: ahí no tiene nada que probar, y el contrato sigue siendo el texto.
+Comparar el saldo calculado con el que imprimió el banco es comparar dos enteros, así que, fuera de IBKR, una diferencia de un centavo en la conciliación es real y nunca ruido de redondeo. En IBKR sí puede serlo, porque lleva el efectivo en fracciones de centavo y cada movimiento llega redondeado: ahí, y solo ahí, un saldo que declara el bróker cuadra con un centavo de margen, y la diferencia se sigue mostrando. El costo es un parser propio que rechaza en vez de adivinar (miles solo con coma y en grupos de tres, nada más fino que un centavo), y una prueba que fija la diferencia entre 886 y 887 para que nadie lo «simplifique» después. Esa prueba se salta a sí misma en una plataforma donde la conversión ingenua no pierde el centavo: ahí no tiene nada que probar, y el contrato sigue siendo el texto.
 
 </Fragment>
 </Decision>
@@ -181,7 +183,7 @@ El asistente lee tus movimientos, y las descripciones entran a su contexto tal c
 </Fragment>
 <Fragment slot="choice">
 
-Ninguna de las 16 herramientas del asistente de la app cambia tus datos. Once leen y cinco proponen: una herramienta `propose_*` comprueba el cambio contra tus datos y lo guarda en `ai_proposals` con un resumen que escribe el servidor, no el modelo. El chat lo muestra como una tarjeta, y solo tu «Aplicar» hace el cambio. Al aplicar se vuelve a comprobar, porque los datos pueden haber cambiado, y un `UPDATE` condicional —`WHERE … status = 'pending' AND expires_at > now()`— hace que dos clics la apliquen una sola vez. Una propuesta caduca a las 24 horas.
+Ninguna de las 16 herramientas del asistente de la app cambia tus datos. Once leen y cinco proponen: una herramienta `propose_*` comprueba el cambio contra tus datos y lo guarda en `ai_proposals` con un resumen que escribe el servidor, no el modelo. El chat lo muestra como una tarjeta, y solo tu «Aplicar» hace el cambio. Al aplicar se vuelve a comprobar, porque los datos pueden haber cambiado, y un `UPDATE` condicional (`WHERE … status = 'pending' AND expires_at > now()`) hace que dos clics la apliquen una sola vez. Una propuesta caduca a las 24 horas.
 
 Ninguna herramienta acepta un identificador de usuario. La identidad sale del token de la petición y queda fijada al armar la sesión, antes de que el modelo diga nada: no hay argumento que falsificar.
 
@@ -216,12 +218,12 @@ El registro está abierto, así que la clave de API la puede gastar cualquiera q
 </Fragment>
 <Fragment slot="choice">
 
-Cada llamada reserva su costo estimado antes de hacerse, en una sola sentencia: un `UPDATE` que suma la reserva solo si `spent_micros + reserved_micros + $3 <= cap_micros`. Si no afecta ninguna fila, la llamada no se hace. Hay tres techos —el total, el diario y el diario por usuario—, se reservan juntos en una transacción y gana el más estrecho; al terminar, cada llamada se liquida con su costo real. Los montos son enteros de micro-dólares, porque una llamada puede costar menos de un centavo y la regla contra los flotantes vale también aquí. Los valores por defecto del repositorio son 4,00 dólares en total, 1,00 al día y 0,30 por usuario y día.
+Cada llamada reserva su costo estimado antes de hacerse, en una sola sentencia: un `UPDATE` que suma la reserva solo si `spent_micros + reserved_micros + $3 <= cap_micros`. Si no afecta ninguna fila, la llamada no se hace. Hay tres techos (el total, el diario y el diario por usuario) que se reservan juntos en una transacción y gana el más estrecho; al terminar, cada llamada se liquida con su costo real. Los montos son enteros de micro-dólares, porque una llamada puede costar menos de un centavo y la regla contra los flotantes vale también aquí. Los valores por defecto del repositorio son 4,00 dólares en total, 1,00 al día y 0,30 por usuario y día.
 
 </Fragment>
 <Fragment slot="rejected">
 
-Leer el contador, comparar en Go y escribir el nuevo valor: son dos sentencias, y veinte peticiones a la vez leen el mismo «queda bastante» y siguen todas. Y un límite de mensajes como única defensa: existe —seis por minuto por dirección—, pero mide peticiones y no costo.
+Leer el contador, comparar en Go y escribir el nuevo valor: son dos sentencias, y veinte peticiones a la vez leen el mismo «queda bastante» y siguen todas. Y un límite de mensajes como única defensa: existe (seis por minuto por dirección), pero mide peticiones y no costo.
 
 </Fragment>
 <Fragment slot="consequence">
@@ -312,17 +314,17 @@ NewServer builds the server Claude reaches over HTTP, acting as userID with the 
 
 ## Cómo se comprueba
 
-Casi todo se comprueba leyendo. [El trigger](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/migrations/00011_personal_finance_model.sql#L176-L193) está en la migración 00011 y nombra exactamente las columnas que protege. La primera línea que rompe se decide en [una sola condición de `reconcile.go`](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/accounts/reconcile.go#L100-L108). Las 25 herramientas están en cuatro archivos de `mcpserver` —`tools.go`, `analyst.go`, `plan.go` y `remote.go`—, y ninguna tiene un argumento de usuario en su esquema. Los dos `UPDATE` condicionales están a la vista: [el de las propuestas](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/proposals.go#L71-L82) y [el del tope](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/aibudget.go#L103-L109).
+Casi todo se comprueba leyendo. [El trigger](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/migrations/00011_personal_finance_model.sql#L176-L193) está en la migración 00011 y nombra exactamente las columnas que protege. La primera línea que rompe se decide en [una sola condición de `reconcile.go`](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/accounts/reconcile.go#L100-L108). Las 25 herramientas están en cuatro archivos de `mcpserver` (`tools.go`, `analyst.go`, `plan.go` y `remote.go`), y ninguna tiene un argumento de usuario en su esquema. Los dos `UPDATE` condicionales están a la vista: [el de las propuestas](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/proposals.go#L71-L82) y [el del tope](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/aibudget.go#L103-L109).
 
-Lo que conviene correr es la suite de Go contra un PostgreSQL de verdad. Con `TEST_DATABASE_URL` apuntando a una base, cada prueba de integración crea la suya, desechable; sin esa variable, esas pruebas se saltan en local, y en CI fallan, para que una base que falta nunca pase como verde. Seis pruebas cuentan este caso. `TestReconciliationPointsAtTheLineAfterAMissingOne` importa dos estados de la misma cuenta con un día de hueco —el +20,00 del día 2 nunca se importó— y comprueba que la marca cae en la línea siguiente, con 20,00 exactos de diferencia, y que el segundo estado sale marcado como posterior a un hueco. `TestAnImportedAmountCannotBeEdited` intenta cambiar el monto de una línea importada con un `UPDATE` y espera el rechazo. `TestFloatMultiplicationIsUnsafe` fija el 886 contra el 887. `TestBalancesNeverSeeCaptures` lee saldos, orden y transferencias con compras anotadas en todos sus estados y espera la misma respuesta que sin ellas. `TestToolsFollowTheTokensScopes` comprueba que un token de solo lectura ni siquiera ve las herramientas que escriben. Y `TestMCPUploadNeverCreatesAccounts` sube el archivo de una cuenta que no existe y espera que quede por revisar, sin importar nada.
+Lo que conviene correr es la suite de Go contra un PostgreSQL de verdad. Con `TEST_DATABASE_URL` apuntando a una base, cada prueba de integración crea la suya, desechable; sin esa variable, esas pruebas se saltan en local, y en CI fallan, para que una base que falta nunca pase como verde. Seis pruebas cuentan este caso. `TestReconciliationPointsAtTheLineAfterAMissingOne` importa dos estados de la misma cuenta con un día de hueco (el +20,00 del día 2 nunca se importó) y comprueba que la marca cae en la línea siguiente, con 20,00 exactos de diferencia, y que el segundo estado sale marcado como posterior a un hueco. `TestAnImportedAmountCannotBeEdited` intenta cambiar el monto de una línea importada con un `UPDATE` y espera el rechazo. `TestFloatMultiplicationIsUnsafe` fija el 886 contra el 887. `TestBalancesNeverSeeCaptures` lee saldos, orden y transferencias con compras anotadas en todos sus estados y espera la misma respuesta que sin ellas. `TestToolsFollowTheTokensScopes` comprueba que un token de solo lectura ni siquiera ve las herramientas que escriben. Y `TestMCPUploadNeverCreatesAccounts` sube el archivo de una cuenta que no existe y espera que quede por revisar, sin importar nada.
 
 {/* FIGURA: lámina chenchén — se agrega en la Fase 4 */}
 
 <Honest title="La web no tiene una sola prueba">
 
-Las 498 funciones de prueba son de Go. En `web` no hay un solo archivo `.test` ni `.spec`, no hay vitest, testing-library ni Playwright en el `package.json`, y no existe el script `test`: el trabajo `web` del CI instala, revisa el formato, hace typecheck y compila, y ahí termina. Las 35.138 líneas de TypeScript —3.089 de ellas, componentes vendorizados— las comprueba el compilador y nadie más. Tampoco hay pruebas end-to-end: ninguna prueba recorre importar un estado, abrir su conciliación y aplicar una propuesta.
+Las 498 funciones de prueba son de Go. En `web` no hay un solo archivo `.test` ni `.spec`, no hay vitest, testing-library ni Playwright en el `package.json`, y no existe el script `test`: el trabajo `web` del CI instala, revisa el formato, hace typecheck y compila, y ahí termina. Las 35.138 líneas de TypeScript (3.089 de ellas, componentes vendorizados) las comprueba el compilador y nadie más. Tampoco hay pruebas end-to-end: ninguna prueba recorre importar un estado, abrir su conciliación y aplicar una propuesta.
 
-Pasa porque lo que decide un número —los parsers, la conciliación, los centavos, el tope— vive en Go, y ahí puse las pruebas. Pero la web no solo pinta: una tarjeta muestra su deuda en positivo, como la imprime el banco, y esa conversión la cuida solo el compilador. Cubrir la interfaz cuesta montar vitest con testing-library y aislar TanStack Query en cada prueba; el recorrido completo cuesta además un Playwright con el compose levantado en CI. Es la brecha que cerraría primero el día que la interfaz deje de ser solo mía.
+Pasa porque lo que decide un número (los parsers, la conciliación, los centavos, el tope) vive en Go, y ahí puse las pruebas. Pero la web no solo pinta: una tarjeta muestra su deuda en positivo, como la imprime el banco, y esa conversión la cuida solo el compilador. Cubrir la interfaz cuesta montar vitest con testing-library y aislar TanStack Query en cada prueba; el recorrido completo cuesta además un Playwright con el compose levantado en CI. Es la brecha que cerraría primero el día que la interfaz deje de ser solo mía.
 
 </Honest>
 

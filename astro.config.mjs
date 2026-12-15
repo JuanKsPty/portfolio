@@ -44,30 +44,30 @@ export default defineConfig({
   // tiempo de build, así que no hay petición a un tercero en runtime.
   fonts: [
     {
-      name: 'Archivo',
+      // Cuerpo de texto.
+      name: 'Instrument Sans',
       cssVariable: '--ff-form',
       provider: fontProviders.google(),
       weights: ['400', '500', '600', '700'],
       styles: ['normal', 'italic'],
       subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+      fallbacks: ['system-ui', 'Helvetica Neue', 'Arial', 'sans-serif'],
     },
     {
-      name: 'Archivo Narrow',
-      cssVariable: '--ff-label',
+      // Titulares y el nombre de la portada.
+      name: 'Bricolage Grotesque',
+      cssVariable: '--ff-display',
       provider: fontProviders.google(),
-      weights: ['500', '600', '700'],
+      weights: ['600', '800'],
       subsets: ['latin', 'latin-ext'],
-      fallbacks: ['Arial Narrow', 'sans-serif'],
+      fallbacks: ['system-ui', 'Arial', 'sans-serif'],
     },
     {
-      // Reservada para código, rutas de archivo e identificadores.
-      // Las cifras de puntuación NO van en mono: van en Archivo con
-      // tabular-nums, que es la tipografía del propio formulario.
-      name: 'Chivo Mono',
+      // Código, rutas, identificadores y las etiquetas en versalitas.
+      name: 'JetBrains Mono',
       cssVariable: '--ff-code',
       provider: fontProviders.google(),
-      weights: ['400', '600'],
+      weights: ['500', '600'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
@@ -79,7 +79,7 @@ export default defineConfig({
     // plugin, así que no tocamos `processor`.
     shikiConfig: {
       themes: {
-        light: 'github-light-default',
+        light: 'github-dark-default',
         dark: 'github-dark-default',
       },
     },

@@ -6,9 +6,14 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/proyectos",
-      "destination": "/proyectos/",
-      "permanent": true
+      "source": "/cv/juan-castillo-cv-es.pdf",
+      "destination": "https://drive.google.com/uc?export=download&id=1FY6qlEJKRsppluJAsni8GKd6aM3I-zax",
+      "permanent": false
+    },
+    {
+      "source": "/cv/juan-castillo-cv-en.pdf",
+      "destination": "https://drive.google.com/uc?export=download&id=1SdL9fLgBLih0S1T_4fUcBV8p_3vP6MYM",
+      "permanent": false
     },
     {
       "source": "/proyectos/corebank",
@@ -32,22 +37,42 @@
     },
     {
       "source": "/proyectos/mundial-2026-ml",
-      "destination": "/proyectos/",
+      "destination": "/#sistemas",
       "permanent": false
     },
     {
       "source": "/proyectos/mundial-2026-ml/",
-      "destination": "/proyectos/",
+      "destination": "/#sistemas",
       "permanent": false
     },
     {
       "source": "/en/work/mundial-2026-ml",
-      "destination": "/en/work/",
+      "destination": "/en/#sistemas",
       "permanent": false
     },
     {
       "source": "/en/work/mundial-2026-ml/",
-      "destination": "/en/work/",
+      "destination": "/en/#sistemas",
+      "permanent": false
+    },
+    {
+      "source": "/proyectos",
+      "destination": "/#sistemas",
+      "permanent": false
+    },
+    {
+      "source": "/proyectos/",
+      "destination": "/#sistemas",
+      "permanent": false
+    },
+    {
+      "source": "/en/work",
+      "destination": "/en/#sistemas",
+      "permanent": false
+    },
+    {
+      "source": "/en/work/",
+      "destination": "/en/#sistemas",
       "permanent": false
     }
   ],
@@ -58,19 +83,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/cv/(.*).pdf",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600, must-revalidate"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "attachment"
         }
       ]
     },

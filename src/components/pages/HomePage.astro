@@ -1,14 +1,17 @@
 ---
 import { Image } from 'astro:assets';
 
+import hero from '../../assets/art/trayectoria.jpg';
+
 import type { Locale } from '../../i18n/config';
 import { CV_PATH } from '../../i18n/config';
-import { caseStudyPath, routePath } from '../../i18n/routes';
+import { caseStudyPath } from '../../i18n/routes';
 import { localizedEntries } from '../../i18n/content';
 import { useT } from '../../i18n/ui';
 import { PROFILE } from '../../data/profile';
-import StackLine from '../StackLine.astro';
+import { bannerFor } from '../../data/banners';
 import StackLevels from '../StackLevels.astro';
+import Timeline from '../Timeline.astro';
 
 interface Props {
   locale: Locale;
@@ -20,121 +23,72 @@ const p = PROFILE[locale];
 
 const cases = await localizedEntries('caseStudies', locale);
 
-const roboticsHeadline =
-  locale === 'es'
-    ? 'Segundo del mundo en RoboCupJunior 2023'
-    : 'Second in the world at RoboCupJunior 2023';
-
-const roboticsPlate =
-  locale === 'es' ? '2.º del mundo · RoboCupJunior 2023' : '2nd in the world · RoboCupJunior 2023';
 
 /* LA PORTADA.
 
-   Resume todo y no explica nada a fondo: cada bloque termina en un
-   enlace a la página que sí entra en detalle. El build anterior metía
-   aquí la experiencia completa, el stack con sus evidencias y los otros
-   proyectos, así que la portada hacía de índice, de currículum y de
-   página de proyectos a la vez. Ahora la experiencia vive en Sobre mí,
-   los otros proyectos en Proyectos, y el detalle de cada sistema —el
-   corte dibujado, la cota, las brechas— vive en Proyectos también. Aquí
-   cada sistema es un nombre y una línea.
+   El primer viewport es la ilustración del camino a sangre completa: un
+   robot de competencia abajo, un trofeo, unos libros, un taller y, al
+   fondo, un poblado que todavía se está construyendo. El nombre va a la
+   izquierda, sobre la zona oscura de la imagen, y se queda contenido
+   para no tapar el dibujo.
 
-   El primer viewport es el poché: la banda de material sólido, a sangre
-   completa y con el campo de esfuerzo saturando donde entra la carga,
-   con el nombre calado dentro. Nada la precede — ni un diagrama, ni un
-   rótulo. Quien se vaya después de una pantalla se lleva una imagen
-   concreta y un nombre. */
+   Debajo, la portada resume y no explica: cada bloque termina en un
+   enlace a la página que sí entra en detalle. Hace además de índice de
+   proyectos —ya no hay una página aparte para eso—, así que la sección
+   de sistemas lleva el ancla a la que apunta «Proyectos» en el menú. */
 ---
 
 <div>
-  {/* ── El sustrato ──────────────────────────────────────────────── */}
-  <section aria-labelledby="ident">
-    <h1 id="ident" class="sr-only">{p.name} — {p.role}, {p.place}</h1>
+  <section class="hero" aria-labelledby="ident">
+    <Image
+      src={hero}
+      alt=""
+      widths={[768, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="hero__art"
+    />
+    <div class="hero__veil" aria-hidden="true"></div>
 
-    <div class="poche stress settle py-14 sm:py-20">
-      <div class="shell">
-        <p class="name">Juan<span class="block">Castillo</span></p>
-        <p class="namemeta">
-          <span class="plate plate-mass">{p.role}</span>
-          <span class="plate plate-mass">{p.place}</span>
-        </p>
-      </div>
-    </div>
-
-    <div class="shell">
-      <div class="settle-late mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div>
-          <p class="thesis">{p.thesisBefore}<code>{p.thesisCode}</code>{p.thesisAfter}</p>
-          <div class="mt-6 flex flex-wrap gap-3">
-            <a class="btn" href={routePath(locale, 'work')}>{t('link.allWork')}</a>
-            <a class="btn btn-ghost" href={CV_PATH[locale]} download>{t('cv.download')}</a>
-          </div>
-        </div>
-
-        {/* Cuadro de rótulo: la forma es del plano, las palabras no.
-            Cada campo dice algo que le sirve a un lector por sí solo. */}
-        <dl class="titleblock">
-          <div class="titleblock__row">
-            <div class="titleblock__cell">
-              <dt class="plate">{t('plate.work')}</dt>
-              <dd><b>{p.jobs[0].org}</b></dd>
-            </div>
-            <div class="titleblock__cell">
-              <dt class="plate">{t('plate.since')}</dt>
-              <dd><b class="tnum">{p.jobs[0].period.split('—')[0].trim()}</b></dd>
-            </div>
-          </div>
-          <div class="titleblock__row">
-            <div class="titleblock__cell">
-              <dt class="plate">{t('plate.languages')}</dt>
-              <dd><b>Go · TypeScript · C# · Python</b></dd>
-            </div>
-            <div class="titleblock__cell">
-              <dt class="plate">{t('plate.publicCode')}</dt>
-              <dd><b>{t('plate.publicCodeValue')}</b></dd>
-            </div>
-          </div>
-          <div class="titleblock__row">
-            <div class="titleblock__cell titleblock__wide">
-              <dt class="plate">{t('section.beforeThis')}</dt>
-              <dd><b>{roboticsPlate}</b></dd>
-            </div>
-          </div>
-        </dl>
+    <div class="shell hero__inner settle">
+      <p class="hero__meta">
+        <span>{p.role}</span>
+        <span>{p.place}</span>
+      </p>
+      <h1 id="ident" class="hero__name">Juan<span>Castillo</span></h1>
+      <p class="hero__thesis">
+        {p.thesisBefore}{p.thesisCode && <code>{p.thesisCode}</code>}{p.thesisAfter}
+      </p>
+      <div class="hero__actions">
+        <a class="btn" href={CV_PATH[locale]} download>{t('cv.download')}</a>
       </div>
     </div>
   </section>
 
-  {/* ── Los sistemas: nombre y una línea ─────────────────────────── */}
-  {/* El detalle —el corte dibujado, la cota, las brechas declaradas— está
-      en Proyectos. Aquí sólo lo suficiente para decidir si abrirlo. */}
-  <section class="shell mt-16 sm:mt-24" aria-labelledby="sistemas">
-    <div class="rule-cut flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-3">
-      <h2 id="sistemas" class="sechead">{t('section.systems')}</h2>
-      <a class="plate hover:underline" href={routePath(locale, 'work')}>{t('link.allWork')} →</a>
-    </div>
+  {/* ── La trayectoria, como un historial de git ─────────────────── */}
+  <Timeline locale={locale} />
+
+  {/* ── Los sistemas ─────────────────────────────────────────────── */}
+  <section id="sistemas" class="shell sect" aria-labelledby="sistemas-t">
+    <h2 id="sistemas-t" class="sechead">{t('section.systems')}</h2>
 
     <ul class="cases">
       {
         cases.map((c) => (
           <li class="case">
-            {/* La captura NO va dentro del enlace. Cuando iba, un lector de
-                pantalla oía las cuarenta palabras de su descripción más el
-                nombre más el resumen como una sola etiqueta de enlace, tres
-                veces seguidas. Aquí es redundante —el resumen dice lo mismo
-                en palabras— así que va con alt vacío, y el enlace es el
-                nombre, que es lo que el lector viene a pulsar. */}
-            {c.data.cover && (
-              <span class="case__shot">
-                <Image
-                  src={c.data.cover}
-                  alt=""
-                  widths={[420, 840, 1260]}
-                  sizes="(min-width: 52rem) 22rem, calc(100vw - 2rem)"
-                  loading="lazy"
-                />
-              </span>
-            )}
+            {/* La ilustración del proyecto, no su captura: la interfaz real
+                se ve al entrar. Es decorativa, así que lleva alt vacío y
+                queda fuera del enlace. */}
+            <span class="case__art">
+              <Image
+                src={bannerFor(c.data.translationKey)}
+                alt=""
+                widths={[640, 1280, 1920]}
+                sizes="(min-width: 60rem) 36rem, calc(100vw - 4rem)"
+                loading="lazy"
+              />
+            </span>
 
             <div class="case__body">
               <h3 class="casename">
@@ -142,9 +96,9 @@ const roboticsPlate =
               </h3>
               <p class="case__say">{c.data.summary}</p>
               <p class="case__arch">{c.data.architecture.line}</p>
-              <div class="case__stack">
-                <StackLine stack={c.data.stack} />
-              </div>
+              <p class="case__stack">
+                {c.data.stack.map((layer) => layer.items[0]).join(' · ')}
+              </p>
             </div>
           </li>
         ))
@@ -152,186 +106,173 @@ const roboticsPlate =
     </ul>
   </section>
 
-  {/* ── Dos líneas: de día, y antes de esto ──────────────────────── */}
-  <section class="shell mt-16 sm:mt-20">
-    <div class="rule-cut grid gap-x-12 gap-y-8 pt-6 sm:grid-cols-2">
-      {/* La placa NUNCA va sola encima del titular: eso es un rótulo
-          decorativo, es la regla que hundió el build anterior, y estaba
-          escrita en global.css mientras estas dos secciones la rompían.
-          Va como la mitad izquierda de un par etiqueta/valor, compartiendo
-          línea base con lo que nombra, igual que en el cuadro de rótulo. */}
-      <div>
-        <h2 class="striphead">
-          <span class="plate">{t('section.byDay')}</span>
-          <span class="striptitle">{p.jobs[0].org} · {p.jobs[0].role}</span>
-        </h2>
-        <p class="stripbody">{p.byDayLine}</p>
-        <a class="morelink" href={routePath(locale, 'about')}>{t('link.moreExperience')} →</a>
-      </div>
-
-      <div>
-        <h2 class="striphead">
-          <span class="plate">{t('section.beforeThis')}</span>
-          <span class="striptitle">{roboticsHeadline}</span>
-        </h2>
-        <p class="stripbody">{p.roboticsLine}</p>
-        <a class="morelink" href={`${routePath(locale, 'about')}#robotica`}>
-          {t('link.whyRobotics')} →
-        </a>
-      </div>
-    </div>
-  </section>
-
   {/* ── Con qué trabajo, y cuánto ────────────────────────────────── */}
-  {/* Agrupado por nivel de uso real: una lista sin agrupar es lo menos
-      creíble de un portfolio. La evidencia de cada nivel vive en Sobre
-      mí; aquí sólo el nivel y las herramientas. */}
-  <section class="shell mt-16 sm:mt-20" aria-labelledby="stack">
-    <div class="rule-cut pt-3">
-      <h2 id="stack" class="sechead">{t('section.stack')}</h2>
-    </div>
-
-    <div class="mt-6">
+  <section class="shell sect" aria-labelledby="stack">
+    <h2 id="stack" class="sechead">{t('section.stack')}</h2>
+    <div class="mt-8">
       <StackLevels levels={p.stack} />
-    </div>
-  </section>
-
-  {/* ── Cierre ───────────────────────────────────────────────────── */}
-  {/* Era un segundo bloque de material en la misma página. Una sola banda
-      oscura por sitio —la del nombre— y el cierre se resuelve con tipo
-      grande sobre el papel, que es lo que hace el resto del sitio. */}
-  <section class="shell mt-16 sm:mt-24" aria-labelledby="cierre">
-    <div class="rule-cut pt-3">
-      <h2 id="cierre" class="pitch">{t('contact.pitch')}</h2>
-    </div>
-    <div class="mt-7 flex flex-wrap gap-3">
-      <a class="btn" href="mailto:juandcp.dev@gmail.com">juandcp.dev@gmail.com</a>
-      <a class="btn btn-ghost" href={routePath(locale, 'about')}>{t('link.aboutMe')}</a>
     </div>
   </section>
 </div>
 
 <style>
-  /* El nombre, calado en el poché. El tipo más grande del sitio, y es
-     una palabra y no una cifra: lo que la portada tiene que dejar en la
-     memoria es quién sostiene esto. */
-  .name {
-    font-weight: 700;
-    font-size: var(--fs-name);
-    line-height: 0.86;
-    letter-spacing: -0.045em;
-    color: var(--mass-ink);
-    text-wrap: balance;
-  }
-
-  .namemeta {
+  /* La ilustración es 16:9 y la sección conserva esa proporción en
+     escritorio, así que se ve entera. En pantallas angostas gana la
+     altura mínima y la imagen se recorta hacia la derecha, que es donde
+     está el dibujo. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1.5rem;
-    margin-block-start: 1.25rem;
-    padding-block-start: 0.9rem;
-    border-block-start: var(--w-hair) solid var(--mass-rule);
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: max(40rem, min(56.25vw, 100svh, 60rem));
+    background: var(--stock);
   }
 
-  @media (min-width: 40rem) {
-    .namemeta {
-      margin-block-start: 1.75rem;
+  .hero__art {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 78% center;
+  }
+
+  .hero__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(0deg, var(--stock) 0%, rgb(10 19 14 / 0) 16%),
+      linear-gradient(90deg, rgb(6 12 8 / 0.88) 0%, rgb(6 12 8 / 0.74) 100%);
+  }
+
+  @media (min-width: 60rem) {
+    .hero__art {
+      object-position: right center;
+    }
+
+    /* Con sitio para las dos cosas, el velo se retira de la mitad
+       derecha y deja la ilustración limpia. */
+    .hero__veil {
+      background:
+        linear-gradient(0deg, var(--stock) 0%, rgb(10 19 14 / 0) 14%),
+        linear-gradient(90deg, rgb(6 12 8 / 0.75) 0%, rgb(6 12 8 / 0.4) 36%, rgb(6 12 8 / 0) 58%);
     }
   }
 
-  .thesis {
+  .hero__inner {
+    width: 100%;
+    padding-block: 8.5rem clamp(3rem, 6vw, 4.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    font-family: var(--font-code);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-form);
+  }
+  .hero__meta span + span {
+    color: var(--ink-form-soft);
+  }
+
+  .hero__name {
+    font-weight: 800;
+    font-size: var(--fs-name);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    color: var(--bright);
+  }
+  .hero__name span {
+    display: block;
+  }
+
+  .hero__thesis {
+    max-width: 32ch;
     font-size: var(--fs-lead);
     line-height: 1.45;
-    letter-spacing: -0.012em;
-    max-width: 36ch;
+    color: #dbe7cf;
     text-wrap: pretty;
   }
-  .thesis code {
+  .hero__thesis code {
     font-family: var(--font-code);
     font-size: 0.82em;
-    background: var(--stock-sunk);
-    border: var(--w-hair) solid var(--ink-rule-strong);
-    padding: 0.06em 0.32em;
+    color: var(--ink-form);
+    background: rgb(10 19 14 / 0.6);
+    border: var(--w-hair) solid #5d7a3a;
+    border-radius: 0.3em;
+    padding: 0.05em 0.4em;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .sect {
+    margin-block-start: clamp(4rem, 8vw, 6rem);
   }
 
   .sechead {
     font-size: var(--fs-h2);
-    font-weight: 700;
-    letter-spacing: -0.032em;
-    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
     text-wrap: balance;
   }
 
-  /* Un sistema en la portada: la captura, el nombre, qué es, cómo está
-     construido y con qué. Lo que me llevo de cada uno vive en Proyectos:
-     aquí sobra para decidir si abrirlo y no para juzgarlo.
-
-     El área de clic es el nombre y no la fila entera. Cuando era la fila,
-     el nombre accesible del enlace acumulaba el texto alternativo de la
-     captura más el resumen más la línea de arquitectura más el stack: un
-     lector de pantalla oía sesenta palabras por proyecto como una sola
-     etiqueta. */
   .cases {
     list-style: none;
-    margin: 0;
+    margin: 2.5rem 0 0;
     padding: 0;
+    display: grid;
+    gap: 2rem;
   }
 
   .case {
     display: grid;
-    gap: 1rem;
-    padding-block: 1.75rem;
-    border-block-end: var(--w-hair) solid var(--ink-rule-strong);
-  }
-
-  @media (min-width: 52rem) {
-    .case {
-      padding-block: 2.25rem;
-    }
-
-    /* La columna de la captura existe sólo si hay captura: sin ella, el
-       texto caía en los 22rem reservados para la imagen. */
-    .case:has(.case__shot) {
-      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-      gap: 2.75rem;
-      align-items: start;
-    }
-  }
-
-  /* La captura va enmarcada como una hoja anexada: marco de una línea y
-     un poco de aire dentro, nunca una tarjeta con sombra. */
-  .case__shot {
-    display: block;
-    border: var(--w-hair) solid var(--ink-rule-strong);
+    gap: 1.75rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
     background: var(--stock-raised);
-    padding: 0.35rem;
-    max-width: 26rem;
+    border: var(--w-hair) solid var(--ink-rule);
+    border-radius: var(--radius);
   }
 
-  /* Las tres capturas nativas van de 3,2 a 1,45 de proporción: la más
-     ancha es 2880×900 y el predictor 3120×2150.
+  @media (min-width: 60rem) {
+    .case {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 3rem;
+      align-items: center;
+    }
+  }
 
-     Conservan su proporción y el marco las abraza. Las dos alternativas
-     se probaron y las dos fallan. Recortar a una ratio común se come la
-     mitad derecha de las dos anchas, incluida la parte de la pantalla
-     que su propio texto alternativo describe, y una imagen que contradice
-     a su alt es un fallo de accesibilidad y no una decisión de encuadre.
-     Montarlas dentro de un marco de proporción fija deja las anchas
-     flotando en un tercio de la caja, y un recuadro casi vacío se lee
-     como una imagen que no cargó. Que las tres filas midan distinto es
-     el precio, y es el barato. */
-  .case__shot :global(img) {
+  /* Las ilustraciones son panorámicas y traen la mitad izquierda oscura:
+     en la tarjeta se recortan hacia la derecha, donde está el dibujo. */
+  .case__art {
+    display: block;
+    aspect-ratio: 16 / 10;
+    border: var(--w-hair) solid var(--ink-rule-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .case__art :global(img) {
     display: block;
     width: 100%;
-    height: auto;
-  }
-
-  @media (min-width: 52rem) {
-    .case__shot {
-      max-width: none;
-      margin-block-start: 0.35rem;
-    }
+    height: 100%;
+    object-fit: cover;
+    object-position: 88% center;
   }
 
   .case__body {
@@ -339,41 +280,34 @@ const roboticsPlate =
   }
 
   /* El nombre del sistema es un identificador —así se llama el
-     repositorio—, y mono está reservada exactamente para eso. */
+     repositorio—, y va en mono. El subrayado en reposo dice que es el
+     destino de la tarjeta. */
   .casename {
     font-family: var(--font-code);
     font-size: var(--fs-title);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     line-height: 1.1;
     overflow-wrap: break-word;
   }
-
-  /* El subrayado en reposo no es negociable: sin él, el destino primario
-     de la portada se lee como texto corriente. */
   .casename a {
-    color: var(--graphite);
+    color: var(--bright);
     text-decoration-line: underline;
-    text-decoration-color: var(--ink-form-soft);
+    text-decoration-color: var(--ink-form);
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.2em;
   }
-
   .casename a:hover {
-    text-decoration-color: var(--graphite);
     text-decoration-thickness: 2px;
   }
 
   .case__say {
-    margin-block-start: 0.7rem;
-    max-width: 56ch;
-    font-size: var(--fs-base);
+    margin-block-start: 0.9rem;
+    max-width: 58ch;
     line-height: 1.6;
     text-wrap: pretty;
   }
 
-  /* Cómo está construido, en una frase. La versión larga —con sus
-     renglones— vive en la página del proyecto. */
   .case__arch {
     margin-block-start: 0.85rem;
     max-width: 62ch;
@@ -384,64 +318,12 @@ const roboticsPlate =
   }
 
   .case__stack {
-    margin-block-start: 0.9rem;
-    padding-block-start: 0.75rem;
+    margin-block-start: 1.1rem;
+    padding-block-start: 0.9rem;
     border-block-start: var(--w-hair) solid var(--ink-rule);
-  }
-
-  .striphead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.3rem 0.75rem;
-  }
-
-  .striphead .plate {
-    flex: 0 0 auto;
-  }
-
-  .striptitle {
-    font-size: var(--fs-lead);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.022em;
-    text-wrap: balance;
-  }
-
-  .stripbody {
-    margin-block-start: 0.65rem;
-    max-width: 50ch;
-    font-size: var(--fs-sm);
-    line-height: 1.6;
-    color: var(--graphite-soft);
-    text-wrap: pretty;
-  }
-
-  .morelink {
-    display: inline-block;
-    margin-block-start: 0.9rem;
-    font-family: var(--font-label);
-    font-weight: 700;
+    font-family: var(--font-code);
     font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    line-height: 1.7;
     color: var(--ink-form);
-    text-decoration: none;
-    border-block-end: var(--w-med) solid var(--ink-form);
-    padding-block-end: 1px;
   }
-  .morelink:hover {
-    color: var(--graphite);
-    border-block-end-color: var(--graphite);
-  }
-
-  .pitch {
-    font-size: var(--fs-h1);
-    font-weight: 700;
-    letter-spacing: -0.038em;
-    line-height: 1.02;
-    max-width: 18ch;
-    text-wrap: balance;
-  }
-
 </style>

@@ -6,137 +6,149 @@ import { useT } from '../i18n/ui';
 interface Props {
   locale: Locale;
   alternates: Record<Locale, string>;
+  /** Va encima de una imagen a sangre: sin fondo y fuera del flujo. */
+  over?: boolean;
 }
 
-const { locale, alternates } = Astro.props;
+const { locale, alternates, over = false } = Astro.props;
 const t = useT(locale);
 
 const current = Astro.url.pathname;
-const nav = (['home', 'work', 'about'] as const).map((key) => ({
-  key,
-  href: routePath(locale, key),
-  label: t(`nav.${key}` as const),
-}));
+const home = routePath(locale, 'home');
+const about = routePath(locale, 'about');
 
-const isCurrent = (href: string) =>
-  href === current || (href !== routePath(locale, 'home') && current.startsWith(href));
-
-/* El borde superior de la lámina. Una línea de corte lo separa del
-   dibujo, que es el peso más pesado del plano y la razón por la que la
-   cabecera no necesita ni fondo propio ni sombra para separarse. */
+/* Dos destinos. Los proyectos no tienen página ni entrada propia: se
+   llega a ellos desde la portada, así que al leer un caso ninguno de los
+   dos queda marcado como actual. */
+const nav = [
+  { href: home, label: t('nav.home'), current: current === home },
+  { href: about, label: t('nav.about'), current: current.startsWith(about) },
+];
 ---
 
-<header class="rail">
+<header class:list={['rail', over && 'rail--over']}>
   <div class="shell rail__inner">
-    <a href={routePath(locale, 'home')} class="rail__mark">J. Castillo</a>
+    <a href={home} class="rail__mark">juank<span>.tech</span></a>
 
     <nav aria-label={t('nav.sections')} class="rail__nav">
       {
-        nav.map(({ href, label }) => (
+        nav.map((item) => (
           <a
-            href={href}
-            aria-current={isCurrent(href) ? 'page' : undefined}
-            class:list={['rail__link', isCurrent(href) && 'is-current']}
+            href={item.href}
+            aria-current={item.current ? 'page' : undefined}
+            class:list={['rail__link', item.current && 'is-current']}
           >
-            {label}
+            {item.label}
           </a>
         ))
       }
     </nav>
 
-    <div class="rail__lang">
-      <span class="plate" id="lang-field">{t('lang.field')}</span>
-      <ul aria-labelledby="lang-field">
-        {
-          LOCALES.map((l, i) => (
-            <li>
-              {i > 0 && <span aria-hidden="true" class="rail__slash">/</span>}
-              {l === locale ? (
-                <span class="rail__loc is-current" aria-current="true">
-                  {l}
-                </span>
-              ) : (
-                <a
-                  href={alternates[l]}
-                  hreflang={l}
-                  class="rail__loc"
-                  title={`${t('lang.switchTo')} ${LOCALE_LABELS[l]}`}
-                >
-                  {l}
-                </a>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    <ul class="rail__lang" aria-label={t('lang.field')}>
+      {
+        LOCALES.map((l, i) => (
+          <li>
+            {i > 0 && <span aria-hidden="true" class="rail__slash">/</span>}
+            {l === locale ? (
+              <span class="rail__loc is-current" aria-current="true">
+                {l}
+              </span>
+            ) : (
+              <a
+                href={alternates[l]}
+                hreflang={l}
+                class="rail__loc"
+                title={`${t('lang.switchTo')} ${LOCALE_LABELS[l]}`}
+              >
+                {l}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </header>
 
 <style>
   .rail {
-    background: var(--stock);
-    border-block-end: var(--w-cut) solid var(--graphite);
+    position: relative;
+    z-index: 10;
+    border-block-end: var(--w-hair) solid var(--ink-rule);
+  }
+
+  /* Encima de la ilustración: un velo arriba le da contraste al menú sin
+     ponerle una barra opaca a la imagen. */
+  .rail--over {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    border-block-end: 0;
+    background: linear-gradient(180deg, rgb(6 12 8 / 0.8), rgb(6 12 8 / 0));
   }
 
   .rail__inner {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1.5rem;
-    padding-block: 0.6rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 0.75rem;
   }
 
   .rail__mark {
-    font-family: var(--font-label);
-    font-weight: 700;
-    font-size: var(--fs-note);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
     color: var(--graphite);
     text-decoration: none;
+    padding-block: 0.6rem;
   }
-  .rail__mark:hover {
+  .rail__mark span {
     color: var(--ink-form);
   }
 
+  /* En móvil: marca e idioma en la primera fila, el menú en la segunda.
+     En escritorio todo cabe en una. */
   .rail__nav {
+    order: 3;
+    flex: 1 0 100%;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1.25rem;
+    align-items: center;
+    gap: 0 0.25rem;
+    margin-inline: -0.85rem;
+  }
+
+  @media (min-width: 44rem) {
+    .rail__nav {
+      order: 0;
+      flex: 0 1 auto;
+      margin-inline: auto 0;
+    }
   }
 
   .rail__link {
-    font-family: var(--font-label);
-    font-weight: 700;
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-form);
+    padding: 0.7rem 0.85rem;
+    font-weight: 500;
+    font-size: var(--fs-base);
+    color: var(--mass-ink-soft);
     text-decoration: none;
-    padding-block-end: 2px;
-    border-block-end: var(--w-med) solid transparent;
+    border-block-end: 2px solid transparent;
   }
   .rail__link:hover {
-    border-block-end-color: var(--ink-form);
+    color: var(--bright);
   }
   .rail__link.is-current {
+    font-weight: 600;
     color: var(--graphite);
-    border-block-end-color: var(--graphite);
+    border-block-end-color: var(--ink-form);
   }
 
   .rail__lang {
-    margin-inline-start: auto;
     display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-
-  .rail__lang ul {
-    display: flex;
-    align-items: baseline;
-    gap: 0.3rem;
+    align-items: center;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -144,32 +156,28 @@ const isCurrent = (href: string) =>
 
   .rail__lang li {
     display: flex;
-    align-items: baseline;
-    gap: 0.3rem;
+    align-items: center;
   }
 
   .rail__slash {
     color: var(--ink-rule-strong);
-    font-size: var(--fs-micro);
   }
 
   .rail__loc {
-    font-family: var(--font-label);
-    font-weight: 700;
-    font-size: var(--fs-plate);
-    letter-spacing: 0.14em;
+    display: inline-block;
+    padding: 0.7rem 0.35rem;
+    font-family: var(--font-code);
+    font-weight: 500;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--graphite-soft);
     text-decoration: none;
-    padding-block-end: 1px;
-    border-block-end: var(--w-med) solid transparent;
   }
-  .rail__loc:hover {
+  a.rail__loc:hover {
     color: var(--ink-form);
-    border-block-end-color: var(--ink-form);
   }
   .rail__loc.is-current {
     color: var(--graphite);
-    border-block-end-color: var(--graphite);
   }
 </style>

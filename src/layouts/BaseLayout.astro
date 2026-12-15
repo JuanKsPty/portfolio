@@ -19,9 +19,11 @@ interface Props {
    *  antes de que el build las emita. Este mismo objeto alimenta los
    *  hreflang y el conmutador de idioma, así que no pueden discrepar. */
   alternates: Record<Locale, string>;
+  /** La página abre con una imagen a sangre y la cabecera va encima. */
+  bleed?: boolean;
 }
 
-const { locale, title, description, alternates } = Astro.props;
+const { locale, title, description, alternates, bleed = false } = Astro.props;
 const t = useT(locale);
 
 const canonical = new URL(alternates[locale], Astro.site).href;
@@ -55,6 +57,10 @@ const ogImage = new URL(`/og/og-${locale}.png`, Astro.site).href;
     <link rel="alternate" hreflang="x-default" href={new URL(alternates.es, Astro.site).href} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0a130e" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content="website" />
@@ -77,40 +83,28 @@ const ogImage = new URL(`/og/og-${locale}.png`, Astro.site).href;
         versalitas de etiqueta). La itálica no aparece arriba y la mono es
         para código: las dos cargan normal. */}
     <Font cssVariable="--ff-form" preload={[{ subset: 'latin', style: 'normal' }]} />
-    <Font cssVariable="--ff-label" preload={[{ subset: 'latin', style: 'normal' }]} />
+    <Font cssVariable="--ff-display" preload={[{ subset: 'latin', style: 'normal' }]} />
     <Font cssVariable="--ff-code" />
   </head>
 
   <body>
     <!--
     THESIS: La regla que importa la aguanta el sustrato, no un if que alguien
-    olvida. Un juego de planos estructurales es ese argumento dibujado. Refuta
-    la retícula oscura de tarjetas de proyecto, su opuesto editorial en crema, y
-    la hoja de puntuación que este sitio fue antes: aquella puso la metáfora en
-    las etiquetas ("renglones evaluados") en vez de en el dibujo, y era ilegible.
-    OWN-WORLD: Papel de plano frío verde-gris. POCHÉ: el material cortado se
-    rellena sólido, bandas de grafito a sangre que son la masa de la página.
-    CAMPO DE ESFUERZO: un solo degradado saturado rojo-violeta-cian donde la
-    carga aterriza. Cian de anotación para cotas, ejes y lettering de placa;
-    grafito para el contenido; rojo de revisión sólo en la llamada de
-    deficiencia; violeta sólo en el sello de lo comprobable. Tres pesos de
-    plumilla (1 / 1,5 / 2,5px), cero sombras, cero radio, cero tarjetas.
-    Archivo y Archivo Narrow; mono sólo para código e identificadores.
-    STORY: El lector ve el argumento antes de leerlo, reconoce a un ingeniero
-    por cómo dibuja, entiende cada cifra porque viene acotada, y encuentra las
-    brechas marcadas en rojo sobre el mismo plano donde está lo que sí cumple.
-    FIRST VIEWPORT: El poché ocupa la pantalla desde el borde de la cabecera:
-    banda de material sólido a sangre completa, campo de esfuerzo saturando la
-    esquina por donde entra la carga, y "Juan Castillo" calado en el material al
-    mayor tamaño del sitio. Nada lo precede. Debajo, la tesis y la acción
-    primaria a la izquierda, el cuadro de rótulo a la derecha.
-    FORM: Juego de planos estructurales; candidato 6 de mi lista ordenada por
-    resonancia; seed b42e0155.
-    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+    olvida. La portada lo cuenta como un camino: de un robot de competencia a
+    un poblado que todavía se está construyendo.
+    OWN-WORLD: Caverna de musgo. Fondo verde casi negro, texto verde pálido,
+    un solo acento lima y ámbar para lo declarado como no construido.
+    Ilustraciones pintadas en la portada, la robótica y el cierre; el resto es
+    texto sobrio sobre superficies oscuras, con esquinas redondeadas.
+    Bricolage Grotesque en titulares, Instrument Sans en el cuerpo y JetBrains
+    Mono para código, identificadores y etiquetas.
+    FIRST VIEWPORT: La ilustración del camino a sangre completa, el nombre a la
+    izquierda sobre la zona oscura, la tesis y la acción primaria debajo.
+    seed b42e0155.
     -->
     <a class="skip-link" href="#contenido">{t('nav.skip')}</a>
 
-    <SheetHeader locale={locale} alternates={alternates} />
+    <SheetHeader locale={locale} alternates={alternates} over={bleed} />
 
     <main id="contenido">
       <slot />

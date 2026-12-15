@@ -14,7 +14,7 @@ import type { Locale } from './config';
 const es = {
   'meta.title': 'Juan Castillo — Desarrollador fullstack',
   'meta.description':
-    'Desarrollador fullstack en Ciudad de Panamá. Dos sistemas con el código abierto, las decisiones que los sostienen y las brechas que declaro yo antes de que las encuentres tú.',
+    'Desarrollador fullstack en Ciudad de Panamá. Sistemas con el código abierto: qué son, para qué sirven y cómo están construidos.',
 
   // Texto alternativo de la tarjeta social: describe lo que la imagen
   // dice, no que es una imagen.
@@ -61,8 +61,6 @@ const es = {
   'plate.work': 'Trabajo',
   'plate.since': 'Desde',
   'plate.languages': 'Lenguajes',
-  'plate.publicCode': 'Código público',
-  'plate.publicCodeValue': '2 repos que puedes abrir',
   'plate.location': 'Dónde estoy',
   'plate.updated': 'Actualizado',
   'plate.whatIDo': 'Qué hago',
@@ -70,8 +68,6 @@ const es = {
   // ── Secciones de un caso ─────────────────────────────────────────
   'case.takeaway': 'Lo que me llevo',
   'case.sheet': 'Ficha técnica',
-  'case.fullCase':
-    'El caso completo — las decisiones, la evidencia y lo que falta',
 
   'decision.situation': 'Situación',
   'decision.broke': 'Lo que rompía',
@@ -88,14 +84,13 @@ const es = {
   'link.demoLocked': 'Ver el despliegue (pide login)',
   'link.openProject': 'Ver el proyecto',
   'link.allWork': 'Ver los dos casos',
-  'link.back': 'Volver a proyectos',
+  'link.back': 'Volver al inicio',
   'link.moreExperience': 'La experiencia completa',
   'link.whyRobotics': 'Por qué lo cuento',
   'link.aboutMe': 'Más sobre mí',
 
   // ── Contacto ─────────────────────────────────────────────────────
   'contact.email': 'Correo',
-  'contact.phone': 'Teléfono',
   'contact.linkedin': 'LinkedIn',
   'contact.github': 'GitHub',
   'contact.pitch': '¿Tienes un sistema que no se puede caer?',
@@ -106,7 +101,7 @@ type UIStrings = Record<keyof typeof es, string>;
 const en: UIStrings = {
   'meta.title': 'Juan Castillo — Fullstack developer',
   'meta.description':
-    'Fullstack developer in Panama City. Two systems with the source open, the decisions holding them up, and the gaps I declare myself before you find them.',
+    'Fullstack developer in Panama City. Systems with the source open: what they are, what they are for and how they are built.',
 
   'og.alt':
     'Juan Castillo, fullstack developer in Panama City. Two systems with the source open: personal finance that reconciles with the bank, and a system for running a restaurant.',
@@ -145,15 +140,12 @@ const en: UIStrings = {
   'plate.work': 'Work',
   'plate.since': 'Since',
   'plate.languages': 'Languages',
-  'plate.publicCode': 'Public code',
-  'plate.publicCodeValue': '2 repos you can open',
   'plate.location': 'Where I am',
   'plate.updated': 'Updated',
   'plate.whatIDo': 'What I do',
 
   'case.takeaway': 'What I take away',
   'case.sheet': 'Technical sheet',
-  'case.fullCase': 'The full case — the decisions, the evidence and what is missing',
 
   'decision.situation': 'Situation',
   'decision.broke': 'What was breaking',
@@ -167,13 +159,12 @@ const en: UIStrings = {
   'link.demoLocked': 'See the deployment (login required)',
   'link.openProject': 'Open the project',
   'link.allWork': 'See both cases',
-  'link.back': 'Back to all work',
+  'link.back': 'Back to home',
   'link.moreExperience': 'The full experience',
   'link.whyRobotics': 'Why I mention it',
   'link.aboutMe': 'More about me',
 
   'contact.email': 'Email',
-  'contact.phone': 'Phone',
   'contact.linkedin': 'LinkedIn',
   'contact.github': 'GitHub',
   'contact.pitch': "Got a system that can't go down?",

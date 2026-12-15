@@ -28,18 +28,20 @@ const files = walk(DIST);
 const pages = files.filter((f) => f.endsWith('.html'));
 notes.push(`${pages.length} páginas emitidas`);
 
-// ── 1. Los dos PDF del CV existen, son PDF y no están vacíos ────────
+// ── 1. Los dos CV redirigen a su PDF en Google Drive ────────────────
+// Los PDF ya no viven en el repo: /cv/…pdf es una redirección de
+// vercel.json al archivo de Drive, así que actualizar el CV es
+// reemplazar el archivo allá. Aquí solo se comprueba que la redirección
+// existe; que el archivo siga compartido no se puede saber sin red.
+const redirects = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects ?? [];
+const redirected = new Set(redirects.map((r) => r.source));
 for (const lang of ['es', 'en']) {
-  const p = join(DIST, 'cv', `juan-castillo-cv-${lang}.pdf`);
-  if (!existsSync(p)) {
-    problems.push(`CV ${lang}: falta ${p} — corre cv/build.sh`);
-    continue;
+  const source = `/cv/juan-castillo-cv-${lang}.pdf`;
+  const rule = redirects.find((r) => r.source === source);
+  if (!rule) problems.push(`CV ${lang}: vercel.json no redirige ${source}`);
+  else if (!/^https:\/\/drive\.google\.com\/uc\?export=download&id=[\w-]+$/.test(rule.destination)) {
+    problems.push(`CV ${lang}: destino inesperado → ${rule.destination}`);
   }
-  const buf = readFileSync(p);
-  if (!buf.subarray(0, 5).toString().startsWith('%PDF-')) {
-    problems.push(`CV ${lang}: no empieza con %PDF-`);
-  }
-  if (buf.length < 10_000) problems.push(`CV ${lang}: sospechosamente pequeño (${buf.length} B)`);
 }
 
 // ── 2. El contrato de dirección sobrevivió al build ─────────────────
@@ -91,6 +93,8 @@ for (const p of pages) {
     const target = extname(href)
       ? join(DIST, href)
       : join(DIST, href, 'index.html');
+    // Lo que vercel.json redirige no se emite a dist/, y está bien.
+    if (redirected.has(href)) continue;
     if (!existsSync(target)) missing.add(`${href}  (desde ${p})`);
   }
 }

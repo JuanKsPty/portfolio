@@ -12,8 +12,11 @@ export const LOCALE_LABELS: Record<Locale, string> = {
  *  inglés, no sólo a es-PA. */
 export const HREFLANG: Record<Locale, string> = { es: 'es', en: 'en' };
 
-/** Los PDF viven en public/, que no lleva prefijo de locale, así que la
- *  ruta es absoluta y el botón la elige según el idioma de la página. */
+/** Los PDF viven en Google Drive, no en el repo: estas rutas son
+ *  redirecciones de vercel.json al archivo de cada idioma. Para cambiar
+ *  el CV se reemplaza el archivo en Drive («Administrar versiones»); si
+ *  el enlace cambia, se corrige en vercel.json. En `astro dev` no hay
+ *  redirección y el botón da 404: solo resuelve desplegado. */
 export const CV_PATH: Record<Locale, string> = {
   es: '/cv/juan-castillo-cv-es.pdf',
   en: '/cv/juan-castillo-cv-en.pdf',

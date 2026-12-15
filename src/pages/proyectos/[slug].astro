@@ -1,15 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 
 import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
-import Decision from '../../components/mdx/Decision.astro';
-import Evidence from '../../components/mdx/Evidence.astro';
-import Honest from '../../components/mdx/Honest.astro';
-import Diagram from '../../components/mdx/Diagram.astro';
-import IdempotentReplay from '../../components/diagrams/IdempotentReplay.astro';
-import Figure from '../../components/mdx/Figure.astro';
-import FullCase from '../../components/mdx/FullCase.astro';
 import { loadTranslationGroups } from '../../i18n/content';
 import { caseStudyPath } from '../../i18n/routes';
 import { LOCALES } from '../../i18n/config';
@@ -39,10 +31,6 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { entry, alternates } = Astro.props;
-const { Content } = await render(entry);
 ---
 
-<CaseStudyLayout entry={entry} locale={LOCALE} alternates={alternates}>
-  {/* Los componentes se inyectan aquí, así que ningún .mdx importa nada. */}
-  <Content components={{ Decision, Evidence, Honest, Diagram, Figure, FullCase, IdempotentReplay }} />
-</CaseStudyLayout>
+<CaseStudyLayout entry={entry} locale={LOCALE} alternates={alternates} />
