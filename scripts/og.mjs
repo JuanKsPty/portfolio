@@ -33,21 +33,19 @@ const COPY = {
   es: {
     role: 'Desarrollador fullstack',
     place: 'Ciudad de Panamá',
-    lede: 'Tres sistemas con el código abierto',
+    lede: 'Dos sistemas con el código abierto',
     rows: [
       ['chenchén', 'finanzas personales que concilian con el banco'],
       ['loklflow', 'un sistema para llevar un restaurante'],
-      ['mundial-2026-ml', 'un predictor del Mundial 2026'],
     ],
   },
   en: {
     role: 'Fullstack developer',
     place: 'Panama City',
-    lede: 'Three systems with the source open',
+    lede: 'Two systems with the source open',
     rows: [
       ['chenchén', 'personal finance that reconciles with the bank'],
       ['loklflow', 'a system for running a restaurant'],
-      ['mundial-2026-ml', 'a World Cup 2026 predictor'],
     ],
   },
 };

@@ -16,7 +16,6 @@ const { locale } = Astro.props;
 const t = useT(locale);
 
 const cases = await localizedEntries('caseStudies', locale);
-const projects = await localizedEntries('projects', locale);
 
 /* PROYECTOS.
 
@@ -27,7 +26,7 @@ const projects = await localizedEntries('projects', locale);
 
    Se fueron dos cosas de aquí. La cifra grande con su pie —«0 columnas de
    saldo»— porque una cifra suelta no es información aunque venga acotada,
-   y las brechas completas de los tres casos, que abrían esta página con
+   y las brechas completas de los casos, que abrían esta página con
    catorce renglones de lo que no está construido antes de que el lector
    supiera qué eran los proyectos. Las brechas siguen enteras dentro de
    cada caso, donde ya hay con qué juzgarlas. */
@@ -90,42 +89,6 @@ const projects = await localizedEntries('projects', locale);
       ))
     }
   </div>
-
-  {
-    projects.length > 0 && (
-      <section class="sect" aria-labelledby="otros">
-        <div class="rule-cut pt-3">
-          <h2 id="otros" class="sechead">
-            {t('section.otherWork')}
-          </h2>
-        </div>
-        <p class="otherintro">{t('work.otherIntro')}</p>
-
-        <dl class="mt-5">
-          {projects.map((pr) => (
-            <div class="other">
-              <dt>
-                {pr.data.repoUrl ? (
-                  <a
-                    class="link other__name"
-                    href={pr.data.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {pr.data.name} ↗
-                  </a>
-                ) : (
-                  <span class="other__name">{pr.data.name}</span>
-                )}
-                <p class="other__stack ident">{pr.data.stack.join(' · ')}</p>
-              </dt>
-              <dd class="other__claim">{pr.data.claim}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )
-  }
 </div>
 
 <style>
@@ -260,59 +223,5 @@ const projects = await localizedEntries('projects', locale);
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  .sect {
-    margin-block-start: clamp(3rem, 7vw, 4.5rem);
-  }
-
-  .sechead {
-    font-size: var(--fs-h2);
-    font-weight: 700;
-    letter-spacing: -0.032em;
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-
-  .otherintro {
-    margin-block-start: 0.9rem;
-    max-width: 58ch;
-    font-size: var(--fs-sm);
-    line-height: 1.6;
-    color: var(--graphite-soft);
-    text-wrap: pretty;
-  }
-
-  .other {
-    display: grid;
-    gap: 0.6rem;
-    padding-block: 1.25rem;
-    border-block-end: var(--w-hair) solid var(--ink-rule-strong);
-  }
-
-  @media (min-width: 52rem) {
-    .other {
-      grid-template-columns: 16rem minmax(0, 1fr);
-      gap: 2.5rem;
-      align-items: start;
-    }
-  }
-
-  .other__name {
-    font-size: var(--fs-base);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .other__stack {
-    margin-block-start: 0.35rem;
-    font-size: var(--fs-micro);
-  }
-
-  .other__claim {
-    max-width: 64ch;
-    font-size: var(--fs-sm);
-    line-height: 1.65;
-    text-wrap: pretty;
   }
 </style>

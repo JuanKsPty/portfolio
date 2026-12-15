@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 import { LOCALES, type Locale } from './config';
 
-type LocalizedCollection = 'caseStudies' | 'projects';
+type LocalizedCollection = 'caseStudies';
 
 export type TranslationGroup<C extends LocalizedCollection> = Record<Locale, CollectionEntry<C>>;
 

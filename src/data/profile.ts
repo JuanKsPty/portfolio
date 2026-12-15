@@ -112,14 +112,11 @@ const es: Profile = {
         'Socket.io',
         'Tailwind',
         'Vite',
-        'scikit-learn',
-        'pandas',
-        'Streamlit',
         'GitHub Actions',
         'Jest',
         'Vitest',
       ],
-      evidence: 'Los tres casos de este sitio. Cada uno enlaza a su repositorio.',
+      evidence: 'Los dos casos de este sitio. Cada uno enlaza a su repositorio.',
     },
     {
       level: 'Estudiado y certificado, sin producción todavía',
@@ -153,7 +150,7 @@ const es: Profile = {
   ],
 
   clientNote:
-    'Todo eso es código privado de cliente. Lo describo por su tecnología y su escala, sin enlaces, sin fragmentos y sin capturas. Lo que sí puedes abrir son los tres casos de este sitio, con su código.',
+    'Todo eso es código privado de cliente. Lo describo por su tecnología y su escala, sin enlaces, sin fragmentos y sin capturas. Lo que sí puedes abrir son los dos casos de este sitio, con su código.',
 
   aboutBody: [
     'Estudio Ingeniería de Sistemas de Información Gerencial en la Universidad Tecnológica de Panamá, y en paralelo cursé el Técnico en Desarrollo Web en la Universidad Católica Santa María La Antigua.',
@@ -228,14 +225,11 @@ const en: Profile = {
         'Socket.io',
         'Tailwind',
         'Vite',
-        'scikit-learn',
-        'pandas',
-        'Streamlit',
         'GitHub Actions',
         'Jest',
         'Vitest',
       ],
-      evidence: 'The three cases on this site. Each one links to its repository.',
+      evidence: 'The two cases on this site. Each one links to its repository.',
     },
     {
       level: 'Studied and certified, not in production yet',
@@ -269,7 +263,7 @@ const en: Profile = {
   ],
 
   clientNote:
-    'All of that is private client code. I describe it by its technology and its scale, with no links, no snippets and no screenshots. What you can open are the three cases on this site, with their source.',
+    'All of that is private client code. I describe it by its technology and its scale, with no links, no snippets and no screenshots. What you can open are the two cases on this site, with their source.',
 
   aboutBody: [
     'I study Management Information Systems Engineering at Universidad Tecnológica de Panamá, and alongside it I took a Technical Certificate in Web Development at Universidad Católica Santa María La Antigua.',

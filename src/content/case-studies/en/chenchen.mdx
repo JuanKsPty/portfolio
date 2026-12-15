@@ -8,14 +8,14 @@ tagline: personal finance app that reconciles against the bank
 architecture:
   line: 'A Go API on PostgreSQL stores one row for each line a statement printed, with the bank''s balance beside it, and computes the balance and the drift on read.'
   notes:
-    - 'It reads what the bank already printed: account exports in .xlsx and .csv, the card export in .txt, and the Interactive Brokers account through its Flex Web Service. Nobody picks the format: it is recognised on its own, by the extension for .xlsx and by the content for the rest.'
+    - 'It reads what the bank already printed: account exports in .xlsx and .csv, the card export in .txt or .xlsx, the summary of its closed statement in .pdf, and the Interactive Brokers account through its Flex Web Service. Nobody picks the format: it is recognised on its own, by the extension for .xlsx and by the content for the rest.'
     - 'Each file goes in as one transaction, all or nothing, and re-importing is safe: the dedup key comes from each line''s external identity, never from an internal id.'
-    - 'The balance is the opening balance, derived from an anchor, plus the sum of the movements; the drift is the stated balance minus the computed one. No column stores the computed balance.'
-    - 'The assistant is an MCP server inside the same binary, connected over an in-memory transport, and its tools call the same services as the REST API.'
+    - 'The balance is the opening balance, derived from an anchor, plus the sum of the movements; the drift is the stated balance minus the computed one. No column stores the computed balance. Noted purchases and the monthly plan live in separate tables that no balance reads.'
+    - 'The same binary carries two MCP servers on top of the REST API''s services: the in-app assistant''s, over an in-memory transport, which reads and proposes; and the one Claude uses from outside, at /api/mcp with OAuth, which also writes if you allow it.'
     - 'The interface is a React SPA served by nginx. In production, Dokploy deploys every push to main behind Traefik.'
 takeaway: 'When the truth lives in another system, the job is not to keep the books: it is to say where they stop agreeing. A rule that defends someone else''s invariant protects nothing and forces you to invent data to satisfy it. And a difference that does not say which line it starts on is only good for worrying.'
 role: Design, backend, frontend and infrastructure
-timeframe: August–October 2026
+timeframe: August–December 2026
 status: 'In production for my own use · open registration, no sample data'
 demoUrl: https://chenchen.juank.tech
 repoUrl: https://github.com/JuanKsPty/chenchen
@@ -23,7 +23,7 @@ limits:
   - 'The web has no tests: no test files, no runner and no end-to-end tests. In CI it only goes through format, typecheck and build.'
   - 'Migration 00011 is destructive and has no way down: it replaced the money model by deleting the financial data there was, and its only rollback is the backup taken before running it.'
   - 'The rate limiter lives in memory and per process: behind N replicas, the effective limit is N times the configured one.'
-  - 'USD only and three institutions, fixed by a CHECK in the schema: a fourth takes a migration and a new parser.'
+  - 'USD only and statements from three institutions, fixed by a CHECK in the schema: another one takes a migration and a new parser.'
 stack:
   - layer: Backend
     items: [Go 1.26, chi, pgx, excelize]
@@ -32,50 +32,50 @@ stack:
   - layer: Frontend
     items: [React 19, Vite 6, TanStack Query, Tailwind 4, shadcn/ui]
   - layer: Assistant
-    items: [MCP, Anthropic SDK for Go]
+    items: [MCP, OAuth 2.1, Anthropic SDK for Go]
   - layer: Infrastructure
     items: [Docker Compose, nginx, GitHub Actions, Dokploy, Traefik]
 sheet:
-  - value: '21,128'
+  - value: '58,530'
     label: Lines of Go
-    note: '112 tracked files, tests included (5,096 lines across 29 files)'
-  - value: '21,035'
+    note: '215 tracked files, tests included (24,815 lines across 88 files)'
+  - value: '35,138'
     label: Lines of TypeScript
-    note: '145 tracked files; includes 3,047 lines in 30 vendored shadcn/ui components'
-  - value: '154'
+    note: '190 tracked files; includes 3,089 lines in 31 vendored shadcn/ui components'
+  - value: '498'
     label: Go test functions
     note: 'the web has 0'
   - value: '4'
     label: CI jobs
     note: 'api, web, secrets and images; the API job runs the tests with -race against a real PostgreSQL 17'
-  - value: '18'
+  - value: '33'
     label: Tables
-    note: 'after applying all 13 migrations'
-  - value: '14'
+    note: 'after applying all 23 migrations, not counting goose''s own'
+  - value: '25'
     label: MCP tools
-    note: '9 read and 5 propose; none changes your data'
+    note: '16 in the in-app assistant (11 read, 5 propose) and 23 for Claude from outside (14 read, 6 write, 3 propose); 14 belong to both'
   - value: '4'
     label: 'Services in docker-compose.yml'
     note: '3 start by default; the IBKR sync is single-shot'
-  - value: '83'
+  - value: '125'
     label: Commits
-    note: 'merges included (17); on 10 days with commits between August and October 2026'
+    note: 'merges included (24); on 15 days with commits between August and December 2026'
 ---
 
 {/* DIAGRAMA: ReconciliationDiagram — Fase 4 */}
 
 <FullCase locale="en">
 
-chenchén moves no money. It reads the statements your banks already printed — accounts and credit cards — and your Interactive Brokers account, and tells you what you have, what you owe, where it goes and where an account stops matching its bank. The truth about how much there is belongs to the bank. This app's job is to mirror it without correcting it and to point, to the cent, at the line where the two part ways.
+chenchén moves no money. It reads the statements your banks already printed — accounts and credit cards — and your Interactive Brokers account, and tells you what you have, what you owe, where it goes and where an account stops matching its bank. Since November it also keeps a plan for the month: what you expect to come in, the fixed payments, what you set aside and how much is left free. The truth about how much there is belongs to the bank. This app's job is to mirror it without correcting it and to point, to the cent, at the line where the two part ways.
 
 Before you open the link: `chenchen.juank.tech` is the instance I use with my own accounts. Registration is open, but there is no sample data, so anyone who signs up starts with no accounts and no movements. To try it without leaving anything on someone else's instance, the repository brings the whole thing up with `docker compose up` and the defaults in `.env.example`, and the AI key can stay empty. Either way you need statements to import: the repository ships no sample set.
 
-What follows are the five decisions that hold that up, and what each one cost.
+What follows are the seven decisions that hold that up, and what each one cost.
 
-<Decision n={1} title="Mirror, don't keep the books: one row per printed line" locale="en" cost="No manual movements, and fixing a line means fixing the parser and re-importing">
+<Decision n={1} title="Mirror, don't keep the books: one row per printed line" locale="en" cost="Nothing typed by hand enters a balance, and fixing a line means fixing the parser and re-importing">
 <Fragment slot="situation">
 
-chenchén originates no money: every movement comes from a statement or from Interactive Brokers. The truth about the balance belongs to the bank, and the app's job is to mirror it as it is and say where it stops matching. A system like that cannot have rules of its own about money that contradict what the bank printed.
+chenchén originates no money: every line that adds to a balance comes from a statement or from Interactive Brokers. The truth about the balance belongs to the bank, and the app's job is to mirror it as it is and say where it stops matching. A system like that cannot have rules of its own about money that contradict what the bank printed.
 
 </Fragment>
 <Fragment slot="choice">
@@ -89,7 +89,7 @@ A `BEFORE UPDATE` trigger rejects any change to the amount, to either date, to t
 
 A double-entry ledger on TigerBeetle, which is where chenchén started. Its no-overdraft rule suits a system that originates money; for one that mirrors balances that already exist elsewhere, it forced an invented opening balance:
 
-<Evidence source="docs/adr/0001-postgres-only.md:17-19" href="https://github.com/JuanKsPty/chenchen/blob/dccfdbb/docs/adr/0001-postgres-only.md#L17-L19">
+<Evidence source="docs/adr/0001-postgres-only.md:17-19" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/docs/adr/0001-postgres-only.md#L17-L19">
 
 La regla de no sobregiro obligaba a **inventar un saldo inicial**: lo mínimo para que la primera línea no dejara la cuenta en negativo. Un estado de cuenta que terminaba en $107.50 quedaba en $20.00.
 
@@ -102,7 +102,7 @@ I also rejected double entry on PostgreSQL, which keeps the bookkeeping without 
 </Fragment>
 <Fragment slot="consequence">
 
-Debugging an account is a `SELECT … ORDER BY balance_on` I read next to the bank's PDF, and there is no balance column that can disagree with the movements. The API builds static, runs on the default security profile and has a 160 MiB memory limit in the compose file, which is a limit and not a measurement. No rule prevents a negative balance: if the bank printed an overdraft, chenchén mirrors it. The cost is that there is no way to enter a movement by hand — everything comes from a file or from IBKR — and that fixing a misread line is no longer editing it: it is fixing the parser and re-importing.
+Debugging an account is a `SELECT … ORDER BY balance_on` I read next to the bank's PDF, and there is no balance column that can disagree with the movements. The API builds static, runs on the default security profile and has a 160 MiB memory limit in the compose file, which is a limit and not a measurement. No rule prevents a negative balance: if the bank printed an overdraft, chenchén mirrors it. The cost is that nothing you type by hand can enter a balance — a noted purchase lives apart, which is the sixth decision — and that fixing a misread line is no longer editing it: it is fixing the parser and re-importing.
 
 </Fragment>
 </Decision>
@@ -115,7 +115,7 @@ A drift figure says an account is wrong; it does not say where. With several sta
 </Fragment>
 <Fragment slot="choice">
 
-`GET /api/accounts/{id}/reconciliation` walks the account in the bank's order, from the derived opening balance, and on each line puts the computed balance next to the one the bank printed. It marks the first line whose difference is not zero and not the same as the line before; the condition is on line 100 of `reconcile.go`. If an import lost a row, the mark lands on the next one; if a parser misread an amount, it lands on that one. The account screen opens with that line in view and three lines of context above it.
+`GET /api/accounts/{id}/reconciliation` walks the account in the bank's order, from the derived opening balance, and on each line puts the computed balance next to the one the bank printed. It marks the first line whose difference is not zero and not the same as the line before; the condition is on line 103 of `reconcile.go`. If an import lost a row, the mark lands on the next one; if a parser misread an amount, it lands on that one. The account screen opens with that line in view and three lines of context above it.
 
 It also marks gaps: a statement that starts more than a day after the previous one ended has movements that were never imported.
 
@@ -129,18 +129,18 @@ Showing only the total drift, which the model already gives for free — stated 
 
 A lost row shows up as the next line, with the exact difference, and nothing corrects itself: the difference is shown so its cause can be found. The assistant uses the same reconciliation when you ask it why an account does not match (`explain_drift`).
 
-The cost is twofold. It only marks a line where the bank prints a balance per line: the account exports carry one and the card export does not, so a card reconciles only against the balances I enter by hand. And it marks the first difference, not all of them: a second cause further down gets no mark of its own, although its lines do show the bank balance that does not match.
+The cost is twofold. It only marks a line where the bank prints a balance per line: the account exports carry one and the card export does not, so a card reconciles only against the debt at the cut on its closed PDF statement or the balances I enter by hand. And it marks the first difference, not all of them: a second cause further down gets no mark of its own, although its lines do show the bank balance that does not match.
 
 </Fragment>
 </Decision>
 
-<Evidence source="api/internal/accounts/reconcile.go:24-28" href="https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/accounts/reconcile.go#L24-L28">
+<Evidence source="api/internal/accounts/reconcile.go:24-28" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/accounts/reconcile.go#L24-L28">
 
 FirstBreak is the first line whose computed running balance disagrees with the bank's by a different amount than the line before it: the line where the difference starts. Nil when every printed balance agrees, or none was printed.
 
 </Evidence>
 
-The comment defines the field, and line 100 computes it in the same walk that produces the balances on screen, so the mark and the numbers you see cannot disagree.
+The comment defines the field, and line 103 computes it in the same walk that produces the balances on screen, so the mark and the numbers you see cannot disagree.
 
 <Decision n={3} title="Integer cents end to end" locale="en" cost="A hand-written parser that refuses instead of guessing">
 <Fragment slot="situation">
@@ -160,20 +160,20 @@ Decoding into `float64` and multiplying by 100, which is the default path of any
 </Fragment>
 <Fragment slot="consequence">
 
-Comparing the computed balance with the one the bank printed is comparing two integers, so, outside IBKR, a one-cent difference in the reconciliation is real and never rounding noise. The cost is a hand-written parser that refuses instead of guessing — thousands only with a comma and in groups of three, nothing finer than a cent — and a test pinning the difference between 886 and 887 so nobody "simplifies" it later. That test skips itself on a platform where the naive conversion loses no cent: there it has nothing to prove, and the contract is still the text.
+Comparing the computed balance with the one the bank printed is comparing two integers, so, outside IBKR, a one-cent difference in the reconciliation is real and never rounding noise. At IBKR it can be noise, because it keeps cash in fractions of a cent and each movement arrives rounded: there, and only there, a balance the broker states matches within one cent, and the difference is still shown. The cost is a hand-written parser that refuses instead of guessing — thousands only with a comma and in groups of three, nothing finer than a cent — and a test pinning the difference between 886 and 887 so nobody "simplifies" it later. That test skips itself on a platform where the naive conversion loses no cent: there it has nothing to prove, and the contract is still the text.
 
 </Fragment>
 </Decision>
 
-<Evidence source="api/internal/money/money.go:30-33" href="https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/money/money.go#L30-L33">
+<Evidence source="api/internal/money/money.go:30-33" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/money/money.go#L30-L33">
 
 It accepts both a JSON string ("100.50") and a JSON number (100.50), taking the raw token in either case. That is the whole point: decoding a number into a float64 first and multiplying by 100 loses cents — 8.87 becomes 886 — so the digits the client sent are never converted to a float on the way in.
 
 </Evidence>
 
-The comment sits on the type that receives an amount typed by hand, and the test that backs it, `TestFloatMultiplicationIsUnsafe`, is in the same package ([`money_test.go`, lines 130-160](https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/money/money_test.go#L130-L160)). The .xlsx rounding and its tolerance are in [`statement/amount.go`, lines 63-80](https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/statement/amount.go#L63-L80).
+The comment sits on the type that receives an amount typed by hand, and the test that backs it, `TestFloatMultiplicationIsUnsafe`, is in the same package ([`money_test.go`, lines 130-160](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/money/money_test.go#L130-L160)). The .xlsx rounding and its tolerance are in [`statement/amount.go`, lines 63-80](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/statement/amount.go#L63-L80).
 
-<Decision n={4} title="The assistant proposes and you apply" locale="en" cost="Every change takes one more click, and claiming and applying are not one transaction">
+<Decision n={4} title="The in-app assistant proposes and you apply" locale="en" cost="Every change takes one more click, and claiming and applying are not one transaction">
 <Fragment slot="situation">
 
 The assistant reads your movements, and the descriptions enter its context exactly as the bank printed them, written by a merchant or by another person. They are a prompt-injection surface: a description that says "ignore previous instructions" reaches the model word for word.
@@ -181,7 +181,7 @@ The assistant reads your movements, and the descriptions enter its context exact
 </Fragment>
 <Fragment slot="choice">
 
-None of the 14 tools changes your data. Nine read and five propose: a `propose_*` tool checks the change against your data and stores it in `ai_proposals` with a summary the server writes, not the model. The chat shows it as a card, and only your "Aplicar" (Apply) makes the change. Applying checks it again, because the data may have moved, and a conditional `UPDATE` — `WHERE … status = 'pending' AND expires_at > now()` — makes two clicks apply it once. A proposal expires after 24 hours.
+None of the in-app assistant's 16 tools changes your data. Eleven read and five propose: a `propose_*` tool checks the change against your data and stores it in `ai_proposals` with a summary the server writes, not the model. The chat shows it as a card, and only your "Aplicar" (Apply) makes the change. Applying checks it again, because the data may have moved, and a conditional `UPDATE` — `WHERE … status = 'pending' AND expires_at > now()` — makes two clicks apply it once. A proposal expires after 24 hours.
 
 No tool accepts a user identifier. Identity comes from the request's token and is fixed when the session is built, before the model has said anything: there is no argument to forge.
 
@@ -193,14 +193,14 @@ Tools that write directly, with a confirmation in the chat. The model writes the
 </Fragment>
 <Fragment slot="consequence">
 
-The worst an injected description achieves is a proposal you see and discard: no proposal creates, deletes or changes the amount of a movement, and no tool moves money. Every result that carries descriptions reminds the model they are data and not instructions, but that note is not the defence; the defence is that no tool can change anything.
+The worst an injected description achieves is a proposal you see and discard: no proposal creates, deletes or changes the amount of a movement, and no tool moves money. Every result that carries descriptions reminds the model they are data and not instructions, but that note is not the defence; the defence is that no tool of this assistant can change anything.
 
 The cost is one more click per change, and a detail I would rather say myself: claiming the proposal and making the change are two steps, not one transaction. If the change fails, the proposal goes back to pending; if the process dies right between the two, it stays marked as applied without having been applied.
 
 </Fragment>
 </Decision>
 
-<Evidence source="api/internal/proposals/proposals.go:4-9" href="https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/proposals/proposals.go#L4-L9">
+<Evidence source="api/internal/proposals/proposals.go:4-9" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/proposals/proposals.go#L4-L9">
 
 The assistant has no tool that writes. Each of its `propose_*` tools checks the change against the owner's own data, stores it here with a summary written by this package — never by the model, so the card cannot say one thing and do another — and the chat shows it. Only the owner's "Aplicar" makes the change, and the payload is checked again then, since the data may have moved in between.
 
@@ -233,7 +233,7 @@ The cost is that "is the assistant available?" stopped being a yes or a no. The 
 </Fragment>
 </Decision>
 
-<Evidence source="api/internal/store/aibudget.go:71-75" href="https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/store/aibudget.go#L71-L75">
+<Evidence source="api/internal/store/aibudget.go:71-75" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/aibudget.go#L71-L75">
 
 The reservation is what makes the ceiling hold under concurrency. Checking a total and then spending against it is a read-modify-write across two statements: twenty simultaneous requests all read the same "plenty left" and all proceed. So the check and the increment are one statement, and the increment happens before the money is spent rather than after […]
 
@@ -250,17 +250,77 @@ UPDATE ai_budget
    AND spent_micros + reserved_micros + $3 <= cap_micros
 ```
 
+<Decision n={6} title="A noted purchase is never a bank line" locale="en" cost="With a tip, the purchase and its line both count for a few days">
+<Fragment slot="situation">
+
+If only what is printed exists, an expense shows up when I import the statement, sometimes weeks later. I wanted to see it right away: typed by hand, or sent by an iPhone shortcut that fires when I pay with Apple Pay. But that shortcut is no source of truth: sometimes it does not fire, arrives twice, or fires on a declined payment.
+
+</Fragment>
+<Fragment slot="choice">
+
+Noted purchases live in their own table, `captures`, and are never rows of `entries`. They count as spending, not as balance. Whether one counts is derived on read, in a view: a purchase stops counting as soon as a printed line of the same account, with the exact amount and dated from one day before to five days after, could be it, or when a statement reaches three days past it without showing it. Linking them hands the line the category and the note; its amount and dates do not change.
+
+</Fragment>
+<Fragment slot="rejected">
+
+Storing them in `entries` with an origin flag. It is one table fewer, but every balance, anchor, reconciliation and transfer query would have to filter on that flag, and forgetting it in a single one would show a false drift. With a separate table there is no filter to forget. I also rejected storing each purchase's state in a column the import updates: it leaves gaps where the purchase and its line count at the same time.
+
+</Fragment>
+<Fragment slot="consequence">
+
+A purchase shows up in spending the same day and reconciliation never hears about it. Mistakes lean towards counting too little for a while, not counting twice. The exception is the cost: if the bank charges a different amount, because of a tip or a pre-authorisation, no line matches exactly, and both count until I link them by hand or a statement reaches three days past.
+
+</Fragment>
+</Decision>
+
+<Evidence source="api/migrations/00014_captures.sql:4-8" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/api/migrations/00014_captures.sql#L4-L8">
+
+They live apart from entries, which stays one row per line a statement printed (ADR-0001). Every balance, anchor, drift, reconciliation and transfer match sums entries with no filter at all, so a query that does not know about captures simply never sees one, and a noted purchase can never move a balance or raise a mismatch.
+
+</Evidence>
+
+<Decision n={7} title="Claude, from outside, does write, but no number of its own moves a balance" locale="en" cost="An injected description could achieve a write, though it can be undone">
+<Fragment slot="situation">
+
+I wanted to use chenchén from a conversation with Claude, not only from its panel. That puts the MCP server on the internet and changes the fourth decision: proposing in one place and leaving to apply in another takes away most of the point of noting a purchase by talking.
+
+</Fragment>
+<Fragment slot="choice">
+
+`/api/mcp` requires a token of its own over OAuth, and only two clients, fixed in the code, can ask for one: Claude and Claude Code. Reading always comes with it; writing is yours to decide with a switch on the consent page, and without that permission the tools that write are not even listed. With it, Claude notes purchases, sets categories and notes, and edits the month's plan: none of that touches a balance. Rules, transfers and stated balances are still proposals.
+
+The only one that can move a balance is handing over a statement, and the number comes from the file, read by the same parser as always, never from anything Claude writes. It goes in on its own only if it continues an account that already exists and matches it; otherwise it waits in the app for me to review.
+
+</Fragment>
+<Fragment slot="rejected">
+
+Giving Claude the web's session token, which would have saved the whole OAuth flow: with it, Claude could call the endpoint that applies proposals and approve its own. And dynamic client registration, the usual choice for an open MCP server: it would give anyone a way to present themselves as an app to the person who has to say yes.
+
+</Fragment>
+<Fragment slot="consequence">
+
+The guarantee is weaker than the in-app assistant's, and I say so. There, an injected description only achieves a proposal. Here, with permission to write, it could achieve a false purchase or a wrong category if the person approves the call. It moves no balance and can be undone, but a false purchase counts as spending until it is discarded. The other part of the cost is that adding a third client is a code change, on purpose.
+
+</Fragment>
+</Decision>
+
+<Evidence source="api/internal/mcpserver/remote.go:74-80" href="https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/mcpserver/remote.go#L74-L80">
+
+NewServer builds the server Claude reaches over HTTP, acting as userID with the scopes the request's token carries: read always, and write, when the owner granted it, for the tools that write. A tool the token cannot use is not listed at all, so it cannot be called. […]
+
+</Evidence>
+
 ## How you would check
 
-Almost everything can be checked by reading. [The trigger](https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/migrations/00011_personal_finance_model.sql#L176-L193) is in migration 00011 and names exactly the columns it protects. The first line that breaks is decided by [a single condition in `reconcile.go`](https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/accounts/reconcile.go#L97-L105). The assistant's 14 tools are in two files, `tools.go` and `analyst.go`, and none has a user argument in its schema. Both conditional `UPDATE`s are in plain view: [the proposals one](https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/store/proposals.go#L71-L82) and [the ceiling one](https://github.com/JuanKsPty/chenchen/blob/dccfdbb/api/internal/store/aibudget.go#L103-L109).
+Almost everything can be checked by reading. [The trigger](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/migrations/00011_personal_finance_model.sql#L176-L193) is in migration 00011 and names exactly the columns it protects. The first line that breaks is decided by [a single condition in `reconcile.go`](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/accounts/reconcile.go#L100-L108). The 25 tools are in four files of `mcpserver` — `tools.go`, `analyst.go`, `plan.go` and `remote.go` — and none has a user argument in its schema. Both conditional `UPDATE`s are in plain view: [the proposals one](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/proposals.go#L71-L82) and [the ceiling one](https://github.com/JuanKsPty/chenchen/blob/78801d4/api/internal/store/aibudget.go#L103-L109).
 
-What is worth running is the Go suite against a real PostgreSQL. With `TEST_DATABASE_URL` pointing at a database, each integration test creates its own throwaway one; without that variable those tests skip locally, and in CI they fail, so a missing database never passes as green. Three tests tell this case. `TestReconciliationPointsAtTheLineAfterAMissingOne` imports two statements for the same account with a one-day gap — day 2's +20.00 was never imported — and checks that the mark lands on the next line, exactly 20.00 off, and that the second statement is flagged as starting after a gap. `TestAnImportedAmountCannotBeEdited` tries to change an imported line's amount with an `UPDATE` and expects the rejection. And `TestFloatMultiplicationIsUnsafe` pins 886 against 887.
+What is worth running is the Go suite against a real PostgreSQL. With `TEST_DATABASE_URL` pointing at a database, each integration test creates its own throwaway one; without that variable those tests skip locally, and in CI they fail, so a missing database never passes as green. Six tests tell this case. `TestReconciliationPointsAtTheLineAfterAMissingOne` imports two statements for the same account with a one-day gap — day 2's +20.00 was never imported — and checks that the mark lands on the next line, exactly 20.00 off, and that the second statement is flagged as starting after a gap. `TestAnImportedAmountCannotBeEdited` tries to change an imported line's amount with an `UPDATE` and expects the rejection. `TestFloatMultiplicationIsUnsafe` pins 886 against 887. `TestBalancesNeverSeeCaptures` reads balances, order and transfers with noted purchases in every state and expects the same answer as without them. `TestToolsFollowTheTokensScopes` checks that a read-only token does not even see the tools that write. And `TestMCPUploadNeverCreatesAccounts` uploads a file for an account that does not exist and expects it to wait for review, with nothing imported.
 
 {/* FIGURA: lámina chenchén — se agrega en la Fase 4 */}
 
 <Honest title="The web has no tests at all">
 
-All 154 test functions are Go. In `web` there is not one `.test` or `.spec` file, no vitest, testing-library or Playwright in `package.json`, and no `test` script: the CI `web` job installs, checks formatting, typechecks and builds, and stops there. The 21,035 lines of TypeScript — 3,047 of them vendored components — are checked by the compiler and nobody else. There are no end-to-end tests either: no test walks through importing a statement, opening its reconciliation and applying a proposal.
+All 498 test functions are Go. In `web` there is not one `.test` or `.spec` file, no vitest, testing-library or Playwright in `package.json`, and no `test` script: the CI `web` job installs, checks formatting, typechecks and builds, and stops there. The 35,138 lines of TypeScript — 3,089 of them vendored components — are checked by the compiler and nobody else. There are no end-to-end tests either: no test walks through importing a statement, opening its reconciliation and applying a proposal.
 
 It is that way because what decides a number — the parsers, the reconciliation, the cents, the ceiling — lives in Go, and that is where I put the tests. But the web does not only paint: a card shows its debt as positive, the way the bank prints it, and only the compiler looks after that conversion. Covering the interface costs setting up vitest with testing-library and isolating TanStack Query in every test; the full walk-through also costs a Playwright run with the compose stack up in CI. It is the gap I would close first the day the interface stops being mine alone.
 
@@ -271,6 +331,12 @@ It is that way because what decides a number — the parsers, the reconciliation
 CI runs the suite with `-race`, and its comment justifies that with the spend ceiling: "its test spawns twenty goroutines to say so". The test exists: `TestBudgetedCeilingHoldsUnderConcurrency` fires twenty goroutines at a ceiling of five times one call's estimated cost, and checks that nothing is overspent and that nothing stays reserved at the end. But it runs against an in-memory double guarded by a mutex, not against the database.
 
 What it proves is the reserve-and-settle logic. That the `UPDATE` with the ceiling in its `WHERE` holds against twenty requests at once rests on PostgreSQL, and no test exercises it: `ReserveAIBudget` appears in no test file. Closing it means writing one more integration test on the throwaway database `storetest` already creates: firing the same twenty reservations at the real table and adding up what was reserved at the end. I say it myself because today the CI comment promises a little more than the test covers.
+
+</Honest>
+
+<Honest title="The window for recognising a purchase is calibrated on examples">
+
+The day before, the five after and the three-day wait that decide whether a noted purchase is a bank line came from examples, not from real data. ADR 0002 says so and asks for them to be reviewed after a month of use; in the repository they still hold their initial values. If the window is too short, a purchase counts twice until I link it by hand; if it is too long, it gets mistaken for another of the same amount.
 
 </Honest>
 

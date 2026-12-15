@@ -105,7 +105,7 @@ const roboticsPlate =
     </div>
   </section>
 
-  {/* ── Tres sistemas: nombre y una línea ────────────────────────── */}
+  {/* ── Los sistemas: nombre y una línea ─────────────────────────── */}
   {/* El detalle —el corte dibujado, la cota, las brechas declaradas— está
       en Proyectos. Aquí sólo lo suficiente para decidir si abrirlo. */}
   <section class="shell mt-16 sm:mt-24" aria-labelledby="sistemas">
@@ -287,10 +287,15 @@ const roboticsPlate =
 
   @media (min-width: 52rem) {
     .case {
+      padding-block: 2.25rem;
+    }
+
+    /* La columna de la captura existe sólo si hay captura: sin ella, el
+       texto caía en los 22rem reservados para la imagen. */
+    .case:has(.case__shot) {
       grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
       gap: 2.75rem;
       align-items: start;
-      padding-block: 2.25rem;
     }
   }
 

@@ -119,16 +119,4 @@ const caseStudies = defineCollection({
     }),
 });
 
-/** Proyectos de mención breve. Nunca casos de estudio. */
-const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.mdx' }),
-  schema: localized.extend({
-    name: z.string().min(1),
-    claim: z.string().min(1),
-    stack: z.array(z.string().min(1)).min(1),
-    repoUrl: z.string().url().optional(),
-    order: z.number().int().positive(),
-  }),
-});
-
-export const collections = { caseStudies, projects };
+export const collections = { caseStudies };
