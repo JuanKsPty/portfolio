@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import Analytics from '@vercel/analytics/astro';
 
 import { HREFLANG, LOCALES, type Locale } from '../i18n/config';
 import { useT } from '../i18n/ui';
@@ -111,5 +112,9 @@ const ogImage = new URL(`/og/og-${locale}.png`, Astro.site).href;
     </main>
 
     <SheetFooter locale={locale} />
+
+    {/* Visitas de Vercel Web Analytics. Sin cookies; en desarrollo solo
+        escribe en consola y no envía nada. */}
+    <Analytics />
   </body>
 </html>
